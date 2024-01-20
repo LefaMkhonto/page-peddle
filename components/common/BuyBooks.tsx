@@ -2,54 +2,71 @@
 
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Search } from "lucide-react";
-
+import { cn } from "@/lib/utils";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import schools from "@/app/school";
+import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, SubmitHandler } from "react-hook-form";
-
+import { Check, ChevronsUpDown } from "lucide-react";
 import { buyBookSchema } from "@/validation/buyBook";
+import { z } from "zod";
 
-type Input = {
-  Isbn: string;
-};
+import { getXataClient } from "@/src/xata";
+const xata = getXataClient();
 
 async function getStatus(ISBN: string) {
   const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
 
   return res;
 }
-async function getBook(ISBN: string) {
-  const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
-
-  return res.json();
-}
 
 export default function BuyBooks() {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    watch,
-  } = useForm<Input>({
+  const form = useForm<z.infer<typeof buyBookSchema>>({
     defaultValues: {
       Isbn: "",
+      School: "",
     },
     resolver: zodResolver(buyBookSchema),
   });
 
-  const onSubmit: SubmitHandler<Input> = async (data) => {
-    console.log(data);
-
-    const status = await getStatus(data.Isbn);
-    const book = await getBook(data.Isbn);
+  async function onSubmit(values: z.infer<typeof buyBookSchema>) {
+    const status = await getStatus(values.Isbn);
 
     if (status.status === 200) {
-      console.log(book.title);
+      const records = await xata.db.Book.filter({
+        isbn: parseFloat(values.Isbn),
+        school: values.School,
+      }).getMany();
+      console.log(records);
     } else {
-      console.log(status.status);
+      form.setError("Isbn", {
+        type: "manual",
+        message: "Book does not exist. Please check the ISBN and try again.",
+      });
     }
-  };
+  }
 
   return (
     <div className="flex flex-col items-center w-1/2 max-w-1/2 p-12">
@@ -60,29 +77,89 @@ export default function BuyBooks() {
           their books. Meet directly with the other student to complete the
           acquisition of the book.
         </p>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="flex justify-between w-full space-x-3">
-            <Input
-              placeholder="ISBN"
-              id="Isbn"
-              disabled={isSubmitting}
-              {...register("Isbn")}
-            />
-            <Button
-              type="submit"
-              className="rounded-sm bg-green-600 hover:bg-green-400"
-              disabled={isSubmitting}
-            >
-              <Search />
-              Search
-            </Button>
-          </div>
-        </form>
-        {errors.Isbn?.message && (
-          <div className="text-sm text-red-500 mt-4">
-            {errors.Isbn?.message}
-          </div>
-        )}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <div className="flex flex-col justify-between w-full space-y-3">
+              <FormLabel>Search by ISBN</FormLabel>
+              <FormField
+                control={form.control}
+                name="Isbn"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="ISBN" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="School"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            className={cn(
+                              "w-full justify-between",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value
+                              ? schools.find(
+                                  (school) => school.value === field.value
+                                )?.label
+                              : "Select school..."}
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[500px] p-0">
+                        <Command>
+                          <CommandInput placeholder="Search school..." />
+                          <CommandEmpty>No school found.</CommandEmpty>
+                          <CommandGroup>
+                            {schools.map((school) => (
+                              <CommandItem
+                                value={school.label}
+                                key={school.value}
+                                onSelect={() => {
+                                  form.setValue("School", school.value);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    field.value === school.value
+                                      ? "opacity-100"
+                                      : "opacity-0"
+                                  )}
+                                />
+                                {school.label}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                type="submit"
+                className="rounded-sm bg-green-600 hover:bg-green-400"
+              >
+                <Search />
+                Search
+              </Button>
+            </div>
+          </form>
+        </Form>
       </div>
     </div>
   );

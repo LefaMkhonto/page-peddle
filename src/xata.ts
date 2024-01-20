@@ -6,12 +6,28 @@ import type {
   XataRecord,
 } from "@xata.io/client";
 
-const tables = [] as const;
+const tables = [
+  {
+    name: "Book",
+    columns: [
+      { name: "name", type: "string", notNull: true, defaultValue: "null" },
+      { name: "isbn", type: "int", notNull: true, defaultValue: "0" },
+      { name: "school", type: "string", notNull: true, defaultValue: "null" },
+      { name: "price", type: "float", notNull: true, defaultValue: "0.00" },
+      { name: "sold", type: "bool", notNull: true, defaultValue: "false" },
+    ],
+  },
+] as const;
 
 export type SchemaTables = typeof tables;
 export type InferredTypes = SchemaInference<SchemaTables>;
 
-export type DatabaseSchema = {};
+export type Book = InferredTypes["Book"];
+export type BookRecord = Book & XataRecord;
+
+export type DatabaseSchema = {
+  Book: BookRecord;
+};
 
 const DatabaseClient = buildClient();
 
@@ -22,7 +38,16 @@ const defaultOptions = {
 
 export class XataClient extends DatabaseClient<DatabaseSchema> {
   constructor(options?: BaseClientOptions) {
-    super({ ...defaultOptions, ...options }, tables);
+    super(
+      {
+        ...defaultOptions,
+        ...options,
+        enableBrowser: true,
+        apiKey: "xau_1XmlGbvvhZev0ypYKIvk1xKLawWaje4Oe",
+        branch: "main",
+      },
+      tables
+    );
   }
 }
 

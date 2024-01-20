@@ -1,0 +1,11 @@
+{
+  "id": "mig_cmlat21pcrhlgm2j6j60",
+  "checksum": "1:3800974c2cb38e3b68034f3dcf48e8a7ecf51fa042770956495b85128042d37a",
+  "operations": [
+    {
+      "addTable": {
+        "table": "Book"
+      }
+    }
+  ]
+}

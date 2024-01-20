@@ -7,11 +7,15 @@ export const uploadBookSchema = z.object({
     .refine((num) => !isNaN(parseFloat(num)), {
       message: "A number is required",
     }),
-  School: z.string().min(1, { message: "Please select a school." }),
+  School: z
+    .string({
+      required_error: "Please select a language.",
+    })
+    .min(1, { message: "Please select a school." }),
   Price: z
     .string()
     .min(1, { message: "Type in a value" })
-    .refine((weight) => !isNaN(parseFloat(weight)), {
+    .refine((price) => !isNaN(parseFloat(price)), {
       message: "A number is required",
     }),
 });

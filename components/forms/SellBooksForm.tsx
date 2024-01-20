@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
+import { FormEvent, useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,11 +35,8 @@ import schools from "@/app/school";
 import { uploadBookSchema } from "@/validation/uploadBooks";
 import { z } from "zod";
 
-type Inputs = {
-  Isbn: string;
-  School: string;
-  Price: string;
-};
+import { getXataClient } from "@/src/xata";
+const xata = getXataClient();
 
 async function getStatus(ISBN: string) {
   const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
@@ -61,17 +59,28 @@ export default function SellBooksForm() {
     resolver: zodResolver(uploadBookSchema),
   });
   async function onSubmit(values: z.infer<typeof uploadBookSchema>) {
-    console.log(values);
-    // Add this line within your onSubmit function
-    console.log(form.formState.errors);
+    try {
+      const status = await getStatus(values.Isbn);
 
-    const status = await getStatus(values.Isbn);
-    const book = await getBook(values.Isbn);
-
-    if (status.status === 200) {
-      console.log(book.title);
-    } else {
-      console.log(status.status);
+      if (status.status === 200) {
+        const book = await getBook(values.Isbn);
+        console.log(book.title);
+        const record = await xata.db.Book.create({
+          name: book.title,
+          isbn: parseFloat(values.Isbn),
+          school: values.School,
+          price: parseFloat(values.Price),
+          sold: false,
+        });
+      } else {
+        form.setError("Isbn", {
+          type: "manual",
+          message: "Book not found. Please check the ISBN and try again.",
+        });
+        console.log(status.status);
+      }
+    } catch (error) {
+      console.error("An error occurred while fetching the book:", error);
     }
   }
 
