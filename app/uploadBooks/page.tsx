@@ -1,7 +1,7 @@
 import Navbar from "@/components/common/Navbar";
 import SellBooksForm from "@/components/forms/SellBooksForm";
 
-export default function uploadBook() {
+export default function Page() {
   return (
     <div className="flex flex-col justify-center items-center bg-gray-50">
       <Navbar />
