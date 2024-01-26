@@ -11,8 +11,8 @@ const tables = [
     name: "Book",
     columns: [
       { name: "name", type: "string", notNull: true, defaultValue: "null" },
-      { name: "isbn", type: "int", notNull: true, defaultValue: "0" },
-      { name: "school", type: "string", notNull: true, defaultValue: "null" },
+      { name: "isbn", type: "int", notNull: false, defaultValue: "0" },
+      { name: "school", type: "string", notNull: false, defaultValue: "null" },
       { name: "price", type: "float", notNull: true, defaultValue: "0.00" },
       { name: "sold", type: "bool", notNull: true, defaultValue: "false" },
     ],

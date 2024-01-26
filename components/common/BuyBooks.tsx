@@ -32,9 +32,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { buyBookSchema } from "@/validation/buyBook";
 import { z } from "zod";
-
-import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
+import { useRouter } from "next/navigation";
 
 async function getStatus(ISBN: string) {
   const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
@@ -51,15 +49,13 @@ export default function BuyBooks() {
     resolver: zodResolver(buyBookSchema),
   });
 
+  const router = useRouter();
+
   async function onSubmit(values: z.infer<typeof buyBookSchema>) {
     const status = await getStatus(values.Isbn);
 
     if (status.status === 200) {
-      const records = await xata.db.Book.filter({
-        isbn: parseFloat(values.Isbn),
-        school: values.School,
-      }).getMany();
-      console.log(records);
+      router.push("/search?isbn=" + values.Isbn + "&school=" + values.School);
     } else {
       form.setError("Isbn", {
         type: "manual",
