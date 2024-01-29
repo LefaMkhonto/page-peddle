@@ -1,0 +1,12 @@
+{
+  "id": "mig_cmpnru5tvh41hn2e5el0",
+  "parentID": "mig_cmlqo1i4iq0pp375n9ig",
+  "checksum": "1:6471bc2e0914f23293a79561175c9abe792f1941c7a877a736e4605604e98511",
+  "operations": [
+    {
+      "addTable": {
+        "table": "User"
+      }
+    }
+  ]
+}

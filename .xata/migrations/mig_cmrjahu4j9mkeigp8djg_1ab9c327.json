@@ -1,0 +1,19 @@
+{
+  "id": "mig_cmrjahu4j9mkeigp8djg",
+  "parentID": "mig_cmrj9vq3di7h3jg685dg",
+  "checksum": "1:1ab9c327df88b88f5f472b35adae79770e73d7c2125883b146543316d3c7df3c",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "user_id",
+          "type": "link",
+          "link": {
+            "table": "User"
+          }
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}

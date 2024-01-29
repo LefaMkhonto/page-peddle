@@ -1,0 +1,17 @@
+{
+  "id": "mig_cmpnsbke9ov2vqvon07g",
+  "parentID": "mig_cmpnru5tvh41hn2e5el0",
+  "checksum": "1:01a5c760a2447aaa839aaa25f80bc6a0fb363e48c38ee58c5a5a568f995f1fc5",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "email",
+          "type": "email",
+          "unique": true
+        },
+        "table": "User"
+      }
+    }
+  ]
+}

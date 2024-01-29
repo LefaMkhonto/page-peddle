@@ -124,7 +124,7 @@ export default function BuyBooks() {
                                 value={school.label}
                                 key={school.value}
                                 onSelect={() => {
-                                  form.setValue("School", school.value);
+                                  form.setValue("School", school.label);
                                 }}
                               >
                                 <Check

@@ -15,6 +15,27 @@ const tables = [
       { name: "school", type: "string", notNull: false, defaultValue: "null" },
       { name: "price", type: "float", notNull: true, defaultValue: "0.00" },
       { name: "sold", type: "bool", notNull: true, defaultValue: "false" },
+      { name: "user_name", type: "string", defaultValue: '"null"' },
+      { name: "user_id", type: "link", link: { table: "User" } },
+    ],
+    revLinks: [{ column: "book_id", table: "Orders" }],
+  },
+  {
+    name: "User",
+    columns: [
+      { name: "email", type: "email", unique: true },
+      { name: "password", type: "string", notNull: true, defaultValue: "null" },
+    ],
+    revLinks: [
+      { column: "user_id", table: "Orders" },
+      { column: "user_id", table: "Book" },
+    ],
+  },
+  {
+    name: "Orders",
+    columns: [
+      { name: "book_id", type: "link", link: { table: "Book" } },
+      { name: "user_id", type: "link", link: { table: "User" } },
     ],
   },
 ] as const;
@@ -25,8 +46,16 @@ export type InferredTypes = SchemaInference<SchemaTables>;
 export type Book = InferredTypes["Book"];
 export type BookRecord = Book & XataRecord;
 
+export type User = InferredTypes["User"];
+export type UserRecord = User & XataRecord;
+
+export type Orders = InferredTypes["Orders"];
+export type OrdersRecord = Orders & XataRecord;
+
 export type DatabaseSchema = {
   Book: BookRecord;
+  User: UserRecord;
+  Orders: OrdersRecord;
 };
 
 const DatabaseClient = buildClient();
