@@ -11,6 +11,7 @@ function createCard(record: any) {
   return (
     <PostCard
       key={record.id}
+      postId={record.id}
       title={record.name}
       Isbn={record.isbn}
       school={record.school}

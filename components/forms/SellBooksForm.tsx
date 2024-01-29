@@ -12,11 +12,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
+import AlertDialogue from "@/components/common/AlertDialogue";
+import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 import {
@@ -50,6 +52,8 @@ async function getBook(ISBN: string) {
 }
 
 export default function SellBooksForm() {
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
   const form = useForm<z.infer<typeof uploadBookSchema>>({
     defaultValues: {
       Isbn: "",
@@ -61,10 +65,10 @@ export default function SellBooksForm() {
   async function onSubmit(values: z.infer<typeof uploadBookSchema>) {
     try {
       const status = await getStatus(values.Isbn);
-
+      setLoading(true);
       if (status.status === 200) {
         const book = await getBook(values.Isbn);
-        console.log(book.title);
+        setOpen(true);
         const record = await xata.db.Book.create({
           name: book.title,
           isbn: parseFloat(values.Isbn),
@@ -72,12 +76,12 @@ export default function SellBooksForm() {
           price: parseFloat(values.Price),
           sold: false,
         });
+        setLoading(false);
       } else {
         form.setError("Isbn", {
           type: "manual",
           message: "Book not found. Please check the ISBN and try again.",
         });
-        console.log(status.status);
       }
     } catch (error) {
       console.error("An error occurred while fetching the book:", error);
@@ -192,6 +196,12 @@ export default function SellBooksForm() {
             Submit
           </Button>
         </form>
+        <AlertDialogue open={open} loading={loading}>
+          <CustomeAlertDialogContent
+            title="Thank you for submitting your book"
+            description="We will keep you updated on any potential buyers at your school."
+          />
+        </AlertDialogue>
       </div>
     </Form>
   );

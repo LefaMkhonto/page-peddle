@@ -1,0 +1,19 @@
+{
+  "id": "mig_cmrj7bs7vdj5k5o4rb6g",
+  "parentID": "mig_cmrj74i3di7h3jg685cg",
+  "checksum": "1:f32a64fe1a03dece29246049e797068c3d1de166ecaf5f6b3e1d37ab24b9ab16",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "user_id",
+          "type": "link",
+          "link": {
+            "table": "User"
+          }
+        },
+        "table": "Orders"
+      }
+    }
+  ]
+}

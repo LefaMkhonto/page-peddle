@@ -1,0 +1,18 @@
+{
+  "id": "mig_cmpnshse9ov2vqvon08g",
+  "parentID": "mig_cmpnsbke9ov2vqvon07g",
+  "checksum": "1:dd67b90ba7447ce29df6f5b0dc7339b86ba739a633d9af63d682ccdfa8eebefc",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "password",
+          "type": "string",
+          "notNull": true,
+          "defaultValue": "null"
+        },
+        "table": "User"
+      }
+    }
+  ]
+}
