@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   return (
     <div>
       <Navbar />
-      <div className="m-5">
+      <div className="m-5 bg-gray-50">
         <h1 className="font-bold text-2xl">Payment</h1>
         <div className="flex">
           <div className="p-4 m-4 ring-1 ring-black rounded-lg max-w-1/2">
