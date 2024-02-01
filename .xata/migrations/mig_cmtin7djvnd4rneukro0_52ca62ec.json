@@ -1,0 +1,12 @@
+{
+  "id": "mig_cmtin7djvnd4rneukro0",
+  "parentID": "mig_cmrjahu4j9mkeigp8djg",
+  "checksum": "1:52ca62ecc4880f6c25c6333168090b76cfcc7af90d40d6c1ea7668f2ed098f2f",
+  "operations": [
+    {
+      "removeTable": {
+        "table": "Orders"
+      }
+    }
+  ]
+}

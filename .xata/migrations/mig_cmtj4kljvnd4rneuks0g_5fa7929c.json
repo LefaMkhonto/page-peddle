@@ -1,0 +1,16 @@
+{
+  "id": "mig_cmtj4kljvnd4rneuks0g",
+  "parentID": "mig_cmtj4gdjvnd4rneukrvg",
+  "checksum": "1:5fa7929c1e432f22cf8c0eac915583da089b3e301bb13145168ea78a64c35b17",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "isbn",
+          "type": "int"
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "mig_cmtinb5jvnd4rneukrq0",
+  "parentID": "mig_cmtin9tjvnd4rneukrp0",
+  "checksum": "1:40375fb744286354f159072c671331e86f262302e519838c6787933bed00895d",
+  "operations": [
+    {
+      "removeTable": {
+        "table": "User"
+      }
+    }
+  ]
+}

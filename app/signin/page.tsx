@@ -31,16 +31,18 @@ export default function Home() {
   });
   async function onSubmit(values: z.infer<typeof signinLoginSchema>) {
     try {
-      const users = await xata.db.User.filter({
-        email: values.Email,
-      }).getMany();
+      const users = await xata.db.nextauth_users
+        .filter({
+          email: values.Email,
+        })
+        .getMany();
       console.log(users);
       if (users.length === 0) {
-        const record = await xata.db.User.create({
+        const record = await xata.db.nextauth_users.create({
           email: values.Email,
           password: values.Password,
         });
-        router.push("/home");
+        router.push("/");
       } else {
         form.setError("Email", {
           type: "manual",
