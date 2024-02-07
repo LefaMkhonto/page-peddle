@@ -1,0 +1,16 @@
+{
+  "id": "mig_cmtj4rgn3e9p19j602l0",
+  "parentID": "mig_cmtj4kljvnd4rneuks0g",
+  "checksum": "1:5c57a1ea75c6f56f73edc7122ab0b77d7daa029952d4cacdefbc25fb50181ce1",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "school",
+          "type": "string"
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}

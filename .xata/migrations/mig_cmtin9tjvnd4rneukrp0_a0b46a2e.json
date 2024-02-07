@@ -1,0 +1,12 @@
+{
+  "id": "mig_cmtin9tjvnd4rneukrp0",
+  "parentID": "mig_cmtin7djvnd4rneukro0",
+  "checksum": "1:a0b46a2e1a26b20846d6eb32eac7dbf25178b068dd9fad484719664075ddd823",
+  "operations": [
+    {
+      "removeTable": {
+        "table": "Book"
+      }
+    }
+  ]
+}

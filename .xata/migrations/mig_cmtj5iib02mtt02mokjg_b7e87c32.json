@@ -1,0 +1,16 @@
+{
+  "id": "mig_cmtj5iib02mtt02mokjg",
+  "parentID": "mig_cmtj4udjvnd4rneuks1g",
+  "checksum": "1:b7e87c323c9f94583bdcc55590bcd3e8af6c7eaa47b96f92e90feff54a5d18a1",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "sold",
+          "type": "bool"
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}
