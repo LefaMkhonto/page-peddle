@@ -1,3 +1,5 @@
+"use client";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
+import { signOut } from "next-auth/react";
 
 import { Menu } from "lucide-react";
 
@@ -22,7 +25,10 @@ export default function CustomDropDown() {
           <DropdownMenuItem>Bought books</DropdownMenuItem>
           <DropdownMenuItem>Books you're selling</DropdownMenuItem>
           <DropdownMenuItem>Notifications </DropdownMenuItem>
-          <DropdownMenuItem className="font-bold">Profile</DropdownMenuItem>
+          <DropdownMenuItem>Profile</DropdownMenuItem>
+          <DropdownMenuItem className="font-bold" onClick={() => signOut()}>
+            Logout
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

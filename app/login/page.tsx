@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { redirect, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -20,9 +21,14 @@ import { signinLoginSchema } from "@/validation/signinLogin";
 import { getXataClient } from "@/src/xata";
 import { signIn } from "next-auth/react";
 const xata = getXataClient();
+import { getServerSession } from "next-auth";
+import { authConfig } from "@/lib/auth";
 
-export default function Home() {
-  const router = useRouter();
+export default async function Home() {
+  // const session = await getServerSession(authConfig);
+  // if (session) return redirect("/");
+
+  // const router = useRouter();
   const form = useForm<z.infer<typeof signinLoginSchema>>({
     defaultValues: {
       Email: "",
@@ -38,7 +44,7 @@ export default function Home() {
         redirect: false,
       });
       if (signinResponse && !signinResponse.error) {
-        router.push("/");
+        redirect("/");
       } else {
         form.setError("Email", {
           type: "manual",
