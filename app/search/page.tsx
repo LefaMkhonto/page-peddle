@@ -23,19 +23,24 @@ function createCard(record: any) {
 export default function Page() {
   const searchParams = useSearchParams();
 
-  const Isbn = searchParams.get("isbn");
-  const School = searchParams.get("school");
+  const Isbn = searchParams?.get("isbn");
+  const School = searchParams?.get("school");
 
   const [records, setRecords] = useState<any[]>([]);
 
   useEffect(() => {
     async function fetchData() {
       try {
-        if (Isbn === null || School === null) {
+        if (Isbn === null || School === null || Isbn === undefined) {
           return <div>Invalid parameters</div>;
         }
+        const parsedIsbn = parseFloat(Isbn);
+
+        if (isNaN(parsedIsbn)) {
+          return <div>Invalid ISBN</div>;
+        }
         const data = await xata.db.Book.filter({
-          isbn: parseFloat(Isbn),
+          isbn: parsedIsbn,
           school: School,
         }).getMany();
 
