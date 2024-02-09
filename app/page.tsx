@@ -11,7 +11,6 @@ export default async function Home() {
   if (!session || !session.user) {
     redirect("/login");
   }
-  console.log(session.user?.email);
   return (
     <main className="flex min-h-screen flex-col items-center">
       <Navbar />

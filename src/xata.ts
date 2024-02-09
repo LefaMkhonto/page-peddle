@@ -22,6 +22,7 @@ const tables = [
       { column: "user", table: "nextauth_users_sessions" },
       { column: "user", table: "nextauth_sessions" },
       { column: "user_id", table: "Book" },
+      { column: "user_id", table: "orders" },
     ],
   },
   {
@@ -82,6 +83,14 @@ const tables = [
       { name: "sold", type: "bool" },
       { name: "user_id", type: "link", link: { table: "nextauth_users" } },
     ],
+    revLinks: [{ column: "book_id", table: "orders" }],
+  },
+  {
+    name: "orders",
+    columns: [
+      { name: "book_id", type: "link", link: { table: "Book" } },
+      { name: "user_id", type: "link", link: { table: "nextauth_users" } },
+    ],
   },
 ] as const;
 
@@ -111,6 +120,9 @@ export type NextauthSessionsRecord = NextauthSessions & XataRecord;
 export type Book = InferredTypes["Book"];
 export type BookRecord = Book & XataRecord;
 
+export type Orders = InferredTypes["orders"];
+export type OrdersRecord = Orders & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -119,6 +131,7 @@ export type DatabaseSchema = {
   nextauth_users_sessions: NextauthUsersSessionsRecord;
   nextauth_sessions: NextauthSessionsRecord;
   Book: BookRecord;
+  orders: OrdersRecord;
 };
 
 const DatabaseClient = buildClient();
