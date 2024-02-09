@@ -38,6 +38,7 @@ import { uploadBookSchema } from "@/validation/uploadBooks";
 import { z } from "zod";
 
 import { getXataClient } from "@/src/xata";
+import { authConfig } from "@/lib/auth";
 const xata = getXataClient();
 
 async function getStatus(ISBN: string) {
@@ -51,7 +52,7 @@ async function getBook(ISBN: string) {
   return res.json();
 }
 
-export default function SellBooksForm() {
+export default function SellBooksForm(props: any) {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const form = useForm<z.infer<typeof uploadBookSchema>>({
@@ -75,6 +76,7 @@ export default function SellBooksForm() {
           school: values.School,
           price: parseFloat(values.Price),
           sold: false,
+          user_id: props.userId,
         });
         setLoading(false);
       } else {

@@ -1,0 +1,19 @@
+{
+  "id": "mig_cn2avj11ome03b716o9g",
+  "parentID": "mig_cn2avbp1ome03b716o8g",
+  "checksum": "1:c58f4cdf6ef0c3ed855df04023834cc362ea57aae1f44a5e6974427714d6adbe",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "user_id",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "orders"
+      }
+    }
+  ]
+}
