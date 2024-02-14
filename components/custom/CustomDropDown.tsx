@@ -8,7 +8,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "../ui/button";
 import { signOut } from "next-auth/react";
 
 import { Menu } from "lucide-react";
@@ -22,10 +21,12 @@ export default function CustomDropDown() {
           Menu
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem>Bought books</DropdownMenuItem>
-          <DropdownMenuItem>Books you're selling</DropdownMenuItem>
-          <DropdownMenuItem>Notifications </DropdownMenuItem>
-          <DropdownMenuItem>Profile</DropdownMenuItem>
+          <a href="boughtBooks">
+            <DropdownMenuItem>Bought books</DropdownMenuItem>
+          </a>
+          <a href="sellingBooks">
+            <DropdownMenuItem>Books you're selling</DropdownMenuItem>
+          </a>
           <DropdownMenuItem className="font-bold" onClick={() => signOut()}>
             Logout
           </DropdownMenuItem>

@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { PostCard } from "@/components/common/PostCard";
+import { getXataClient } from "@/src/xata";
+import Navbar from "@/components/common/Navbar";
+import { record } from "zod";
+const xata = getXataClient();
+
+function createCard(record: any) {
+  return (
+    <PostCard
+      key={record.id}
+      postId={record.id}
+      title={record.name}
+      Isbn={record.isbn}
+      school={record.school}
+      price={record.price}
+    />
+  );
+}
+
+export default function BoughtBooksInfo(props: any) {
+  const [records, setRecords] = useState<any[]>([]);
+  const [bookRecords, setBookRecords] = useState<any[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const dbUser = await xata.db.nextauth_users
+          .filter({
+            email: props.email,
+          })
+          .getFirst();
+        const data = await xata.db.orders
+          .filter({
+            user_id: dbUser?.id,
+          })
+          .getMany();
+
+        setRecords(data);
+        const bookPromises = data.map(async (record: any) => {
+          const book = await xata.db.Book.read(record.book_id);
+          return book;
+        });
+        const books = await Promise.all(bookPromises);
+        const validBooks = books.filter((book) => book !== null);
+        setBookRecords(validBooks);
+      } catch (error) {
+        console.error("Error fetching records:", error);
+      }
+    }
+    fetchData();
+  });
+
+  return (
+    <div className="flex min-h-screen flex-col items-center">
+      <Navbar />
+      <div className="flex justify-between bg-gray-50 w-full p-4 ">
+        {bookRecords.map((record) => createCard(record))}
+      </div>
+    </div>
+  );
+}
