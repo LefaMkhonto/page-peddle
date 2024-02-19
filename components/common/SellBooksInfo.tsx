@@ -6,11 +6,12 @@ import { PostCard } from "@/components/common/PostCard";
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
 import { record } from "zod";
+import BookSellingCard from "./BookSellingCard";
 const xata = getXataClient();
 
 function createCard(record: any) {
   return (
-    <PostCard
+    <BookSellingCard
       key={record.id}
       postId={record.id}
       title={record.name}
@@ -32,9 +33,12 @@ export default function SellBooksInfo(props: any) {
             email: props.email,
           })
           .getFirst();
+        console.log(dbUser);
         const data = await xata.db.Book.filter({
           user_id: dbUser?.id,
         }).getMany();
+        console.log(data);
+
         setRecords(data);
       } catch (error) {
         console.error("Error fetching records:", error);

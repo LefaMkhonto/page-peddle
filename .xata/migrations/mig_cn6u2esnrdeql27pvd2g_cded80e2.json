@@ -1,0 +1,13 @@
+{
+  "id": "mig_cn6u2esnrdeql27pvd2g",
+  "parentID": "mig_cn6u26knrdeql27pvd1g",
+  "checksum": "1:cded80e2f8e4ca2dd92f292c96234c6302a47db3fbdc8862a8d03a1b4069c87d",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "delivered",
+        "table": "Book"
+      }
+    }
+  ]
+}

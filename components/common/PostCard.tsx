@@ -18,7 +18,6 @@ export function PostCard(props: any) {
         onClick={handleClick}
       >
         <p className="text-base font-black">R{props.price}.00</p>
-        <div className="flex flex-row"></div>
       </Button>
     </div>
   );
