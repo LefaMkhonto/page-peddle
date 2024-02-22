@@ -27,6 +27,9 @@ export default function BookInformation(props: any) {
       user_id: props.userID,
       book_id: props.bookID,
     });
+    const update = xata.db.Book.update(props.bookID, {
+      sold: true,
+    });
     setLoading(false);
   }
   return (

@@ -2,17 +2,66 @@
 
 import { getXataClient } from "@/src/xata";
 import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { deliveryCodeSchema } from "@/validation/deliveryCode";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
+import { cn } from "@/lib/utils";
+import { useForm } from "react-hook-form";
 const xata = getXataClient();
 
 export default function BookDetails(props: any) {
+  const [status, setStatus] = useState<any>({ sold: false });
+  const [delivered, setDelivered] = useState<any>({ delivered: false });
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const bookInfo = await xata.db.Book.read(props.postId);
+        // console.log(bookInfo?.delivered);
+        // console.log(bookInfo?.sold);
+        setStatus(bookInfo?.sold);
+        setDelivered(bookInfo?.delivered);
+        console.log(status);
+        console.log(delivered);
+      } catch (error) {
+        console.error("Error fetching records:", error);
+      }
+    }
+    fetchData();
+  });
+
   const router = useRouter();
+
+  const form = useForm<z.infer<typeof deliveryCodeSchema>>({
+    defaultValues: {
+      Code: "",
+    },
+    resolver: zodResolver(deliveryCodeSchema),
+  });
+
   const serviceFee = (num: any) => {
     const fee = num * 0.15;
     return parseFloat(fee.toFixed(2));
@@ -21,10 +70,12 @@ export default function BookDetails(props: any) {
     const totalAmount = num + num * 0.15;
     return parseFloat(totalAmount.toFixed(2));
   };
-  async function handleSubmit() {
+  async function onSubmit(values: z.infer<typeof deliveryCodeSchema>) {
+    // need to create submit function
     setOpen(true);
     setLoading(false);
   }
+
   return (
     <div className="m-5 bg-gray-50">
       <h1 className="font-bold text-2xl">Payment</h1>
@@ -50,12 +101,41 @@ export default function BookDetails(props: any) {
             aspernatur aut odit aut fugit, sed quia consequuntur magni dolores
             eos qui ratione
           </p>
-          <Button
-            className="bg-green-600 hover:bg-green-400"
-            onClick={handleSubmit}
-          >
-            Confirm delivery
-          </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              {status === true && delivered === false && (
+                <Button className="bg-green-600 hover:bg-green-400 ">
+                  Confirm delivery
+                </Button>
+              )}
+            </PopoverTrigger>
+            <PopoverContent className="w-80 gap-3">
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-4"
+                >
+                  <FormLabel>Delivery code</FormLabel>
+                  <FormField
+                    control={form.control}
+                    name="Code"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input placeholder="delivery code" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Type in your delivery code.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button>Submit</Button>
+                </form>
+              </Form>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
       <AlertDialogue open={open} loading={loading}>

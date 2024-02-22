@@ -33,11 +33,10 @@ export default function SellBooksInfo(props: any) {
             email: props.email,
           })
           .getFirst();
-        console.log(dbUser);
+
         const data = await xata.db.Book.filter({
           user_id: dbUser?.id,
         }).getMany();
-        console.log(data);
 
         setRecords(data);
       } catch (error) {
