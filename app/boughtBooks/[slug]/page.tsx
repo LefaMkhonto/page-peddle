@@ -2,7 +2,7 @@
 
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
-import BookDetails from "@/components/common/BookDetails";
+import BoughtBookDetails from "@/components/common/BoughtBookDetails";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 const xata = getXataClient();
@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   return (
     <div>
       <Navbar />
-      <BookDetails
+      <BoughtBookDetails
         userID={dbUser?.id}
         bookID={record?.id}
         name={record?.name}

@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 const xata = getXataClient();
 
-export default function BookDetails(props: any) {
+export default function BoughtBookDetails(props: any) {
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
   const [loading, setLoading] = useState(true);
@@ -54,13 +54,6 @@ export default function BookDetails(props: any) {
   });
 
   const router = useRouter();
-
-  const form = useForm<z.infer<typeof deliveryCodeSchema>>({
-    defaultValues: {
-      Code: "",
-    },
-    resolver: zodResolver(deliveryCodeSchema),
-  });
 
   const serviceFee = (num: any) => {
     const fee = num * 0.15;
@@ -105,35 +98,12 @@ export default function BookDetails(props: any) {
             <PopoverTrigger asChild>
               {status === true && delivered === false && (
                 <Button className="bg-green-600 hover:bg-green-400 ">
-                  Confirm delivery
+                  Delivery code
                 </Button>
               )}
             </PopoverTrigger>
             <PopoverContent className="w-80 gap-3">
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="space-y-4"
-                >
-                  <FormLabel>Delivery code</FormLabel>
-                  <FormField
-                    control={form.control}
-                    name="Code"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Input placeholder="delivery code" {...field} />
-                        </FormControl>
-                        <FormDescription>
-                          Type in your delivery code.
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button>Submit</Button>
-                </form>
-              </Form>
+              <p className="text-lg font-black"></p>
             </PopoverContent>
           </Popover>
         </div>

@@ -37,7 +37,7 @@ export default function BookSellingCard(props: any) {
     setgreenMessage("Transaction details");
   }
   const handleClickGreen = () => {
-    router.push(props.postId);
+    router.push("/sellingBooks" + "/" + props.postId);
   };
   const handleClickRed = async () => {
     if (status === true && delivered === false) {

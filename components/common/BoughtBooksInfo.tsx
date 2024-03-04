@@ -6,11 +6,12 @@ import { PostCard } from "@/components/common/PostCard";
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
 import { record } from "zod";
+import BoughtBookCard from "./BoughtBookCard";
 const xata = getXataClient();
 
 function createCard(record: any) {
   return (
-    <PostCard
+    <BoughtBookCard
       key={record.id}
       postId={record.id}
       title={record.name}
