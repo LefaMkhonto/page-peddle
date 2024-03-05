@@ -27,6 +27,9 @@ export default function BookInformation(props: any) {
       user_id: props.userID,
       book_id: props.bookID,
     });
+    const update = xata.db.Book.update(props.bookID, {
+      sold: true,
+    });
     setLoading(false);
   }
   return (
@@ -64,8 +67,8 @@ export default function BookInformation(props: any) {
       </div>
       <AlertDialogue open={open} loading={loading}>
         <CustomeAlertDialogContent
-          title="Thank you for submitting your book"
-          description="We will keep you updated on any potential buyers at your school."
+          title="Thank you for buying the book" //information of the user in fact that also pops up in the orders page.
+          description="Please discuss delivery with the seller and the transaction will be completed."
         />
       </AlertDialogue>
     </div>

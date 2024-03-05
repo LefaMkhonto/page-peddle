@@ -2,8 +2,6 @@
 
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import BookInformation from "@/components/common/BookInformation";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";

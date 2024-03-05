@@ -1,0 +1,18 @@
+{
+  "id": "mig_cn6u2m51gcb1li2jvkl0",
+  "parentID": "mig_cn6u2esnrdeql27pvd2g",
+  "checksum": "1:6ac03e45b53a871f60bbbcc74ea6ced90656a775ec83d9fcf957dc1cf8343358",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "delivered",
+          "type": "bool",
+          "notNull": true,
+          "defaultValue": "false"
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}

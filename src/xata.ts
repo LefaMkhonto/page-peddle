@@ -82,6 +82,7 @@ const tables = [
       { name: "price", type: "float" },
       { name: "sold", type: "bool" },
       { name: "user_id", type: "link", link: { table: "nextauth_users" } },
+      { name: "delivered", type: "bool", notNull: true, defaultValue: "false" },
     ],
     revLinks: [{ column: "book_id", table: "orders" }],
   },
