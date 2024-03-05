@@ -101,7 +101,10 @@ export default function LoginForm() {
               Submit
             </Button>
             <FormDescription>
-              If you don't have an account. <a>Sign up</a>
+              If you don't have an account.{" "}
+              <a href="/signin" className="underline text-black">
+                Sign up
+              </a>
             </FormDescription>
           </form>
         </div>
