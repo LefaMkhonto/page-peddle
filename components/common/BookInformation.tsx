@@ -12,6 +12,10 @@ const xata = getXataClient();
 export default function BookInformation(props: any) {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("Thank you for buying the book");
+  const [description, setDescription] = useState(
+    "Please discuss delivery with the seller and the transaction will be completed."
+  );
   const router = useRouter();
   const serviceFee = (num: any) => {
     const fee = num * 0.15;
@@ -21,15 +25,27 @@ export default function BookInformation(props: any) {
     const totalAmount = num + num * 0.15;
     return parseFloat(totalAmount.toFixed(2));
   };
+
   async function handleSubmit() {
     setOpen(true);
-    const createOrder = xata.db.orders.create({
+    const users = await xata.db.Book.filter({
       user_id: props.userID,
-      book_id: props.bookID,
-    });
-    const update = xata.db.Book.update(props.bookID, {
-      sold: true,
-    });
+      id: props.bookID,
+    }).getMany();
+    if (users.length != 0) {
+      setDescription(
+        "Please order from a book that you did not upload onto PagePeddle"
+      );
+      setTitle("Cannot order a book you uploaded.");
+    } else {
+      const createOrder = xata.db.orders.create({
+        user_id: props.userID,
+        book_id: props.bookID,
+      });
+      const update = xata.db.Book.update(props.bookID, {
+        sold: true,
+      });
+    }
     setLoading(false);
   }
   return (
@@ -67,8 +83,8 @@ export default function BookInformation(props: any) {
       </div>
       <AlertDialogue open={open} loading={loading}>
         <CustomeAlertDialogContent
-          title="Thank you for buying the book" //information of the user in fact that also pops up in the orders page.
-          description="Please discuss delivery with the seller and the transaction will be completed."
+          title={title} //information of the user sent via email and also pops up in the orders page.
+          description={description}
         />
       </AlertDialogue>
     </div>

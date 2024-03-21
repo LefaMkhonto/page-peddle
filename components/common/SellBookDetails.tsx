@@ -10,7 +10,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Form,
@@ -35,17 +35,15 @@ export default function SellBookDetails(props: any) {
   const [delivered, setDelivered] = useState<any>({ delivered: false });
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const params = useParams();
+  const id = params?.slug;
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const bookInfo = await xata.db.Book.read(props.postId);
-        // console.log(bookInfo?.delivered);
-        // console.log(bookInfo?.sold);
+        const bookInfo = await xata.db.Book.read(id);
         setStatus(bookInfo?.sold);
         setDelivered(bookInfo?.delivered);
-        console.log(status);
-        console.log(delivered);
       } catch (error) {
         console.error("Error fetching records:", error);
       }
@@ -71,8 +69,10 @@ export default function SellBookDetails(props: any) {
     return parseFloat(totalAmount.toFixed(2));
   };
   async function onSubmit(values: z.infer<typeof deliveryCodeSchema>) {
-    // need to create submit function
     setOpen(true);
+    const update = await xata.db.Book.update(id, {
+      delivered: true,
+    });
     setLoading(false);
   }
 

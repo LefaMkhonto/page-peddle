@@ -42,6 +42,8 @@ export default function Page() {
         const data = await xata.db.Book.filter({
           isbn: parsedIsbn,
           school: School,
+          sold: false,
+          delivered: false,
         }).getMany();
 
         setRecords(data);
