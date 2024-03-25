@@ -35,13 +35,11 @@ export default function SellBookDetails(props: any) {
   const [delivered, setDelivered] = useState<any>({ delivered: false });
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const params = useParams();
-  const id = params?.slug;
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const bookInfo = await xata.db.Book.read(id);
+        const bookInfo = await xata.db.Book.read(props.postId);
         setStatus(bookInfo?.sold);
         setDelivered(bookInfo?.delivered);
       } catch (error) {
@@ -70,7 +68,7 @@ export default function SellBookDetails(props: any) {
   };
   async function onSubmit(values: z.infer<typeof deliveryCodeSchema>) {
     setOpen(true);
-    const update = await xata.db.Book.update(id, {
+    const update = await xata.db.Book.update(props.postId, {
       delivered: true,
     });
     setLoading(false);

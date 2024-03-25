@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
       <Navbar />
       <BoughtBookDetails
         userID={dbUser?.id}
-        bookID={record?.id}
+        postId={record?.id}
         name={record?.name}
         isbn={record?.isbn}
         price={record?.price}

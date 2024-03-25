@@ -31,29 +31,16 @@ import { useForm } from "react-hook-form";
 const xata = getXataClient();
 
 export default function BoughtBookDetails(props: any) {
-  const [status, setStatus] = useState<any>({ sold: false });
-  const [delivered, setDelivered] = useState<any>({ delivered: false });
-  const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
-
   useEffect(() => {
     async function fetchData() {
       try {
         const bookInfo = await xata.db.Book.read(props.postId);
-        // console.log(bookInfo?.delivered);
-        // console.log(bookInfo?.sold);
-        setStatus(bookInfo?.sold);
-        setDelivered(bookInfo?.delivered);
-        console.log(status);
-        console.log(delivered);
       } catch (error) {
         console.error("Error fetching records:", error);
       }
     }
     fetchData();
   });
-
-  const router = useRouter();
 
   const serviceFee = (num: any) => {
     const fee = num * 0.15;
@@ -63,11 +50,6 @@ export default function BoughtBookDetails(props: any) {
     const totalAmount = num + num * 0.15;
     return parseFloat(totalAmount.toFixed(2));
   };
-  async function onSubmit(values: z.infer<typeof deliveryCodeSchema>) {
-    // need to create submit function
-    setOpen(true);
-    setLoading(false);
-  }
 
   return (
     <div className="m-5 bg-gray-50">
@@ -94,26 +76,8 @@ export default function BoughtBookDetails(props: any) {
             aspernatur aut odit aut fugit, sed quia consequuntur magni dolores
             eos qui ratione
           </p>
-          <Popover>
-            <PopoverTrigger asChild>
-              {status === true && delivered === false && (
-                <Button className="bg-green-600 hover:bg-green-400 ">
-                  Delivery code
-                </Button>
-              )}
-            </PopoverTrigger>
-            <PopoverContent className="w-80 gap-3">
-              <p className="text-lg font-black"></p>
-            </PopoverContent>
-          </Popover>
         </div>
       </div>
-      <AlertDialogue open={open} loading={loading}>
-        <CustomeAlertDialogContent
-          title="Your transaction is complete" //dynamically render information based on weather the customer
-          description="Thank you for using PagePeddle to sell your book."
-        />
-      </AlertDialogue>
     </div>
   );
 }

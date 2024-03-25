@@ -20,6 +20,12 @@ export default function BoughtBookCard(props: any) {
         const bookInfo = await xata.db.Book.read(props.postId);
         setStatus(bookInfo?.sold);
         setDelivered(bookInfo?.delivered);
+
+        if (status === true && delivered === true) {
+          setstatusMessage("Delivered");
+          setRedMessage("");
+          setgreenMessage("Transactions details");
+        }
       } catch (error) {
         console.error("Error fetching records:", error);
       }
@@ -27,11 +33,6 @@ export default function BoughtBookCard(props: any) {
     fetchData();
   });
 
-  if (status === true && delivered === true) {
-    setstatusMessage("Delivered");
-    setRedMessage("");
-    setgreenMessage("Transactions details");
-  }
   const handleClickGreen = () => {
     router.push("/boughtBooks" + "/" + props.postId);
   };
