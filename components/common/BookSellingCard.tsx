@@ -20,6 +20,16 @@ export default function BookSellingCard(props: any) {
         const bookInfo = await xata.db.Book.read(props.postId);
         setStatus(bookInfo?.sold);
         setDelivered(bookInfo?.delivered);
+
+        if (bookInfo?.sold === true && bookInfo?.delivered === false) {
+          setstatusMessage("Awaiting delivery");
+          setRedMessage("Cancel transaction");
+          setgreenMessage("Confirm delivery");
+        } else if (bookInfo?.sold === true && bookInfo?.delivered === true) {
+          setstatusMessage("Transaction complete");
+          setRedMessage("");
+          setgreenMessage("Transaction details");
+        }
       } catch (error) {
         console.error("Error fetching records:", error);
       }
@@ -27,26 +37,17 @@ export default function BookSellingCard(props: any) {
     fetchData();
   });
 
-  if (status === true && delivered === false) {
-    setstatusMessage("Awaiting delivery");
-    setRedMessage("Cancel transaction");
-    setgreenMessage("Confirm delivery");
-  } else if (status === true && delivered === true) {
-    setstatusMessage("Transaction complete");
-    setRedMessage("");
-    setgreenMessage("Transaction details");
-  }
   const handleClickGreen = () => {
     router.push("/sellingBooks" + "/" + props.postId);
   };
   const handleClickRed = async () => {
     if (status === true && delivered === false) {
-      const update = await xata.db.Book.update(props.postID, {
+      const update = await xata.db.Book.update(props.postId, {
         // add an alert dialogue for the confirmation of the of cancelling of the transaction
         sold: false,
       });
     } else if (status === false && delivered === false) {
-      const remove = await xata.db.Book.delete(props.postID); // add an alert dialogue for the confirmation of the deletion of the book from the database.
+      const remove = await xata.db.Book.delete(props.postId); // add an alert dialogue for the confirmation of the deletion of the book from the database.
     }
   };
   return (

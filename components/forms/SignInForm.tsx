@@ -58,7 +58,7 @@ export default function SignInForm() {
       <Form {...form}>
         <div className="flex flex-col rounded-xl p-6 mx-16 ring-1 ring-black max-w-[500px] ">
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormLabel className="text-lg">Sign in</FormLabel>
+            <FormLabel className="text-lg">Sign up</FormLabel>
             <div className="w-full">
               <FormField
                 control={form.control}
@@ -101,7 +101,10 @@ export default function SignInForm() {
               Submit
             </Button>
             <FormDescription>
-              If you already have an account. <a>log in</a>
+              If you already have an account.{" "}
+              <a href="/login" className="underline text-black">
+                log in
+              </a>
             </FormDescription>
           </form>
         </div>
