@@ -42,6 +42,12 @@ export default function SignInForm() {
           email: values.Email,
           password: values.Password,
         });
+        await fetch("/api/welcome", {
+          method: "POST",
+          body: JSON.stringify({
+            firstName: "Lefa",
+          }),
+        });
         router.push("/");
       } else {
         form.setError("Email", {

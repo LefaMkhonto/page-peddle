@@ -138,7 +138,7 @@ export default function SellBookDetails(props: any) {
       </div>
       <AlertDialogue open={open} loading={loading}>
         <CustomeAlertDialogContent
-          title="Your transaction is complete" //dynamically render information based on weather the customer
+          title="Your transaction is complete" //dynamically render information based on whether the customer
           description="Thank you for using PagePeddle to sell your book."
         />
       </AlertDialogue>
