@@ -83,7 +83,11 @@ const tables = [
       { name: "sold", type: "bool" },
       { name: "user_id", type: "link", link: { table: "nextauth_users" } },
       { name: "delivered", type: "bool", notNull: true, defaultValue: "false" },
-      { name: "picture", type: "file[]" },
+      {
+        name: "picture",
+        type: "file[]",
+        "file[]": { defaultPublicAccess: true },
+      },
     ],
     revLinks: [{ column: "book_id", table: "orders" }],
   },

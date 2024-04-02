@@ -86,21 +86,13 @@ export default function SellBooksForm(props: any) {
   async function onSubmit(values: z.infer<typeof uploadBookSchema>) {
     try {
       const file = values.Image1[0];
-      console.log(file);
       const base64 = await convertBase64(file);
-      setBaseImage(base64 as string);
-      console.log(baseImage);
-
-      console.log(values);
       const status = await getStatus(values.Isbn);
       setLoading(true);
       // const images = [values.Image1, values.Image2];
       if (status.status === 200) {
         const book = await getBook(values.Isbn);
         setOpen(true);
-        setBaseImage(base64 as string);
-        const base64parts = (base64 as string).split(",");
-        console.log(base64parts[1]);
 
         const record = await xata.db.Book.create({
           name: book.title,

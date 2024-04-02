@@ -16,6 +16,7 @@ function createCard(record: any) {
       Isbn={record.isbn}
       school={record.school}
       price={record.price}
+      url={record.picture[0].url}
     />
   );
 }

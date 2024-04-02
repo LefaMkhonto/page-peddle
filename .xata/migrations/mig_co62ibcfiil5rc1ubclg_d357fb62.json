@@ -1,0 +1,19 @@
+{
+  "id": "mig_co62ibcfiil5rc1ubclg",
+  "parentID": "mig_co62i9mpe2mbada2v0ag",
+  "checksum": "1:d357fb62c0010fe48c0bdeb91bdf55e081a5f1c816a361b435f254ca1844c2b3",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "picture",
+          "type": "file[]",
+          "file[]": {
+            "defaultPublicAccess": true
+          }
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}
