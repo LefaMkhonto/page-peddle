@@ -1,0 +1,17 @@
+{
+  "id": "mig_co4fenepe2mbada2uaj0",
+  "parentID": "mig_co4f134fiil5rc1uapi0",
+  "checksum": "1:d8c4ddf5dddea9b8c4eead354716f68dc2256f25cf1c3b768ac7e655b301d9fb",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "orderNumber",
+          "type": "string",
+          "unique": true
+        },
+        "table": "orders"
+      }
+    }
+  ]
+}

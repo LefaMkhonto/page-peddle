@@ -9,6 +9,7 @@ import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 
 const xata = getXataClient();
+const gen = require("@codedipper/random-code");
 
 export default function BookInformation(props: any) {
   const [loading, setLoading] = useState(true);
@@ -42,6 +43,7 @@ export default function BookInformation(props: any) {
       const createOrder = xata.db.orders.create({
         user_id: props.userID,
         book_id: props.bookID,
+        orderNumber: gen(),
       });
       const update = xata.db.Book.update(props.bookID, {
         sold: true,

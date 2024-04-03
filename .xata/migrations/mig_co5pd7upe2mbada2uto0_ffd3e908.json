@@ -1,0 +1,16 @@
+{
+  "id": "mig_co5pd7upe2mbada2uto0",
+  "parentID": "mig_co5pd2mpe2mbada2utn0",
+  "checksum": "1:ffd3e908034bb4a567e7b0329ef0be26500766da1470af745089309af2984e07",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "picture",
+          "type": "file[]"
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}
