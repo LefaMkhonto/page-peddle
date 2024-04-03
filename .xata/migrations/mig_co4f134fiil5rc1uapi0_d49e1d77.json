@@ -1,0 +1,14 @@
+{
+  "id": "mig_co4f134fiil5rc1uapi0",
+  "parentID": "mig_co4f094fiil5rc1uaph0",
+  "checksum": "1:d49e1d77d0c0cb502978e89b80e9d3f7eee0f40776e4302fab6afd56afbcfbcb",
+  "operations": [
+    {
+      "renameColumn": {
+        "newName": "picture",
+        "oldName": "Picture",
+        "table": "Book"
+      }
+    }
+  ]
+}

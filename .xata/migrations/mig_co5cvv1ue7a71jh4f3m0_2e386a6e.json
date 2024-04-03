@@ -1,0 +1,13 @@
+{
+  "id": "mig_co5cvv1ue7a71jh4f3m0",
+  "parentID": "mig_co4fenepe2mbada2uaj0",
+  "checksum": "1:2e386a6ee2ba987b4e1bb7d13b49d284fb496113b6be6d5cdfa73dfb48c55371",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "picture",
+        "table": "Book"
+      }
+    }
+  ]
+}
