@@ -5,11 +5,11 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request: Request) {
   try {
-    const { firstName } = await request.json();
+    const { firstName, email } = await request.json();
     const data = await resend.emails.send({
       from: "onboarding@resend.dev",
-      to: ["mkhontolefa90@gmail.com"],
-      subject: "Hello world",
+      to: [email],
+      subject: "Welcome to PagePeddle",
       react: WelcomeEmail({
         firstName,
       }),
