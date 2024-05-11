@@ -7,6 +7,7 @@ import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
 import { record } from "zod";
 import BoughtBookCard from "./BoughtBookCard";
+import { propagateServerField } from "next/dist/server/lib/render-server";
 const xata = getXataClient();
 
 function createCard(record: any) {
@@ -35,7 +36,7 @@ export default function BoughtBooksInfo(props: any) {
             email: props.email,
           })
           .getFirst();
-        const data = await xata.db.orders
+        const data = await xata.db.orders // gets the books the user bought or ordered
           .filter({
             user_id: dbUser?.id,
           })
@@ -43,7 +44,7 @@ export default function BoughtBooksInfo(props: any) {
 
         setRecords(data);
         const bookPromises = data.map(async (record: any) => {
-          const book = await xata.db.Book.read(record.book_id);
+          const book = await xata.db.Book.read(record.book_id); // gets information on the book the user ordered
           return book;
         });
         const books = await Promise.all(bookPromises);

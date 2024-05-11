@@ -63,8 +63,8 @@ export default function BookInformation(props: any) {
       await fetch("/api/orderedBook", {
         method: "POST",
         body: JSON.stringify({
-          buyerName: props.userName,
-          buyerEmail: props.userEmail,
+          buyerName: props.userName, //use name of the seller
+          buyerEmail: props.userEmail, //use email of the seller
           imagesrc: props.imageSrc,
           email: props.sellerEmail,
           Isbn: props.isbn,
