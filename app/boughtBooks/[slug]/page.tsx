@@ -21,6 +21,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
       book_id: record?.id,
     })
     .getFirst();
+  const userid = record?.user_id;
+  const seller = userid ? await xata.db.nextauth_users.read(userid) : null;
 
   console.log(record?.sold);
 
@@ -41,6 +43,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
         orderNumber={order?.orderNumber}
         userEmail={dbUser?.email}
         imageSrc={imageSrc}
+        sellerEmail={seller?.email}
+        sellerName={seller.email}
       />
     </div>
   );

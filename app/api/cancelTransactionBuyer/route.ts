@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import cancelTransactionEmail from "@/src/emails/cancelTransaction";
+import cancelTransactionBuyerEmail from "@/src/emails/cancelTransactionBuyer";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
       from: "onboarding@resend.dev",
       to: [email],
       subject: "Cancellation complete",
-      react: cancelTransactionEmail({
+      react: cancelTransactionBuyerEmail({
         buyerName,
         orderNumber,
         imagesrc,

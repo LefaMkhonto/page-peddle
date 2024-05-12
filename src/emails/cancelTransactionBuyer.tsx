@@ -14,7 +14,7 @@ import {
 } from "@react-email/components";
 import * as React from "react";
 
-interface cancelTransactionProps {
+interface cancelTransactionBuyerProps {
   buyerName: string;
   orderNumber: string;
   imagesrc: string;
@@ -27,14 +27,14 @@ const baseUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
   : "";
 
-export const cancelTransactionEmail = ({
+export const cancelTransactionBuyerEmail = ({
   buyerName,
   orderNumber,
   imagesrc,
   title,
   school,
   Isbn,
-}: cancelTransactionProps) => (
+}: cancelTransactionBuyerProps) => (
   <Html>
     <Head />
     <Preview>Confirmation of order cancelation.</Preview>
@@ -49,7 +49,7 @@ export const cancelTransactionEmail = ({
         />
         <Text style={paragraph}>Hi, {buyerName}</Text>
         <Text style={paragraph}>
-          You have cancelled the order of the textbook below.
+          The transaction of the email below has been cancelled
         </Text>
         <Text style={communication}>Order Number: {orderNumber}</Text>
         <Section
@@ -71,7 +71,11 @@ export const cancelTransactionEmail = ({
             </Column>
           </Row>
         </Section>
-        <Section></Section>
+        <Section>
+          <Text style={paragraph}>
+            You will be refunded the complete amount of the book that is due.
+          </Text>
+        </Section>
         <Section style={btnContainer}>
           <Button style={button} href="https://google.com">
             Buy other books
@@ -89,13 +93,13 @@ export const cancelTransactionEmail = ({
   </Html>
 );
 
-cancelTransactionEmail.PreviewProps = {
+cancelTransactionBuyerEmail.PreviewProps = {
   buyerName: "Alan",
   orderNumber: "SAFD123FSFF",
   imagesrc: "public/next.svg",
-} as cancelTransactionProps;
+} as cancelTransactionBuyerProps;
 
-export default cancelTransactionEmail;
+export default cancelTransactionBuyerEmail;
 
 const main = {
   backgroundColor: "#ffffff",

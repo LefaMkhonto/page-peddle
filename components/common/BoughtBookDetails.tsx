@@ -48,13 +48,25 @@ export default function BoughtBookDetails(props: any) {
   const confirm = async () => {
     setLoading(true);
 
-    await fetch("/api/cancelTransaction", {
+    await fetch("/api/cancelTransactionBuyer", {
       method: "POST",
       body: JSON.stringify({
         buyerName: props.userName,
         orderNumber: props.orderNumber,
         imagesrc: props.imageSrc,
         email: props.userEmail,
+        Isbn: props.isbn,
+        school: props.school,
+        title: props.name,
+      }),
+    });
+
+    await fetch("/api/cancelTransactionSeller", {
+      method: "POST",
+      body: JSON.stringify({
+        sellerName: props.sellerName,
+        imagesrc: props.imageSrc,
+        email: props.sellerEmail,
         Isbn: props.isbn,
         school: props.school,
         title: props.name,
