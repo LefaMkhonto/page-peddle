@@ -44,7 +44,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
         userEmail={dbUser?.email}
         imageSrc={imageSrc}
         sellerEmail={seller?.email}
-        sellerName={seller.email}
+        sellerName={seller?.email} // change to name
       />
     </div>
   );

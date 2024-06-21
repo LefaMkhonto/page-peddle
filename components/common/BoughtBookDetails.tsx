@@ -35,9 +35,6 @@ export default function BoughtBookDetails(props: any) {
     fetchData();
   }, [props.sold, props.delivered]);
 
-  console.log(delivered);
-  console.log(status);
-
   const handleClickRed = async () => {
     if (status === true && delivered === false) {
       setOpen(true);
@@ -136,7 +133,6 @@ export default function BoughtBookDetails(props: any) {
         <CustomeAlertDialogCancel
           title={title} //information of the user sent via email and also pops up in the orders page.
           description={description}
-          link="/boughtBooks"
           confirm={confirm}
           cancel={cancel}
         />
