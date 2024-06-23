@@ -158,6 +158,20 @@ export default function SellBookDetails(props: any) {
       const update = await xata.db.Book.update(props.postId, {
         delivered: true,
       });
+      await fetch("/api/deliveredBook", {
+        method: "POST",
+        body: JSON.stringify({
+          buyerName: props.userName,
+          orderNumber: order?.orderNumber,
+          imagesrc: props.imageSrc,
+          email: [props.userEmail, props.sellerEmail], // need to test this out when I get time.
+          Isbn: props.isbn,
+          school: props.school,
+          sellerName: props.sellerName,
+          sellerEmail: props.sellerEmail,
+          title: props.name,
+        }),
+      });
       setLoading(false);
     } else {
       form.setError("Code", {

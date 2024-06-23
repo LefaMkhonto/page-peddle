@@ -21,10 +21,10 @@ export default function CustomDropDown() {
           Menu
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <a href="boughtBooks">
+          <a href="/boughtBooks">
             <DropdownMenuItem>Bought books</DropdownMenuItem>
           </a>
-          <a href="sellingBooks">
+          <a href="/sellingBooks">
             <DropdownMenuItem>Books you're selling</DropdownMenuItem>
           </a>
           <DropdownMenuItem className="font-bold" onClick={() => signOut()}>
