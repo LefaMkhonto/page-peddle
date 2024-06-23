@@ -54,6 +54,10 @@ export default function SellBookDetails(props: any) {
 
         if (status === true && delivered === false) {
           setRedMessage("Cancel transaction");
+          setRedTitle("Are you sure want to cancel the order of your book");
+          setRedDescription(
+            "The transaction funds will be refunded to the customer."
+          );
         } else if (status === true && delivered === true) {
           setRedMessage("");
         }
@@ -65,58 +69,60 @@ export default function SellBookDetails(props: any) {
   }, [props.sold, props.delivered]);
 
   const handleClickRed = async () => {
-    if (status === false && delivered === false) {
-      setOpenCancel(true);
-      setLoadingCancel(false);
-    } else if (status === true && delivered === false) {
-      setRedTitle("Are you sure want to cancel the order of your book");
-      setRedDescription(
-        "The transaction funds will be refunded to the customer."
-      );
-      setOpenCancel(true);
-      setLoadingCancel(false);
-    }
+    setOpenCancel(true);
+    setLoadingCancel(false);
   };
 
   const confirm = async () => {
     setLoadingCancel(true);
 
-    await fetch("/api/cancelTransactionBuyer", {
-      //update to right email
-      method: "POST",
-      body: JSON.stringify({
-        buyerName: props.userName,
-        orderNumber: props.orderNumber,
-        imagesrc: props.imageSrc,
-        email: props.userEmail,
-        Isbn: props.isbn,
-        school: props.school,
-        title: props.name,
-      }),
-    });
-
-    await fetch("/api/cancelTransactionSeller", {
-      //update to right email
-      method: "POST",
-      body: JSON.stringify({
-        sellerName: props.sellerName,
-        imagesrc: props.imageSrc,
-        email: props.sellerEmail,
-        Isbn: props.isbn,
-        school: props.school,
-        title: props.name,
-      }),
-    });
     if (status === false && delivered === false) {
       const remove = await xata.db.Book.delete(props.postId);
+      await fetch("/api/removeBook", {
+        method: "POST",
+        body: JSON.stringify({
+          sellerName: props.sellerName,
+          imagesrc: props.imageSrc,
+          email: props.sellerEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          title: props.name,
+        }),
+      });
     } else if (status === true && delivered === false) {
+      await fetch("/api/cancelTransactionBuyer", {
+        //update to right email
+        method: "POST",
+        body: JSON.stringify({
+          buyerName: props.userName,
+          orderNumber: props.orderNumber,
+          imagesrc: props.imageSrc,
+          email: props.userEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          title: props.name,
+        }),
+      });
+
+      await fetch("/api/cancelTransactionSeller", {
+        //update to right email
+        method: "POST",
+        body: JSON.stringify({
+          sellerName: props.sellerName,
+          imagesrc: props.imageSrc,
+          email: props.sellerEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          title: props.name,
+        }),
+      });
       const update = await xata.db.Book.update(props.postId, {
         sold: false,
       });
       const deleteOrder = await xata.db.orders.delete(props.orderId);
-      setLoadingCancel(false);
     }
     router.push("/");
+    setLoadingCancel(false);
   };
 
   const cancel = () => {
