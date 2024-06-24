@@ -1,0 +1,13 @@
+{
+  "id": "mig_cpsqejf9r9l21ejn0u00",
+  "parentID": "mig_cpsq8d4nbk6948t607ng",
+  "checksum": "1:0bfb115500ab86c5cb53cb3a8a07aed7ebc4e3994b4d65d84e35055e12f5b208",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "school",
+        "table": "Book"
+      }
+    }
+  ]
+}

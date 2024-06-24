@@ -174,7 +174,7 @@ export default function SellBooksForm(props: any) {
                               value={school.label}
                               key={school.value}
                               onSelect={() => {
-                                form.setValue("School", school.label);
+                                form.setValue("School", school.value);
                               }}
                             >
                               <Check

@@ -1,0 +1,17 @@
+{
+  "id": "mig_cpsqjv5i0764oi9po02g",
+  "parentID": "mig_cpsqji79r9l21ejn0u30",
+  "checksum": "1:027fea8bfd74dedf5c838af7e8d39cddac148f4edab32dab4861ba18e166435b",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "value",
+          "type": "string",
+          "unique": true
+        },
+        "table": "Schools"
+      }
+    }
+  ]
+}

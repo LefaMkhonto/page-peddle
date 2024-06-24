@@ -1,0 +1,19 @@
+{
+  "id": "mig_cpsqf279r9l21ejn0u10",
+  "parentID": "mig_cpsqejf9r9l21ejn0u00",
+  "checksum": "1:2e135820df74bb1ddb6df3d27a9d7d56a366c212ac8054cfb0b8d827a5b51ff5",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "school_id",
+          "type": "link",
+          "link": {
+            "table": "Schools"
+          }
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}
