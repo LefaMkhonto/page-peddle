@@ -45,7 +45,8 @@ export default function SignInForm() {
         await fetch("/api/welcome", {
           method: "POST",
           body: JSON.stringify({
-            firstName: "Lefa",
+            email: values.Email,
+            firstName: "Lefa", // dynamic name
           }),
         });
         router.push("/");

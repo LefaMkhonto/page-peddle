@@ -13,7 +13,7 @@ export default function BookSellingCard(props: any) {
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
   const [statusMessage, setstatusMessage] = useState("Still on market");
-  const [redMessage, setRedMessage] = useState("Remove book");
+  // const [redMessage, setRedMessage] = useState("Remove book");
   const [greenMessage, setgreenMessage] = useState("Book Information");
   useEffect(() => {
     async function fetchData() {
@@ -24,11 +24,11 @@ export default function BookSellingCard(props: any) {
 
         if (bookInfo?.sold === true && bookInfo?.delivered === false) {
           setstatusMessage("Awaiting delivery");
-          setRedMessage("Cancel transaction");
+          // setRedMessage("Cancel transaction");
           setgreenMessage("Confirm delivery");
         } else if (bookInfo?.sold === true && bookInfo?.delivered === true) {
           setstatusMessage("Transaction complete");
-          setRedMessage("");
+          // setRedMessage("");
           setgreenMessage("Transaction details");
         }
       } catch (error) {
@@ -47,6 +47,7 @@ export default function BookSellingCard(props: any) {
         // add an alert dialogue for the confirmation of the of cancelling of the transaction
         sold: false,
       });
+      const deletorder = await xata.db.orders.delete(props.orderId);
     } else if (status === false && delivered === false) {
       const remove = await xata.db.Book.delete(props.postId); // add an alert dialogue for the confirmation of the deletion of the book from the database.
     }
@@ -72,7 +73,7 @@ export default function BookSellingCard(props: any) {
       >
         <p className="text-base font-black">{greenMessage}</p>
       </Button>
-      {status === false && delivered === false && (
+      {/* {status === false && delivered === false && (
         <Button
           className="bg-red-600 hover:bg-red-400 justify-items-start"
           onClick={handleClickRed}
@@ -87,7 +88,7 @@ export default function BookSellingCard(props: any) {
         >
           <p className="text-base font-black">{redMessage}</p>
         </Button>
-      )}
+      )} */}
     </div>
   );
 }

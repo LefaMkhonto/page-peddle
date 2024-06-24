@@ -1,46 +1,89 @@
 "use client";
 
 import { getXataClient } from "@/src/xata";
-import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useRouter } from "next/navigation";
+import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { deliveryCodeSchema } from "@/validation/deliveryCode";
+import { useRouter } from "next/navigation";
 import AlertDialogue from "@/components/common/AlertDialogue";
-import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
-import { cn } from "@/lib/utils";
-import { useForm } from "react-hook-form";
+import CustomeAlertDialogCancel from "@/components/custom/customAlertCancel";
+
 const xata = getXataClient();
 
 export default function BoughtBookDetails(props: any) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+
+  const [status, setStatus] = useState<any>({ sold: false });
+  const [delivered, setDelivered] = useState<any>({ delivered: false });
+
+  const title = "Are you sure you want to cancel your order";
+  const description =
+    "If you cancel your order you will be refunded the complete amount of your transaction.";
+
   useEffect(() => {
     async function fetchData() {
       try {
-        const bookInfo = await xata.db.Book.read(props.postId);
+        // Fetch data and update status and delivered state
+        setStatus(props.sold);
+        setDelivered(props.delivered);
       } catch (error) {
         console.error("Error fetching records:", error);
       }
     }
     fetchData();
-  });
+  }, [props.sold, props.delivered]);
+
+  const handleClickRed = async () => {
+    if (status === true && delivered === false) {
+      setOpen(true);
+      setLoading(false);
+    }
+  };
+
+  const confirm = async () => {
+    setLoading(true);
+
+    await fetch("/api/cancelTransactionBuyer", {
+      method: "POST",
+      body: JSON.stringify({
+        buyerName: props.userName,
+        orderNumber: props.orderNumber,
+        imagesrc: props.imageSrc,
+        email: props.userEmail,
+        Isbn: props.isbn,
+        school: props.school,
+        title: props.name,
+      }),
+    });
+
+    await fetch("/api/cancelTransactionSeller", {
+      method: "POST",
+      body: JSON.stringify({
+        sellerName: props.sellerName,
+        imagesrc: props.imageSrc,
+        email: props.sellerEmail,
+        Isbn: props.isbn,
+        school: props.school,
+        title: props.name,
+      }),
+    });
+
+    const update = await xata.db.Book.update(props.postId, {
+      sold: false,
+    });
+
+    const deleteOrder = await xata.db.orders.delete(props.orderId);
+    setLoading(false);
+
+    router.push("/");
+  };
+
+  const cancel = () => {
+    setOpen(false);
+    router.push("/boughtBooks");
+  };
 
   const serviceFee = (num: any) => {
     const fee = num * 0.15;
@@ -76,8 +119,24 @@ export default function BoughtBookDetails(props: any) {
             aspernatur aut odit aut fugit, sed quia consequuntur magni dolores
             eos qui ratione
           </p>
+          {status === true && delivered === false && (
+            <Button
+              className="bg-red-600 hover:bg-red-400 justify-items-start"
+              onClick={handleClickRed}
+            >
+              <p className="text-base font-black">Cancel Transaction</p>
+            </Button>
+          )}
         </div>
       </div>
+      <AlertDialogue open={open} loading={loading}>
+        <CustomeAlertDialogCancel
+          title={title} //information of the user sent via email and also pops up in the orders page.
+          description={description}
+          confirm={confirm}
+          cancel={cancel}
+        />
+      </AlertDialogue>
     </div>
   );
 }

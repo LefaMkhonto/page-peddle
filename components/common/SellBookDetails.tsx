@@ -26,28 +26,108 @@ import { z } from "zod";
 import { deliveryCodeSchema } from "@/validation/deliveryCode";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
-import { cn } from "@/lib/utils";
+import CustomeAlertDialogCancel from "../custom/customAlertCancel";
 import { useForm } from "react-hook-form";
 const xata = getXataClient();
 
 export default function SellBookDetails(props: any) {
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
+  const [redTitle, setRedTitle] = useState(
+    "Are you sure you want to remove your book?"
+  );
+  const [redDescription, setRedDescription] = useState(
+    "If so your book will be removed from the market"
+  );
+  const [redMessage, setRedMessage] = useState("Remove book");
+  const [link, setLink] = useState("/");
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [openCancel, setOpenCancel] = useState(false);
+  const [loadingCancel, setLoadingCancel] = useState(true);
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const bookInfo = await xata.db.Book.read(props.postId);
-        setStatus(bookInfo?.sold);
-        setDelivered(bookInfo?.delivered);
+        setStatus(props.sold);
+        setDelivered(props.delivered);
+
+        if (status === true && delivered === false) {
+          setRedMessage("Cancel transaction");
+          setRedTitle("Are you sure want to cancel the order of your book");
+          setRedDescription(
+            "The transaction funds will be refunded to the customer."
+          );
+        } else if (status === true && delivered === true) {
+          setRedMessage("");
+        }
       } catch (error) {
         console.error("Error fetching records:", error);
       }
     }
     fetchData();
-  });
+  }, [props.sold, props.delivered]);
+
+  const handleClickRed = async () => {
+    setOpenCancel(true);
+    setLoadingCancel(false);
+  };
+
+  const confirm = async () => {
+    setLoadingCancel(true);
+
+    if (status === false && delivered === false) {
+      const remove = await xata.db.Book.delete(props.postId);
+      await fetch("/api/removeBook", {
+        method: "POST",
+        body: JSON.stringify({
+          sellerName: props.sellerName,
+          imagesrc: props.imageSrc,
+          email: props.sellerEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          title: props.name,
+        }),
+      });
+    } else if (status === true && delivered === false) {
+      await fetch("/api/cancelTransactionBuyer", {
+        //update to right email
+        method: "POST",
+        body: JSON.stringify({
+          buyerName: props.userName,
+          orderNumber: props.orderNumber,
+          imagesrc: props.imageSrc,
+          email: props.userEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          title: props.name,
+        }),
+      });
+
+      await fetch("/api/cancelTransactionSeller", {
+        //update to right email
+        method: "POST",
+        body: JSON.stringify({
+          sellerName: props.sellerName,
+          imagesrc: props.imageSrc,
+          email: props.sellerEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          title: props.name,
+        }),
+      });
+      const update = await xata.db.Book.update(props.postId, {
+        sold: false,
+      });
+      const deleteOrder = await xata.db.orders.delete(props.orderId);
+    }
+    router.push("/");
+    setLoadingCancel(false);
+  };
+
+  const cancel = () => {
+    setOpenCancel(false);
+  };
 
   const router = useRouter();
 
@@ -67,11 +147,38 @@ export default function SellBookDetails(props: any) {
     return parseFloat(totalAmount.toFixed(2));
   };
   async function onSubmit(values: z.infer<typeof deliveryCodeSchema>) {
-    setOpen(true);
-    const update = await xata.db.Book.update(props.postId, {
-      delivered: true,
-    });
-    setLoading(false);
+    const order = await xata.db.orders
+      .filter({
+        book_id: props.postId,
+      })
+      .getFirst();
+
+    if (order?.orderNumber === values.Code) {
+      setOpen(true);
+      const update = await xata.db.Book.update(props.postId, {
+        delivered: true,
+      });
+      await fetch("/api/deliveredBook", {
+        method: "POST",
+        body: JSON.stringify({
+          buyerName: props.userName,
+          orderNumber: order?.orderNumber,
+          imagesrc: props.imageSrc,
+          email: [props.userEmail, props.sellerEmail], // need to test this out when I get time.
+          Isbn: props.isbn,
+          school: props.school,
+          sellerName: props.sellerName,
+          sellerEmail: props.sellerEmail,
+          title: props.name,
+        }),
+      });
+      setLoading(false);
+    } else {
+      form.setError("Code", {
+        type: "manual",
+        message: "Incorrrect order number",
+      });
+    }
   }
 
   return (
@@ -135,11 +242,36 @@ export default function SellBookDetails(props: any) {
             </PopoverContent>
           </Popover>
         </div>
+        {status === false && delivered === false && (
+          <Button
+            className="bg-red-600 hover:bg-red-400 justify-items-start"
+            onClick={handleClickRed}
+          >
+            <p className="text-base font-black">{redMessage}</p>
+          </Button>
+        )}
+        {status === true && delivered === false && (
+          <Button
+            className="bg-red-600 hover:bg-red-400 justify-items-start"
+            onClick={handleClickRed}
+          >
+            <p className="text-base font-black">{redMessage}</p>
+          </Button>
+        )}
       </div>
       <AlertDialogue open={open} loading={loading}>
         <CustomeAlertDialogContent
-          title="Your transaction is complete" //dynamically render information based on whether the customer
+          title="Your book has been delivered" //dynamically render information based on whether the customer
           description="Thank you for using PagePeddle to sell your book."
+          link={link}
+        />
+      </AlertDialogue>
+      <AlertDialogue open={openCancel} loading={loadingCancel}>
+        <CustomeAlertDialogCancel
+          title={redTitle} //information of the user sent via email and also pops up in the orders page.
+          description={redDescription}
+          confirm={confirm}
+          cancel={cancel}
         />
       </AlertDialogue>
     </div>

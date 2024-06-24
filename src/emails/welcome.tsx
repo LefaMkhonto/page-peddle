@@ -23,9 +23,7 @@ const baseUrl = process.env.VERCEL_URL
 export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => (
   <Html>
     <Head />
-    <Preview>
-      The sales intelligence platform that helps you uncover qualified leads.
-    </Preview>
+    <Preview>The textbook trading platform for varsity students.</Preview>
     <Body style={main}>
       <Container style={container}>
         <Img
@@ -37,8 +35,8 @@ export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => (
         />
         <Text style={paragraph}>Hi, {firstName}</Text>
         <Text style={paragraph}>
-          Welcome to Page Peddle, the one stop platform for you to sell your
-          textbooks for some extra cash.
+          Welcome to Page Peddle, the platform that made buying and selling
+          textbooks a whole lot easier.
         </Text>
         <Section style={btnContainer}>
           <Button style={button} href="https://google.com">
@@ -88,7 +86,7 @@ const btnContainer = {
 };
 
 const button = {
-  backgroundColor: "#5F51E8",
+  backgroundColor: "#16a34a",
   borderRadius: "3px",
   color: "#fff",
   fontSize: "16px",

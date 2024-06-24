@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
+import gen from "@codedipper/random-code";
 
 const xata = getXataClient();
-const gen = require("@codedipper/random-code");
 
 export default function BookInformation(props: any) {
   const [loading, setLoading] = useState(true);
@@ -30,6 +30,7 @@ export default function BookInformation(props: any) {
 
   async function handleSubmit() {
     setOpen(true);
+    const OrderNumber = gen();
     const users = await xata.db.Book.filter({
       user_id: props.userID,
       id: props.bookID,
@@ -43,7 +44,34 @@ export default function BookInformation(props: any) {
       const createOrder = xata.db.orders.create({
         user_id: props.userID,
         book_id: props.bookID,
-        orderNumber: gen(),
+        orderNumber: OrderNumber,
+      });
+      await fetch("/api/orderBook", {
+        method: "POST",
+        body: JSON.stringify({
+          buyerName: props.userName,
+          orderNumber: OrderNumber,
+          imagesrc: props.imageSrc,
+          email: props.userEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          sellerName: props.sellerName,
+          sellerEmail: props.sellerEmail,
+          title: props.name,
+        }),
+      });
+      await fetch("/api/orderedBook", {
+        method: "POST",
+        body: JSON.stringify({
+          buyerName: props.userName, //use name of the seller
+          buyerEmail: props.userEmail, //use email of the seller
+          imagesrc: props.imageSrc,
+          email: props.sellerEmail,
+          Isbn: props.isbn,
+          school: props.school,
+          merchantName: props.sellerName,
+          title: props.name,
+        }),
       });
       const update = xata.db.Book.update(props.bookID, {
         sold: true,

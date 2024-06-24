@@ -15,17 +15,36 @@ export default async function Page({ params }: { params: { slug: string } }) {
     })
     .getFirst();
   const record = await xata.db.Book.read(params.slug);
+  const imageSrc = record?.picture && record.picture[0]?.url;
+  const order = await xata.db.orders
+    .filter({
+      book_id: record?.id,
+    })
+    .getFirst();
+  const userid = record?.user_id;
+  const seller = userid ? await xata.db.nextauth_users.read(userid) : null;
+
+  console.log(record?.sold);
 
   return (
     <div>
       <Navbar />
       <BoughtBookDetails
+        sold={record?.sold}
+        delivered={record?.delivered}
         userID={dbUser?.id}
         postId={record?.id}
+        orderId={order?.id}
         name={record?.name}
         isbn={record?.isbn}
         price={record?.price}
         school={record?.school}
+        userName={dbUser?.email} // Change to name
+        orderNumber={order?.orderNumber}
+        userEmail={dbUser?.email}
+        imageSrc={imageSrc}
+        sellerEmail={seller?.email}
+        sellerName={seller?.email} // change to name
       />
     </div>
   );
