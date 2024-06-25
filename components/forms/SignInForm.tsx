@@ -26,6 +26,7 @@ export default function SignInForm() {
     defaultValues: {
       Email: "",
       Password: "",
+      Username: "",
     },
     resolver: zodResolver(signinLoginSchema),
   });
@@ -41,12 +42,13 @@ export default function SignInForm() {
         const record = await xata.db.nextauth_users.create({
           email: values.Email,
           password: values.Password,
+          name: values.Username,
         });
         await fetch("/api/welcome", {
           method: "POST",
           body: JSON.stringify({
             email: values.Email,
-            firstName: "Lefa", // dynamic name
+            firstName: values.Username, // dynamic name
           }),
         });
         router.push("/");
@@ -77,6 +79,23 @@ export default function SignInForm() {
                     </FormControl>
                     <FormDescription>
                       Type in your email address.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="w-full">
+              <FormField
+                control={form.control}
+                name="Username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="Username" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Create a username for the platform.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

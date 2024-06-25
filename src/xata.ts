@@ -162,7 +162,16 @@ const defaultOptions = {
 
 export class XataClient extends DatabaseClient<DatabaseSchema> {
   constructor(options?: BaseClientOptions) {
-    super({ ...defaultOptions, ...options }, tables);
+    super(
+      {
+        ...defaultOptions,
+        ...options,
+        enableBrowser: true,
+        apiKey: "xau_1XmlGbvvhZev0ypYKIvk1xKLawWaje4Oe",
+        branch: "main",
+      },
+      tables
+    );
   }
 }
 
