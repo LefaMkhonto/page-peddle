@@ -14,7 +14,7 @@ import {
 } from "@react-email/components";
 import * as React from "react";
 
-interface cancelTransactionSellerEmail {
+interface cancelTransactionSellerProps {
   sellerName: string;
   imagesrc: string;
   title: string;
@@ -32,7 +32,7 @@ export const cancelTransactionSellerEmail = ({
   title,
   school,
   Isbn,
-}: cancelTransactionSellerEmail) => (
+}: cancelTransactionSellerProps) => (
   <Html>
     <Head />
     <Preview>Confirmation of order cancelation.</Preview>
@@ -88,7 +88,7 @@ export const cancelTransactionSellerEmail = ({
 cancelTransactionSellerEmail.PreviewProps = {
   sellerName: "Alan",
   imagesrc: "public/next.svg",
-} as cancelTransactionSellerEmail;
+} as cancelTransactionSellerProps;
 
 export default cancelTransactionSellerEmail;
 

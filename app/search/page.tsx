@@ -14,7 +14,7 @@ function createCard(record: any) {
       postId={record.id}
       title={record.name}
       Isbn={record.isbn}
-      school={record.school}
+      school={record.school_id.label}
       price={record.price}
       url={record.picture[0].url}
     />
@@ -40,9 +40,13 @@ export default function Page() {
         if (isNaN(parsedIsbn)) {
           return <div>Invalid ISBN</div>;
         }
+        const school = await xata.db.Schools.filter({
+          value: School,
+        }).getFirst();
+
         const data = await xata.db.Book.filter({
           isbn: parsedIsbn,
-          school: School,
+          school_id: school?.id,
           sold: false,
           delivered: false,
         }).getMany();

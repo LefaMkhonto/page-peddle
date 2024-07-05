@@ -11,8 +11,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
@@ -33,7 +34,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import schools from "@/app/school";
 import { uploadBookSchema } from "@/validation/uploadBooks";
 import { z } from "zod";
 
@@ -41,6 +41,7 @@ import { getXataClient } from "@/src/xata";
 import { authConfig } from "@/lib/auth";
 const xata = getXataClient();
 import { XataFile } from "@xata.io/client";
+import { Label } from "@radix-ui/react-dropdown-menu";
 
 // const imageToBase64 = require("image-to-base64");
 
@@ -54,7 +55,7 @@ async function getBook(ISBN: string) {
 }
 
 export default function SellBooksForm(props: any) {
-  const [baseImage, setBaseImage] = useState("");
+  const [schools, setSchools] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const form = useForm<z.infer<typeof uploadBookSchema>>({
@@ -63,13 +64,11 @@ export default function SellBooksForm(props: any) {
       School: "",
       Price: "",
       Image1: "",
-      // Image2: undefined,
     },
     mode: "onChange",
     resolver: zodResolver(uploadBookSchema),
   });
   const fileRef = form.register("Image1", { required: true });
-  // const fileRef2 = form.register("Image1", { required: true });
   const convertBase64 = (file: any) => {
     return new Promise((resolve, reject) => {
       const fileReader = new FileReader();
@@ -82,29 +81,48 @@ export default function SellBooksForm(props: any) {
       };
     });
   };
+  //getting schools from database
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const schoolsData = await xata.db.Schools.select([
+          "value",
+          "label",
+        ]).getAll();
+        setSchools(schoolsData);
+      } catch (error) {
+        console.error("Error fetching records:", error);
+      }
+    }
+    fetchData();
+  }, []);
 
   async function onSubmit(values: z.infer<typeof uploadBookSchema>) {
     try {
-      const file = values.Image1[0];
-      const base64 = await convertBase64(file);
-      const status = await getStatus(values.Isbn);
       setLoading(true);
-      // const images = [values.Image1, values.Image2];
+      const status = await getStatus(values.Isbn);
+      const book = await getBook(values.Isbn);
+
       if (status.status === 200) {
-        const book = await getBook(values.Isbn);
         setOpen(true);
+
+        const school = await xata.db.Schools.filter({
+          value: values.School,
+        }).getFirst();
+        const file = values.Image1[0];
+        const base64 = await convertBase64(file);
 
         const record = await xata.db.Book.create({
           name: book.title,
           isbn: parseFloat(values.Isbn),
-          school: values.School,
+          school_id: school?.id,
           price: parseFloat(values.Price),
           sold: false,
           user_id: props.userId,
           picture: [XataFile.fromBase64((base64 as string).split(",")[1])],
         });
         setLoading(false);
-      } else {
+      } else if (status.status != 200) {
         form.setError("Isbn", {
           type: "manual",
           message: "Book not found. Please check the ISBN and try again.",
@@ -112,6 +130,10 @@ export default function SellBooksForm(props: any) {
       }
     } catch (error) {
       console.error("An error occurred while tying to upload Book.", error);
+      form.setError("Isbn", {
+        type: "manual",
+        message: "Book not found. Please check the ISBN and try again.",
+      });
     }
   }
 
@@ -157,7 +179,7 @@ export default function SellBooksForm(props: any) {
                         >
                           {field.value
                             ? schools.find(
-                                (school) => school.value === field.value
+                                (school: any) => school.value === field.value
                               )?.label
                             : "Select school..."}
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -168,27 +190,29 @@ export default function SellBooksForm(props: any) {
                       <Command>
                         <CommandInput placeholder="Search school..." />
                         <CommandEmpty>No school found.</CommandEmpty>
-                        <CommandGroup>
-                          {schools.map((school) => (
-                            <CommandItem
-                              value={school.label}
-                              key={school.value}
-                              onSelect={() => {
-                                form.setValue("School", school.label);
-                              }}
-                            >
-                              <Check
-                                className={cn(
-                                  "mr-2 h-4 w-4",
-                                  field.value === school.value
-                                    ? "opacity-100"
-                                    : "opacity-0"
-                                )}
-                              />
-                              {school.label}
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
+                        <ScrollArea className="h-72 rounded-md">
+                          <CommandGroup>
+                            {schools.map((school: any) => (
+                              <CommandItem
+                                value={school.label}
+                                key={school.value}
+                                onSelect={() => {
+                                  form.setValue("School", school.value);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    field.value === school.value
+                                      ? "opacity-100"
+                                      : "opacity-0"
+                                  )}
+                                />
+                                {school.label}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </ScrollArea>
                       </Command>
                     </PopoverContent>
                   </Popover>

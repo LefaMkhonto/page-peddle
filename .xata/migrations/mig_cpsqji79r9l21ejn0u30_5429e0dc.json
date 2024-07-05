@@ -1,0 +1,13 @@
+{
+  "id": "mig_cpsqji79r9l21ejn0u30",
+  "parentID": "mig_cpsqirf9r9l21ejn0u20",
+  "checksum": "1:5429e0dc43f2ca1ba2adc8c92f178736b20c862b43307737c8b7d2917a2e4206",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "value",
+        "table": "Schools"
+      }
+    }
+  ]
+}

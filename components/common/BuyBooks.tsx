@@ -25,7 +25,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import schools from "@/app/school";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -33,14 +33,18 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { buyBookSchema } from "@/validation/buyBook";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { getXataClient } from "@/src/xata";
+const xata = getXataClient();
 
 async function getStatus(ISBN: string) {
   const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
-
   return res;
 }
 
 export default function BuyBooks() {
+  const [schools, setSchools] = useState<any>([]);
+
   const form = useForm<z.infer<typeof buyBookSchema>>({
     defaultValues: {
       Isbn: "",
@@ -48,6 +52,22 @@ export default function BuyBooks() {
     },
     resolver: zodResolver(buyBookSchema),
   });
+
+  //getting schools from database
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const schoolsData = await xata.db.Schools.select([
+          "value",
+          "label",
+        ]).getAll();
+        setSchools(schoolsData);
+      } catch (error) {
+        console.error("Error fetching records:", error);
+      }
+    }
+    fetchData();
+  }, []);
 
   const router = useRouter();
 
@@ -107,38 +127,41 @@ export default function BuyBooks() {
                           >
                             {field.value
                               ? schools.find(
-                                  (school) => school.value === field.value
+                                  (school: any) => school.value === field.value
                                 )?.label
                               : "Select school..."}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
+
                       <PopoverContent className="w-[500px] p-0">
                         <Command>
                           <CommandInput placeholder="Search school..." />
                           <CommandEmpty>No school found.</CommandEmpty>
-                          <CommandGroup>
-                            {schools.map((school) => (
-                              <CommandItem
-                                value={school.label}
-                                key={school.value}
-                                onSelect={() => {
-                                  form.setValue("School", school.label);
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    field.value === school.value
-                                      ? "opacity-100"
-                                      : "opacity-0"
-                                  )}
-                                />
-                                {school.label}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
+                          <ScrollArea className="h-72 rounded-md">
+                            <CommandGroup>
+                              {schools.map((school: any) => (
+                                <CommandItem
+                                  value={school.label}
+                                  key={school.value}
+                                  onSelect={() => {
+                                    form.setValue("School", school.value);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      field.value === school.value
+                                        ? "opacity-100"
+                                        : "opacity-0"
+                                    )}
+                                  />
+                                  {school.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </ScrollArea>
                         </Command>
                       </PopoverContent>
                     </Popover>

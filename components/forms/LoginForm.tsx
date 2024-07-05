@@ -33,6 +33,7 @@ export default function LoginForm() {
     defaultValues: {
       Email: "",
       Password: "",
+      Username: "",
     },
     resolver: zodResolver(signinLoginSchema),
   });

@@ -78,7 +78,6 @@ const tables = [
     columns: [
       { name: "name", type: "string" },
       { name: "isbn", type: "int" },
-      { name: "school", type: "string" },
       { name: "price", type: "float" },
       { name: "sold", type: "bool" },
       { name: "user_id", type: "link", link: { table: "nextauth_users" } },
@@ -88,6 +87,8 @@ const tables = [
         type: "file[]",
         "file[]": { defaultPublicAccess: true },
       },
+      { name: "school_id", type: "link", link: { table: "Schools" } },
+      { name: "date", type: "datetime" },
     ],
     revLinks: [{ column: "book_id", table: "orders" }],
   },
@@ -97,7 +98,21 @@ const tables = [
       { name: "book_id", type: "link", link: { table: "Book" } },
       { name: "user_id", type: "link", link: { table: "nextauth_users" } },
       { name: "orderNumber", type: "string", unique: true },
+      {
+        name: "cancelDate",
+        type: "datetime",
+        notNull: true,
+        defaultValue: "now",
+      },
     ],
+  },
+  {
+    name: "Schools",
+    columns: [
+      { name: "label", type: "string" },
+      { name: "value", type: "string", unique: true },
+    ],
+    revLinks: [{ column: "school_id", table: "Book" }],
   },
 ] as const;
 
@@ -130,6 +145,9 @@ export type BookRecord = Book & XataRecord;
 export type Orders = InferredTypes["orders"];
 export type OrdersRecord = Orders & XataRecord;
 
+export type Schools = InferredTypes["Schools"];
+export type SchoolsRecord = Schools & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -139,6 +157,7 @@ export type DatabaseSchema = {
   nextauth_sessions: NextauthSessionsRecord;
   Book: BookRecord;
   orders: OrdersRecord;
+  Schools: SchoolsRecord;
 };
 
 const DatabaseClient = buildClient();

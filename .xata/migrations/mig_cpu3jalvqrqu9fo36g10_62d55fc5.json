@@ -1,0 +1,16 @@
+{
+  "id": "mig_cpu3jalvqrqu9fo36g10",
+  "parentID": "mig_cpsqjv5i0764oi9po02g",
+  "checksum": "1:62d55fc50f9ac5d83517c1ac464a1d7b2ad2b38cb44c6c5868df3491d4a43472",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "date",
+          "type": "datetime"
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}

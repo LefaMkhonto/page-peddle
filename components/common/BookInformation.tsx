@@ -30,11 +30,17 @@ export default function BookInformation(props: any) {
 
   async function handleSubmit() {
     setOpen(true);
+
+    let date = new Date();
+    date.setDate(date.getDate() + 7);
+
     const OrderNumber = gen();
+
     const users = await xata.db.Book.filter({
       user_id: props.userID,
       id: props.bookID,
     }).getMany();
+
     if (users.length != 0) {
       setDescription(
         "Please order from a book that you did not upload onto PagePeddle"
@@ -45,6 +51,7 @@ export default function BookInformation(props: any) {
         user_id: props.userID,
         book_id: props.bookID,
         orderNumber: OrderNumber,
+        cancelDate: date,
       });
       await fetch("/api/orderBook", {
         method: "POST",

@@ -23,6 +23,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
     .getFirst();
   const userid = order?.user_id;
   const buyer = userid ? await xata.db.nextauth_users.read(userid) : null;
+  const schoolid = record?.school_id;
+  const school = schoolid ? await xata.db.Schools.read(schoolid) : null;
 
   return (
     <div>
@@ -30,18 +32,19 @@ export default async function Page({ params }: { params: { slug: string } }) {
       <SellBookDetails
         sold={record?.sold}
         delivered={record?.delivered}
-        userName={buyer?.email} //change to the name of the buyer which ill have to change in the database
+        userName={buyer?.name}
         userEmail={buyer?.email}
         orderNumber={order?.orderNumber}
         imageSrc={imageSrc}
-        sellerName={dbUser?.email} // change to the name of the seller
+        sellerName={dbUser?.name}
         sellerEmail={dbUser?.email}
         userID={dbUser?.id}
         postId={record?.id}
         name={record?.name}
         isbn={record?.isbn}
         price={record?.price}
-        school={record?.school}
+        school={school?.label}
+        orderId={order?.id}
       />
     </div>
   );

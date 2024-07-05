@@ -1,0 +1,12 @@
+{
+  "id": "mig_cpspi079r9l21ejn0tag",
+  "parentID": "mig_co62ibcfiil5rc1ubclg",
+  "checksum": "1:0eb6a6ab519eb5a661201744b53f7be705eaa8cb4478152fcc379f147deff8c0",
+  "operations": [
+    {
+      "addTable": {
+        "table": "Schools"
+      }
+    }
+  ]
+}

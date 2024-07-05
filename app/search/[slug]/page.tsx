@@ -14,7 +14,10 @@ export default async function Page({ params }: { params: { slug: string } }) {
       email: session?.user?.email,
     })
     .getFirst();
+
   const record = await xata.db.Book.read(params.slug);
+  const schoolid = record?.school_id;
+  const school = schoolid ? await xata.db.Schools.read(schoolid) : null;
   const userid = record?.user_id;
   const seller = userid ? await xata.db.nextauth_users.read(userid) : null;
 
@@ -28,10 +31,10 @@ export default async function Page({ params }: { params: { slug: string } }) {
         name={record?.name}
         isbn={record?.isbn}
         price={record?.price}
-        school={record?.school}
+        school={school?.label}
         userName={session?.user?.email}
         imageSrc={imageSrc}
-        sellerName={seller?.email} // Change to the email of the buyer2
+        sellerName={seller?.name}
         sellerEmail={seller?.email}
         userEmail={session?.user?.email}
       />
