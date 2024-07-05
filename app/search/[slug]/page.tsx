@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
         school={school?.label}
         userName={session?.user?.email}
         imageSrc={imageSrc}
-        sellerName={seller?.email} // Change to the email of the buyer2
+        sellerName={seller?.name}
         sellerEmail={seller?.email}
         userEmail={session?.user?.email}
       />

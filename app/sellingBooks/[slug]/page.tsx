@@ -44,6 +44,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
         isbn={record?.isbn}
         price={record?.price}
         school={school?.label}
+        orderId={order?.id}
       />
     </div>
   );

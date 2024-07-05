@@ -11,6 +11,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
 import { useState, useEffect } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
@@ -121,7 +122,7 @@ export default function SellBooksForm(props: any) {
           picture: [XataFile.fromBase64((base64 as string).split(",")[1])],
         });
         setLoading(false);
-      } else {
+      } else if (status.status != 200) {
         form.setError("Isbn", {
           type: "manual",
           message: "Book not found. Please check the ISBN and try again.",
@@ -129,6 +130,10 @@ export default function SellBooksForm(props: any) {
       }
     } catch (error) {
       console.error("An error occurred while tying to upload Book.", error);
+      form.setError("Isbn", {
+        type: "manual",
+        message: "Book not found. Please check the ISBN and try again.",
+      });
     }
   }
 
@@ -185,27 +190,29 @@ export default function SellBooksForm(props: any) {
                       <Command>
                         <CommandInput placeholder="Search school..." />
                         <CommandEmpty>No school found.</CommandEmpty>
-                        <CommandGroup>
-                          {schools.map((school: any) => (
-                            <CommandItem
-                              value={school.label}
-                              key={school.value}
-                              onSelect={() => {
-                                form.setValue("School", school.value);
-                              }}
-                            >
-                              <Check
-                                className={cn(
-                                  "mr-2 h-4 w-4",
-                                  field.value === school.value
-                                    ? "opacity-100"
-                                    : "opacity-0"
-                                )}
-                              />
-                              {school.label}
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
+                        <ScrollArea className="h-72 rounded-md">
+                          <CommandGroup>
+                            {schools.map((school: any) => (
+                              <CommandItem
+                                value={school.label}
+                                key={school.value}
+                                onSelect={() => {
+                                  form.setValue("School", school.value);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    field.value === school.value
+                                      ? "opacity-100"
+                                      : "opacity-0"
+                                  )}
+                                />
+                                {school.label}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </ScrollArea>
                       </Command>
                     </PopoverContent>
                   </Popover>

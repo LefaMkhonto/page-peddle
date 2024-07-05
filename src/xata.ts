@@ -88,6 +88,7 @@ const tables = [
         "file[]": { defaultPublicAccess: true },
       },
       { name: "school_id", type: "link", link: { table: "Schools" } },
+      { name: "date", type: "datetime" },
     ],
     revLinks: [{ column: "book_id", table: "orders" }],
   },
@@ -97,6 +98,12 @@ const tables = [
       { name: "book_id", type: "link", link: { table: "Book" } },
       { name: "user_id", type: "link", link: { table: "nextauth_users" } },
       { name: "orderNumber", type: "string", unique: true },
+      {
+        name: "cancelDate",
+        type: "datetime",
+        notNull: true,
+        defaultValue: "now",
+      },
     ],
   },
   {

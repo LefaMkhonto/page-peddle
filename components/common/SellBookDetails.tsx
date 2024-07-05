@@ -28,6 +28,7 @@ import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 import CustomeAlertDialogCancel from "../custom/customAlertCancel";
 import { useForm } from "react-hook-form";
+import { Description } from "@radix-ui/react-dialog";
 const xata = getXataClient();
 
 export default function SellBookDetails(props: any) {
@@ -51,7 +52,16 @@ export default function SellBookDetails(props: any) {
       try {
         setStatus(props.sold);
         setDelivered(props.delivered);
+      } catch (error) {
+        console.error("Error fetching records:", error);
+      }
+    }
+    fetchData();
+  }, [props.sold, props.delivered]);
 
+  useEffect(() => {
+    async function fetchData() {
+      try {
         if (status === true && delivered === false) {
           setRedMessage("Cancel transaction");
           setRedTitle("Are you sure want to cancel the order of your book");
@@ -62,11 +72,11 @@ export default function SellBookDetails(props: any) {
           setRedMessage("");
         }
       } catch (error) {
-        console.error("Error fetching records:", error);
+        console.error("Error setting the title", error);
       }
     }
     fetchData();
-  }, [props.sold, props.delivered]);
+  }, [status, delivered]);
 
   const handleClickRed = async () => {
     setOpenCancel(true);

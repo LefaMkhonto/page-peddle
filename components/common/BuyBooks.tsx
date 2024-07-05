@@ -25,6 +25,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -133,31 +134,34 @@ export default function BuyBooks() {
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
+
                       <PopoverContent className="w-[500px] p-0">
                         <Command>
                           <CommandInput placeholder="Search school..." />
                           <CommandEmpty>No school found.</CommandEmpty>
-                          <CommandGroup>
-                            {schools.map((school: any) => (
-                              <CommandItem
-                                value={school.label}
-                                key={school.value}
-                                onSelect={() => {
-                                  form.setValue("School", school.value);
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    field.value === school.value
-                                      ? "opacity-100"
-                                      : "opacity-0"
-                                  )}
-                                />
-                                {school.label}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
+                          <ScrollArea className="h-72 rounded-md">
+                            <CommandGroup>
+                              {schools.map((school: any) => (
+                                <CommandItem
+                                  value={school.label}
+                                  key={school.value}
+                                  onSelect={() => {
+                                    form.setValue("School", school.value);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      field.value === school.value
+                                        ? "opacity-100"
+                                        : "opacity-0"
+                                    )}
+                                  />
+                                  {school.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </ScrollArea>
                         </Command>
                       </PopoverContent>
                     </Popover>
