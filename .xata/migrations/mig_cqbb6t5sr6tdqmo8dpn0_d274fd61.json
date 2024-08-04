@@ -1,0 +1,13 @@
+{
+  "id": "mig_cqbb6t5sr6tdqmo8dpn0",
+  "parentID": "mig_cqbb6p7fugkcr0h7vcpg",
+  "checksum": "1:d274fd61582ea992107dda4ab5a29c520497babf23eb056029bc46a4a4029d44",
+  "operations": [
+    {
+      "renameTable": {
+        "newName": "PasswordResetToken",
+        "oldName": "PasswordREsetToken"
+      }
+    }
+  ]
+}

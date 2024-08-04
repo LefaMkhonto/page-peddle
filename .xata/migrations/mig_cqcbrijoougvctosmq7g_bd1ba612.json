@@ -1,0 +1,13 @@
+{
+  "id": "mig_cqcbrijoougvctosmq7g",
+  "parentID": "mig_cqbb7hnfugkcr0h7vcrg",
+  "checksum": "1:bd1ba6128b114b3e422625136d700482816af965a7ca6f2358d74d06393e8eab",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "email",
+        "table": "PasswordResetToken"
+      }
+    }
+  ]
+}

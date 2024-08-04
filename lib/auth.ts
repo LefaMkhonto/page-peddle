@@ -1,12 +1,11 @@
-import { NextAuthOptions, User, getServerSession } from "next-auth";
-
-import { useSession } from "next-auth/react";
+import { NextAuthOptions, User } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { XataClient, getXataClient } from "@/src/xata";
 import { XataAdapter } from "@next-auth/xata-adapter";
 
 const xata = getXataClient();
 const client = new XataClient();
+
 export const authConfig: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -29,7 +28,6 @@ export const authConfig: NextAuthOptions = {
           })
           .getFirst();
 
-        //encrypt passswords here for production
         if (dbUser && dbUser.password === credentials.password) {
           const { password, id, ...dbUserWithoutPassword } = dbUser;
           return dbUserWithoutPassword as unknown as User;

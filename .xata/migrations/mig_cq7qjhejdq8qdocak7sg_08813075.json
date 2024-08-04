@@ -1,0 +1,12 @@
+{
+  "id": "mig_cq7qjhejdq8qdocak7sg",
+  "parentID": "mig_cq2o84f545gj2imkonsg",
+  "checksum": "1:088130758beb4eff70db75d49fbab240ce0ccb289608731d43c695105639a262",
+  "operations": [
+    {
+      "addTable": {
+        "table": "verification_token"
+      }
+    }
+  ]
+}
