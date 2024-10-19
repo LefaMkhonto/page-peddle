@@ -1,0 +1,18 @@
+{
+  "id": "mig_cq2o84f545gj2imkonsg",
+  "parentID": "mig_cq2o80d4h8jl9g3hv490",
+  "checksum": "1:f3bc53fb64902824bdbb5f3889543a75986d90998516d4cc15035b562a361e29",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "cancelDate",
+          "type": "datetime",
+          "notNull": true,
+          "defaultValue": "now"
+        },
+        "table": "orders"
+      }
+    }
+  ]
+}

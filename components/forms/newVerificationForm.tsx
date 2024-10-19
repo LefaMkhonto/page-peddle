@@ -1,0 +1,51 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { BeatLoader } from "react-spinners";
+import { useSearchParams } from "next/navigation";
+import { newVerification } from "../../actions/new-verification";
+import { FormSuccess } from "../custom/customFormSuccess";
+import { FormError } from "../custom/customFormError";
+
+export default function NewVerificationForm() {
+  const [error, setError] = useState<string | undefined>("");
+  const [success, setSuccess] = useState<string | undefined>("");
+
+  const searchParams = useSearchParams();
+
+  const token = searchParams?.get("token");
+
+  const onSubmit = useCallback(() => {
+    if (success || error) return;
+
+    if (!token) {
+      setError("Missing Token!");
+    }
+    newVerification(token)
+      .then((data) => {
+        setSuccess(data.success);
+        setError(data.error);
+      })
+      .catch(() => {
+        setError("Something went wrong");
+      });
+  }, [token, success, error]);
+
+  useEffect(() => {
+    onSubmit();
+  }, [onSubmit]);
+
+  return (
+    <div className="flex flex-col rounded-xl p-6 mx-16 ring-1 ring-black max-w-[500px]">
+      <p>Confirm your verification</p>
+      {!success && !error && <BeatLoader />}
+      <FormError message={error} />
+      {!success && <FormSuccess message={success} />}
+      <Button asChild>
+        <Link href="/login">Back to login</Link>
+      </Button>
+    </div>
+  );
+}

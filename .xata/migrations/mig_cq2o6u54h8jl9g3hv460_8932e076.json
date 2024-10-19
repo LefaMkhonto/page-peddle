@@ -1,0 +1,16 @@
+{
+  "id": "mig_cq2o6u54h8jl9g3hv460",
+  "parentID": "mig_cq2o6od4h8jl9g3hv450",
+  "checksum": "1:8932e076008016d1bfa790f5018469f3139f8f1d721b16172275e0e3bb98ae3a",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "canc",
+          "type": "datetime"
+        },
+        "table": "orders"
+      }
+    }
+  ]
+}

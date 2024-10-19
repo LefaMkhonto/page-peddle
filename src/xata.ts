@@ -89,6 +89,7 @@ const tables = [
       },
       { name: "school_id", type: "link", link: { table: "Schools" } },
       { name: "date", type: "datetime" },
+      { name: "description", type: "string" },
     ],
     revLinks: [{ column: "book_id", table: "orders" }],
   },
@@ -113,6 +114,14 @@ const tables = [
       { name: "value", type: "string", unique: true },
     ],
     revLinks: [{ column: "school_id", table: "Book" }],
+  },
+  {
+    name: "PasswordResetToken",
+    columns: [
+      { name: "token", type: "string", unique: true },
+      { name: "expires", type: "datetime" },
+      { name: "email", type: "string", unique: true },
+    ],
   },
 ] as const;
 
@@ -148,6 +157,9 @@ export type OrdersRecord = Orders & XataRecord;
 export type Schools = InferredTypes["Schools"];
 export type SchoolsRecord = Schools & XataRecord;
 
+export type PasswordResetToken = InferredTypes["PasswordResetToken"];
+export type PasswordResetTokenRecord = PasswordResetToken & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -158,6 +170,7 @@ export type DatabaseSchema = {
   Book: BookRecord;
   orders: OrdersRecord;
   Schools: SchoolsRecord;
+  PasswordResetToken: PasswordResetTokenRecord;
 };
 
 const DatabaseClient = buildClient();

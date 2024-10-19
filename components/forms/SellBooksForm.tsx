@@ -11,17 +11,21 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "../ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
 import { useState, useEffect } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
+import { FormError } from "../custom/customFormError";
+import { FormSuccess } from "../custom/customFormSuccess";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
+import { Info } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -55,6 +59,8 @@ async function getBook(ISBN: string) {
 }
 
 export default function SellBooksForm(props: any) {
+  const [error, setError] = useState<string | undefined>("");
+  const [success, setSuccess] = useState<string | undefined>("");
   const [schools, setSchools] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -64,6 +70,7 @@ export default function SellBooksForm(props: any) {
       School: "",
       Price: "",
       Image1: "",
+      Description: "",
     },
     mode: "onChange",
     resolver: zodResolver(uploadBookSchema),
@@ -98,42 +105,60 @@ export default function SellBooksForm(props: any) {
   }, []);
 
   async function onSubmit(values: z.infer<typeof uploadBookSchema>) {
+    setError("");
+    setSuccess("");
     try {
-      setLoading(true);
+      const uploadedBook = await xata.db.Book.filter({
+        user_id: props.userId,
+        isbn: parseFloat(values.Isbn),
+      }).getFirst();
+
+      if (uploadedBook) {
+        setError("You cannot upload a book you've already uploaded.");
+      } else {
+        setLoading(true);
+        const status = await getStatus(values.Isbn);
+        const book = await getBook(values.Isbn);
+
+        if (status.status === 200) {
+          setOpen(true);
+
+          const file = values.Image1[0];
+          const base64 = await convertBase64(file);
+
+          const school = await xata.db.Schools.filter({
+            value: values.School,
+          }).getFirst();
+
+          const record = await xata.db.Book.create({
+            name: book.title,
+            isbn: parseFloat(values.Isbn),
+            school_id: school?.id,
+            price: parseFloat(values.Price),
+            sold: false,
+            user_id: props.userId,
+            picture: [XataFile.fromBase64((base64 as string).split(",")[1])],
+            description: values.Description,
+          });
+          setLoading(false);
+        } else if (status.status != 200) {
+          form.setError("Isbn", {
+            type: "manual",
+            message: "Book not found. Please check the ISBN and try again.",
+          });
+        }
+      }
+    } catch (error) {
       const status = await getStatus(values.Isbn);
-      const book = await getBook(values.Isbn);
-
-      if (status.status === 200) {
-        setOpen(true);
-
-        const school = await xata.db.Schools.filter({
-          value: values.School,
-        }).getFirst();
-        const file = values.Image1[0];
-        const base64 = await convertBase64(file);
-
-        const record = await xata.db.Book.create({
-          name: book.title,
-          isbn: parseFloat(values.Isbn),
-          school_id: school?.id,
-          price: parseFloat(values.Price),
-          sold: false,
-          user_id: props.userId,
-          picture: [XataFile.fromBase64((base64 as string).split(",")[1])],
-        });
-        setLoading(false);
-      } else if (status.status != 200) {
+      console.error("An error occurred while tying to upload Book.", error);
+      if (status.status === 404) {
         form.setError("Isbn", {
           type: "manual",
           message: "Book not found. Please check the ISBN and try again.",
         });
+      } else {
+        setError("An error occured while trying to upload your Book"); // Need to add an icon that allows to see reason why betwen it not existing and or available on DB
       }
-    } catch (error) {
-      console.error("An error occurred while tying to upload Book.", error);
-      form.setError("Isbn", {
-        type: "manual",
-        message: "Book not found. Please check the ISBN and try again.",
-      });
     }
   }
 
@@ -261,7 +286,39 @@ export default function SellBooksForm(props: any) {
                 )}
               />
             </div>
+            <div className="w-full">
+              <FormField
+                control={form.control}
+                name="Description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <div className="flex">
+                        <Textarea placeholder="Description" {...field} />
+                        <Popover>
+                          <PopoverTrigger>
+                            <Info />
+                          </PopoverTrigger>
+                          <PopoverContent>
+                            Include the edition (if applicable) of the book and
+                            whether the book has been torn or vandlised in any
+                            way
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      Provide a brief description on the condition of your book.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
+          <FormError message={error} />
+          <FormSuccess message={success} />
           <Button className="bg-green-600 hover:bg-green-400" type="submit">
             Submit
           </Button>

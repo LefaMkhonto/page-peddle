@@ -1,0 +1,17 @@
+{
+  "id": "mig_cqbb7atsr6tdqmo8dpo0",
+  "parentID": "mig_cqbb75vfugkcr0h7vcqg",
+  "checksum": "1:66aacd29f4ba7095c8cbede8b4ab0c399266e00f28883c92cc509572769b39d5",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "token",
+          "type": "string",
+          "unique": true
+        },
+        "table": "PasswordResetToken"
+      }
+    }
+  ]
+}
