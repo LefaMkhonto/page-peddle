@@ -38,12 +38,12 @@ export const uploadBookSchema = z.object({
       (files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type),
       ".jpg, .jpeg, .png and .webp files are accepted."
     ),
-  Description: z
-    .string()
-    .min(1, {
-      message: "Please add a description of the condition of your book.",
+  Condition: z
+    .string({
+      required_error: "Please select a language.",
     })
-    .max(200, { message: "Too many characters" }),
+    .min(1, { message: "Please select a school." }),
+
   // Image2: z
   //   .any()
   //   .refine((files) => files?.length == 1, "Image is required.")

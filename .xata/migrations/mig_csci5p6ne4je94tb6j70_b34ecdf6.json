@@ -1,0 +1,16 @@
+{
+  "id": "mig_csci5p6ne4je94tb6j70",
+  "parentID": "mig_csci5iuk0a6tb3s70ia0",
+  "checksum": "1:b34ecdf6f27c8a29925010066d960f8e0df556d046b6dd8f3c3f62916b9b6ce5",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "author",
+          "type": "text"
+        },
+        "table": "Book"
+      }
+    }
+  ]
+}
