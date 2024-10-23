@@ -38,7 +38,12 @@ import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
 async function getStatus(ISBN: string) {
-  const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
+  const res = await fetch(
+    "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
+      ISBN +
+      "&key=" +
+      "AIzaSyDjOsayQ5Sl5PbAW8EObNtsp4hUyoKJAgc"
+  );
   return res;
 }
 
@@ -73,6 +78,7 @@ export default function BuyBooks() {
 
   async function onSubmit(values: z.infer<typeof buyBookSchema>) {
     const status = await getStatus(values.Isbn);
+    console.log(status);
 
     if (status.status === 200) {
       router.push("/search?isbn=" + values.Isbn + "&school=" + values.School);

@@ -50,12 +50,28 @@ import { Label } from "@radix-ui/react-dropdown-menu";
 // const imageToBase64 = require("image-to-base64");
 
 async function getStatus(ISBN: string) {
-  const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
+  const res = await fetch(
+    "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
+      ISBN +
+      "&key=" +
+      "AIzaSyDjOsayQ5Sl5PbAW8EObNtsp4hUyoKJAgc"
+  );
+
   return res;
 }
+
 async function getBook(ISBN: string) {
-  const res = await fetch("https://openlibrary.org/isbn/" + ISBN + ".json");
-  return res.json();
+  const res = await fetch(
+    "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
+      ISBN +
+      "&key=" +
+      "AIzaSyDjOsayQ5Sl5PbAW8EObNtsp4hUyoKJAgc"
+  );
+  // Parse the response as JSON
+  const data = await res.json();
+
+  // Return the parsed data
+  return data;
 }
 
 export default function SellBooksForm(props: any) {
@@ -130,8 +146,10 @@ export default function SellBooksForm(props: any) {
             value: values.School,
           }).getFirst();
 
+          console.log(book);
+
           const record = await xata.db.Book.create({
-            name: book.title,
+            name: book.items[0].volumeInfo.title,
             isbn: parseFloat(values.Isbn),
             school_id: school?.id,
             price: parseFloat(values.Price),
@@ -177,7 +195,7 @@ export default function SellBooksForm(props: any) {
                     <Input placeholder="ISBN" {...field} />
                   </FormControl>
                   <FormDescription>
-                    Type in the 13 digit ISBN number of the book.
+                    Type in the 13 or 10 digit ISBN number of the book.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

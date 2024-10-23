@@ -10,7 +10,9 @@ const ACCEPTED_IMAGE_TYPES = [
 export const uploadBookSchema = z.object({
   Isbn: z
     .string()
-    .length(13, { message: "Must be of length 13" })
+    .refine((num) => num.length === 10 || num.length === 13, {
+      message: "ISBN must be either 10 or 13 characters long",
+    })
     .refine((num) => !isNaN(parseFloat(num)), {
       message: "A number is required",
     }),
