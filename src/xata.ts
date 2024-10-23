@@ -90,6 +90,8 @@ const tables = [
       { name: "school_id", type: "link", link: { table: "Schools" } },
       { name: "date", type: "datetime" },
       { name: "description", type: "string" },
+      { name: "condition", type: "text" },
+      { name: "authors", type: "multiple" },
     ],
     revLinks: [{ column: "book_id", table: "orders" }],
   },

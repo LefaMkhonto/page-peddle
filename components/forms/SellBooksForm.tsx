@@ -10,6 +10,14 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 import { Input } from "@/components/ui/input";
 import { Textarea } from "../ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -86,7 +94,7 @@ export default function SellBooksForm(props: any) {
       School: "",
       Price: "",
       Image1: "",
-      Description: "",
+      Condition: "",
     },
     mode: "onChange",
     resolver: zodResolver(uploadBookSchema),
@@ -124,9 +132,10 @@ export default function SellBooksForm(props: any) {
     setError("");
     setSuccess("");
     try {
+      const book = await getBook(values.Isbn);
       const uploadedBook = await xata.db.Book.filter({
         user_id: props.userId,
-        isbn: parseFloat(values.Isbn),
+        name: book.items[0].volumeInfo.title,
       }).getFirst();
 
       if (uploadedBook) {
@@ -146,8 +155,6 @@ export default function SellBooksForm(props: any) {
             value: values.School,
           }).getFirst();
 
-          console.log(book);
-
           const record = await xata.db.Book.create({
             name: book.items[0].volumeInfo.title,
             isbn: parseFloat(values.Isbn),
@@ -156,7 +163,9 @@ export default function SellBooksForm(props: any) {
             sold: false,
             user_id: props.userId,
             picture: [XataFile.fromBase64((base64 as string).split(",")[1])],
-            description: values.Description,
+            description: book.items[0].searchInfo.textSnippet,
+            authors: book.items[0].volumeInfo.authors,
+            condition: values.Condition,
           });
           setLoading(false);
         } else if (status.status != 200) {
@@ -169,7 +178,7 @@ export default function SellBooksForm(props: any) {
     } catch (error) {
       const status = await getStatus(values.Isbn);
       console.error("An error occurred while tying to upload Book.", error);
-      if (status.status === 404) {
+      if (status.status != 200) {
         form.setError("Isbn", {
           type: "manual",
           message: "Book not found. Please check the ISBN and try again.",
@@ -307,27 +316,40 @@ export default function SellBooksForm(props: any) {
             <div className="w-full">
               <FormField
                 control={form.control}
-                name="Description"
+                name="Condition"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>Condition</FormLabel>
                     <FormControl>
                       <div className="flex">
-                        <Textarea placeholder="Description" {...field} />
-                        <Popover>
-                          <PopoverTrigger>
-                            <Info />
-                          </PopoverTrigger>
-                          <PopoverContent>
-                            Include the edition (if applicable) of the book and
-                            whether the book has been torn or vandlised in any
-                            way
-                          </PopoverContent>
-                        </Popover>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <SelectTrigger className="w-[180px]">
+                            <SelectValue
+                              placeholder="please select the condition of your book"
+                              {...field}
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="torn">Torn pages</SelectItem>
+                            <SelectItem value="written">
+                              Highlighted or written on pages
+                            </SelectItem>
+                            <SelectItem value="torn/written">
+                              Torn, highlighted or written
+                            </SelectItem>
+                            <SelectItem value="perfect">
+                              Basically as good as new
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </FormControl>
                     <FormDescription>
-                      Provide a brief description on the condition of your book.
+                      Select the option that best describes the current
+                      condition of your book.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
