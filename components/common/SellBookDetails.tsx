@@ -32,6 +32,7 @@ import { Description } from "@radix-ui/react-dialog";
 const xata = getXataClient();
 
 export default function SellBookDetails(props: any) {
+  const authors = props.authors;
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
   const [redTitle, setRedTitle] = useState(
@@ -197,8 +198,13 @@ export default function SellBookDetails(props: any) {
       <div className="flex">
         <div className="p-4 m-4 ring-1 ring-black rounded-lg max-w-1/2">
           <p className="font-bold text-lg">{props.name}</p>
+          {authors.map((author: any) => (
+            <p className="font-bold text-lg">{author}</p>
+          ))}
           <p className="font-md text-md">ISBN-{props.isbn}</p>
           <p className="font-md text-md">{props.school}</p>
+          <p className="font-md text-md">Condition- {props.condition}</p>
+          <p className="font-md text-md">{props.description}</p>
           <Separator className="my-3" />
           <p className="font-bold text-lg">Book price: R{props.price}.00</p>
           <p className="font-bold text-lg">

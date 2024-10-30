@@ -5,7 +5,6 @@ import { loginSchema } from "@/validation/login";
 import { generateVerificationToken } from "@/lib/tokens";
 import { getXataClient } from "@/src/xata";
 import bcrypt from "bcryptjs";
-import { sendVerificationEmail } from "@/lib/mail";
 const xata = getXataClient();
 
 export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
@@ -19,7 +18,17 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
     const { Email, Password } = validatedFields.data;
     if (user && !user?.emailVerified) {
       const verificationToken = await generateVerificationToken(Email);
-      await sendVerificationEmail(Email, verificationToken.token);
+      await fetch(
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: verificationToken.token,
+            email: Email,
+          }),
+        }
+      );
       return { success: "Confirmation email sent" };
     } else if (user && user.password) {
       const passwordsMatch = await bcrypt.compare(Password, user.password);
