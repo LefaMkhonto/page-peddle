@@ -2,7 +2,6 @@
 
 import { resetSchema } from "@/validation/reset";
 import * as z from "zod";
-import { sendPasswordResetEmail } from "@/lib/mail";
 import { generatePasswordResetToken } from "@/lib/tokens";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
@@ -26,7 +25,17 @@ export const reset = async (values: z.infer<typeof resetSchema>) => {
   }
 
   const passwordResetToken = await generatePasswordResetToken(Email);
-  await sendPasswordResetEmail(values.Email, passwordResetToken.token);
+
+  await fetch(
+    `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendPasswordResetEmail`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        email: values.Email,
+        token: passwordResetToken,
+      }),
+    }
+  );
 
   return { success: "reset email sent" };
 };

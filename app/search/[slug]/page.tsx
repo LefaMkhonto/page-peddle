@@ -37,6 +37,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
         sellerName={seller?.name}
         sellerEmail={seller?.email}
         userEmail={session?.user?.email}
+        authors={record?.authors}
+        description={record?.description}
+        condition={record?.condition}
       />
     </div>
   );

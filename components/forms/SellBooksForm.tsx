@@ -83,6 +83,12 @@ async function getBook(ISBN: string) {
 }
 
 export default function SellBooksForm(props: any) {
+  const conditions = [
+    { value: "torn", label: "Torn pages" },
+    { value: "written", label: "Highlighted or written on pages" },
+    { value: "torn/written", label: "Torn,highlighted and written" },
+    { value: "perfect", label: "Basically as good as new" },
+  ];
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
   const [schools, setSchools] = useState<any>([]);
@@ -155,6 +161,11 @@ export default function SellBooksForm(props: any) {
             value: values.School,
           }).getFirst();
 
+          // Get the label for the selected condition value
+          const conditionLabel =
+            conditions.find((condition) => condition.value === values.Condition)
+              ?.label || values.Condition; // Default to the value if not found
+
           const record = await xata.db.Book.create({
             name: book.items[0].volumeInfo.title,
             isbn: parseFloat(values.Isbn),
@@ -165,7 +176,7 @@ export default function SellBooksForm(props: any) {
             picture: [XataFile.fromBase64((base64 as string).split(",")[1])],
             description: book.items[0].searchInfo.textSnippet,
             authors: book.items[0].volumeInfo.authors,
-            condition: values.Condition,
+            condition: conditionLabel,
           });
           setLoading(false);
         } else if (status.status != 200) {
@@ -177,14 +188,17 @@ export default function SellBooksForm(props: any) {
       }
     } catch (error) {
       const status = await getStatus(values.Isbn);
-      console.error("An error occurred while tying to upload Book.", error);
+      console.error(
+        "Book not found. Please check the ISBN and try again.",
+        error
+      );
       if (status.status != 200) {
         form.setError("Isbn", {
           type: "manual",
           message: "Book not found. Please check the ISBN and try again.",
         });
       } else {
-        setError("An error occured while trying to upload your Book"); // Need to add an icon that allows to see reason why betwen it not existing and or available on DB
+        setError("Book not found. Please check the ISBN and try again."); // Need to add an icon that allows to see reason why betwen it not existing and or available on DB
       }
     }
   }

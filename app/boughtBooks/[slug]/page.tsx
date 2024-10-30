@@ -47,6 +47,9 @@ export default async function Page({ params }: { params: { slug: string } }) {
         imageSrc={imageSrc}
         sellerEmail={seller?.email}
         sellerName={seller?.name}
+        authors={record?.authors}
+        description={record?.description}
+        condition={record?.condition}
       />
     </div>
   );

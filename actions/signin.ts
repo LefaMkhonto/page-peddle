@@ -5,7 +5,6 @@ import bcrypt from "bcryptjs";
 import { signinSchema } from "@/validation/signin";
 import { generateVerificationToken } from "@/lib/tokens";
 import { getXataClient } from "@/src/xata";
-import { sendVerificationEmail } from "@/lib/mail";
 const xata = getXataClient();
 
 export const signin = async (values: z.infer<typeof signinSchema>) => {
@@ -35,16 +34,18 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
 
     const verificationToken = await generateVerificationToken(Email);
 
-    await sendVerificationEmail(Email, verificationToken.token);
+    await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: verificationToken.token,
+          email: Email,
+        }),
+      }
+    );
 
-    /// send vairfication token  email
-    // await fetch("/api/welcome", {
-    //   method: "POST",
-    //   body: JSON.stringify({
-    //     email: Email,
-    //     firstName: Username, // dynamic name
-    //   }),
-    // });
     return { success: "Confirmation email sent" };
   }
 };
