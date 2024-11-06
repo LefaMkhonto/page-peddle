@@ -1,13 +1,12 @@
 "use server";
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { PostCard } from "@/components/common/PostCard";
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
 import SearchPage from "@/components/common/SearchPage";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { signOut } from "next-auth/react";
 const xata = getXataClient();
 
 export default async function Page() {
@@ -17,6 +16,16 @@ export default async function Page() {
       email: session?.user?.email,
     })
     .getFirst();
+
+  // If there's no session or no user, redirect to login
+  if (!session || !session.user) {
+    return redirect("/login");
+  }
+
+  // If the user is not found in the database (e.g., account deleted), redirect to a logout page
+  if (!dbUser) {
+    return redirect("/logout");
+  }
 
   return (
     <div>

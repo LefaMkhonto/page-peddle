@@ -14,7 +14,7 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
     return { error: "Invalid fields!" };
   }
 
-  const { Email, Password, Username } = validatedFields.data;
+  const { Email, Password, Name, Surname } = validatedFields.data;
   const hashedPassword = await bcrypt.hash(Password, 10);
 
   const existingUsers = await xata.db.nextauth_users
@@ -29,7 +29,8 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
     const createUser = await xata.db.nextauth_users.create({
       email: Email,
       password: hashedPassword,
-      name: Username,
+      name: Name,
+      surname: Surname,
     });
 
     const verificationToken = await generateVerificationToken(Email);

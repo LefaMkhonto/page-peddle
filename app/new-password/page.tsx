@@ -1,7 +1,11 @@
-import ResetForm from "@/components/forms/Reset-form";
 import NewPasswordForm from "@/components/forms/new-password-form";
+import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { authConfig } from "@/lib/auth";
 
-export default function NewPasswordPage() {
+export default async function NewPasswordPage() {
+  const session = await getServerSession(authConfig);
+  if (session) return redirect("/");
   return (
     <div>
       <NewPasswordForm />

@@ -1,0 +1,13 @@
+{
+  "id": "mig_csl1dn132vjpfm25ips0",
+  "parentID": "mig_csl1di0g9g9pf6lquvl0",
+  "checksum": "1:d4286281f2faeaf535978945ea49e72066f962ba274f0892d641761f382a91ca",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "surnam",
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

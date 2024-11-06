@@ -5,7 +5,12 @@ export const signinSchema = z.object({
   Password: z
     .string()
     .min(8, { message: "Must contain be a minimum of 8 characters" }),
-  Username: z
+  Name: z
     .string()
+    .min(1, { message: "Please fill in a name" })
+    .max(25, { message: "Must contain a minimum of 25 characters" }),
+  Surname: z
+    .string()
+    .min(1, { message: "Please fill in a name" })
     .max(25, { message: "Must contain a minimum of 25 characters" }),
 });

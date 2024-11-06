@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "../ui/button";
 
-export default function CustomeAlertDialogCancel(props: any) {
+export default function CustomeAlertDialogFunction(props: any) {
   return (
     <>
       <AlertDialogHeader>
@@ -20,13 +20,13 @@ export default function CustomeAlertDialogCancel(props: any) {
           className="font-semibold bg-green-600 hover:bg-green-400 text-white"
           onClick={props.confirm}
         >
-          Confirm Cancellation
+          {props.green}
         </AlertDialogAction>
         <AlertDialogCancel
           className="font-semibold bg-red-600 hover:bg-red-400 text-white hover:text-white"
           onClick={props.cancel}
         >
-          Keep order
+          {props.red}
         </AlertDialogCancel>
       </AlertDialogFooter>
     </>

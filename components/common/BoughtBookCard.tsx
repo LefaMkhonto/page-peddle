@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import AlertDialogue from "@/components/common/AlertDialogue";
-import CustomeAlertDialogCancel from "@/components/custom/customAlertCancel";
+import CustomeAlertDialogCancel from "@/components/custom/CustomAlertDialogFunction";
 const xata = getXataClient();
 
 export default function BoughtBookCard(props: any) {
