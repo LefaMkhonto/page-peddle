@@ -35,7 +35,8 @@ export default function SignInForm() {
     defaultValues: {
       Email: "",
       Password: "",
-      Username: "",
+      Name: "",
+      Surname: "",
     },
   });
   async function onSubmit(values: z.infer<typeof signinSchema>) {
@@ -48,36 +49,6 @@ export default function SignInForm() {
         setSuccess(data.success);
       });
     });
-    // try {
-    //   const users = await xata.db.nextauth_users
-    //     .filter({
-    //       email: values.Email,
-    //     })
-    //     .getMany();
-    //   console.log(users);
-    //   if (users.length === 0) {
-    //     const record = await xata.db.nextauth_users.create({
-    //       email: values.Email,
-    //       password: values.Password,
-    //       name: values.Username,
-    //     });
-    //     await fetch("/api/welcome", {
-    //       method: "POST",
-    //       body: JSON.stringify({
-    //         email: values.Email,
-    //         firstName: values.Username, // dynamic name
-    //       }),
-    //     });
-    //     router.push("/");
-    //   } else {
-    //     form.setError("Email", {
-    //       type: "manual",
-    //       message: "This email already has an account. Please login",
-    //     });
-    //   }
-    // } catch (error) {
-    //   console.error("An error occured inserting the record");
-    // }
   }
   return (
     <div className="flex items-center justify-center h-screen bg-gray-50">
@@ -109,15 +80,28 @@ export default function SignInForm() {
             <div className="w-full">
               <FormField
                 control={form.control}
-                name="Username"
+                name="Name"
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input placeholder="Username" {...field} />
+                      <Input placeholder="Page" {...field} />
                     </FormControl>
-                    <FormDescription>
-                      Create a username for the platform.
-                    </FormDescription>
+                    <FormDescription>Type in your first name</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="w-full">
+              <FormField
+                control={form.control}
+                name="Surname"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="Peddle" {...field} />
+                    </FormControl>
+                    <FormDescription>Type in you last name</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

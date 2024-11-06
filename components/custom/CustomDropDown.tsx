@@ -27,9 +27,11 @@ export default function CustomDropDown() {
           <a href="/sellingBooks">
             <DropdownMenuItem>Books you're selling</DropdownMenuItem>
           </a>
-          <DropdownMenuItem className="font-bold" onClick={() => signOut()}>
-            Logout
-          </DropdownMenuItem>
+          <a href="/accountDetails">
+            <DropdownMenuItem className="font-bold">
+              Account Details
+            </DropdownMenuItem>
+          </a>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

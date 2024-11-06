@@ -15,6 +15,7 @@ const tables = [
       { name: "name", type: "string" },
       { name: "image", type: "string" },
       { name: "password", type: "string" },
+      { name: "surname", type: "text" },
     ],
     revLinks: [
       { column: "user", table: "nextauth_accounts" },

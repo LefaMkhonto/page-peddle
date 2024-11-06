@@ -26,7 +26,7 @@ import { z } from "zod";
 import { deliveryCodeSchema } from "@/validation/deliveryCode";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
-import CustomeAlertDialogCancel from "../custom/customAlertCancel";
+import CustomeAlertDialogFunction from "../custom/CustomAlertDialogFunction";
 import { useForm } from "react-hook-form";
 import { Description } from "@radix-ui/react-dialog";
 const xata = getXataClient();
@@ -282,12 +282,14 @@ export default function SellBookDetails(props: any) {
           link={link}
         />
       </AlertDialogue>
-      <AlertDialogue open={openCancel} loading={loadingCancel}>
-        <CustomeAlertDialogCancel
+      <AlertDialogue open={open} loading={loading}>
+        <CustomeAlertDialogFunction
           title={redTitle} //information of the user sent via email and also pops up in the orders page.
           description={redDescription}
           confirm={confirm}
           cancel={cancel}
+          green="Confirm cancellation"
+          red="Cancel"
         />
       </AlertDialogue>
     </div>

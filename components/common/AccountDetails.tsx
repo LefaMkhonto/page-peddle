@@ -1,0 +1,106 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import * as React from "react";
+import { getXataClient } from "@/src/xata";
+import { useState } from "react";
+import { signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { deleteAccount } from "@/data/delete-account";
+import AlertDialogue from "@/components/common/AlertDialogue";
+import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFunction";
+
+const xata = getXataClient();
+
+export default function AccountDetails(props: any) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+
+  const handleClickRed = async () => {
+    setOpen(true);
+    setLoading(false);
+  };
+
+  const confirm = async () => {
+    setLoading(true);
+    deleteAccount(props.email);
+    signOut();
+  };
+
+  const cancel = () => {
+    setOpen(false);
+  };
+
+  const title = "Are you sure you want to delete your account";
+  const description =
+    "All books, orders and account information will be removed";
+
+  return (
+    <div className="flex flex-col justify-center items-center min-h-screen">
+      <div className="text-2xl font-bold mb-6">Account Details</div>
+      <div className="flex flex-col justify-center items-center rounded-xl p-6 mx-16 ring-1 ring-black max-w-[800px] w-full">
+        <div className="flex flex-col w-full mb-4">
+          <h1 className="mb-2">Username</h1>
+          <div className="flex items-center gap-4">
+            <Input
+              placeholder={props.name + " " + props.surname}
+              disabled
+              className="w-full"
+            />
+            <Button asChild className="bg-green-600 hover:bg-green-400">
+              <Link href="/accountDetails/changeUsername">Change</Link>
+            </Button>
+          </div>
+        </div>
+        <div className="flex flex-col w-full mb-4">
+          <h1 className="mb-2">Email</h1>
+          <div className="flex items-center gap-4">
+            <Input placeholder={props.email} disabled className="w-full" />
+            <Button asChild className="bg-green-600 hover:bg-green-400">
+              <Link href="/accountDetails/changeEmail">Change</Link>
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-col w-full mb-4">
+          <h1 className="mb-2">Password</h1>
+          <div className="flex items-center gap-4">
+            <Input placeholder="********" className="w-full" disabled />
+            <Button asChild className="bg-green-600 hover:bg-green-400">
+              <Link href="new-password">Change</Link>
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex gap-4 mt-6">
+          <Button
+            className="bg-red-600 hover:bg-red-400 justify-items-start"
+            onClick={handleClickRed}
+          >
+            <p className="text-base font-black">Delete Account</p>
+          </Button>
+          <Button
+            variant="outline"
+            className="border-red-600 text-red-600 hover:bg-red-100"
+            onClick={() => signOut()}
+          >
+            Logout
+          </Button>
+        </div>
+      </div>
+      <AlertDialogue open={open} loading={loading}>
+        <CustomeAlertDialogFunction
+          title={title}
+          description={description}
+          confirm={confirm}
+          cancel={cancel}
+          green="Confirm deletion"
+          red="Cancel"
+        />
+      </AlertDialogue>
+    </div>
+  );
+}

@@ -6,7 +6,7 @@ import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AlertDialogue from "@/components/common/AlertDialogue";
-import CustomeAlertDialogCancel from "@/components/custom/customAlertCancel";
+import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFunction";
 
 const xata = getXataClient();
 
@@ -136,11 +136,13 @@ export default function BoughtBookDetails(props: any) {
         </div>
       </div>
       <AlertDialogue open={open} loading={loading}>
-        <CustomeAlertDialogCancel
+        <CustomeAlertDialogFunction
           title={title} //information of the user sent via email and also pops up in the orders page.
           description={description}
           confirm={confirm}
           cancel={cancel}
+          green="Confirm cancellation"
+          red="Cancel"
         />
       </AlertDialogue>
     </div>
