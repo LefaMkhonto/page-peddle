@@ -41,7 +41,6 @@ export default function LoginForm() {
 
     startTransition(async () => {
       const validationResponse = await validateLogin(values);
-      console.log(validationResponse);
 
       if (validationResponse.success === "Confirmation email sent") {
         setSuccess(validationResponse.success);

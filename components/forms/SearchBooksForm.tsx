@@ -37,12 +37,14 @@ import { useEffect, useState } from "react";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
+const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API;
+
 async function getStatus(ISBN: string) {
   const res = await fetch(
     "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
       ISBN +
       "&key=" +
-      "AIzaSyDjOsayQ5Sl5PbAW8EObNtsp4hUyoKJAgc"
+      googleApiKey
   );
   return res;
 }
@@ -78,7 +80,6 @@ export default function BuyBooks() {
 
   async function onSubmit(values: z.infer<typeof buyBookSchema>) {
     const status = await getStatus(values.Isbn);
-    console.log(status);
 
     if (status.status === 200) {
       router.push("/search?isbn=" + values.Isbn + "&school=" + values.School);

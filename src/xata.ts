@@ -178,9 +178,20 @@ export type DatabaseSchema = {
 
 const DatabaseClient = buildClient();
 
+// const databaseURL = process.env.XATA_DATABASE_URL;
+// const apiKey = process.env.XATA_API_KEY;
+// const branch = process.env.XATA_BRANCH;
+
+// if (!databaseURL || !apiKey || !branch) {
+//   throw new Error(
+//     "Missing Xata configuration. Ensure .env.local is set correctly."
+//   );
+// }
+
 const defaultOptions = {
-  databaseURL:
-    "https://LefaMkhonto-s-workspace-vsb3lq.us-east-1.xata.sh/db/page_peddle",
+  databaseURL: process.env.NEXT_PUBLIC_XATA_DATABASE_URL,
+  apiKey: process.env.NEXT_PUBLIC_XATA_API_KEY,
+  branch: process.env.NEXT_PUBLIC_XATA_BRANCH,
 };
 
 export class XataClient extends DatabaseClient<DatabaseSchema> {
@@ -190,8 +201,8 @@ export class XataClient extends DatabaseClient<DatabaseSchema> {
         ...defaultOptions,
         ...options,
         enableBrowser: true,
-        apiKey: "xau_1XmlGbvvhZev0ypYKIvk1xKLawWaje4Oe",
-        branch: "main",
+        // apiKey: "xau_1XmlGbvvhZev0ypYKIvk1xKLawWaje4Oe",
+        // branch: "main",
       },
       tables
     );
