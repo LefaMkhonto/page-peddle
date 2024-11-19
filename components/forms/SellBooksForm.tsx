@@ -57,12 +57,14 @@ import { Label } from "@radix-ui/react-dropdown-menu";
 
 // const imageToBase64 = require("image-to-base64");
 
+const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API;
+
 async function getStatus(ISBN: string) {
   const res = await fetch(
     "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
       ISBN +
       "&key=" +
-      "AIzaSyDjOsayQ5Sl5PbAW8EObNtsp4hUyoKJAgc"
+      googleApiKey
   );
 
   return res;
@@ -73,7 +75,7 @@ async function getBook(ISBN: string) {
     "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
       ISBN +
       "&key=" +
-      "AIzaSyDjOsayQ5Sl5PbAW8EObNtsp4hUyoKJAgc"
+      googleApiKey
   );
   // Parse the response as JSON
   const data = await res.json();

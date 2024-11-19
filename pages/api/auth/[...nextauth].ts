@@ -10,7 +10,7 @@ const xata = getXataClient();
 
 export default NextAuth({
   adapter: XataAdapter(client),
-  secret: "page_peddle",
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     CredentialsProvider({
       name: "Sign in",
