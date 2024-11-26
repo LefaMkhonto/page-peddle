@@ -4,7 +4,16 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PostCard } from "@/components/common/PostCard";
 import { getXataClient } from "@/src/xata";
-import Navbar from "@/components/common/Navbar";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
 const xata = getXataClient();
 
 function createCard(record: any) {
@@ -27,43 +36,124 @@ export default function SearchPage(props: any) {
   const Isbn = searchParams?.get("isbn");
   const School = searchParams?.get("school");
 
+  const [currentPage, setPage] = useState<any>();
   const [records, setRecords] = useState<any[]>([]);
+  const [index, setIndex] = useState(1);
+  const [cursors, setCursors] = useState<string[]>([]);
+  const [isNavigating, setIsNavigating] = useState(false); // Track if navigation is in progress
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        if (Isbn === null || School === null || Isbn === undefined) {
-          return <div>Invalid parameters</div>;
-        }
-        const parsedIsbn = parseFloat(Isbn);
-
-        if (isNaN(parsedIsbn)) {
-          return <div>Invalid ISBN</div>;
-        }
-        const school = await xata.db.Schools.filter({
-          value: School,
-        }).getFirst();
-        //prevent showing books user is looking for if their own books
-        const data = await xata.db.Book.filter({
-          $not: { user_id: props.userID },
-          isbn: parsedIsbn,
-          school_id: school?.id,
-          sold: false,
-          delivered: false,
-        }).getMany();
-
-        setRecords(data);
-      } catch (error) {
-        console.error("Error fetching records:", error);
-      }
-    }
+    fetchFirstPage();
   }, [Isbn, School]);
+
+  async function fetchFirstPage() {
+    try {
+      if (Isbn === null || School === null || Isbn === undefined) return;
+      const parsedIsbn = parseFloat(Isbn);
+      if (isNaN(parsedIsbn)) return;
+
+      const school = await xata.db.Schools.filter({ value: School }).getFirst();
+
+      const firstPage = await xata.db.Book.filter({
+        isbn: parsedIsbn,
+        school_id: school?.id,
+        sold: false,
+        delivered: false,
+      }).getPaginated({ pagination: { size: 15 } });
+
+      setPage(firstPage);
+      setRecords(firstPage.records || []);
+      setIndex(1); // Reset index
+      setCursors([]); // Clear cursors
+    } catch (error) {
+      console.error("Error fetching first page:", error);
+    }
+  }
+
+  async function nextPage() {
+    if (isNavigating || !currentPage?.hasNextPage()) return; // Prevent rapid clicks
+    setIsNavigating(true); // Lock navigation
+    try {
+      const nextPageData = await currentPage.nextPage();
+      setPage(nextPageData);
+      setRecords(nextPageData.records || []);
+      setIndex((prevIndex) => prevIndex + 1);
+      setCursors((prev) => [...prev, nextPageData.meta.page.cursor]);
+    } finally {
+      setIsNavigating(false); // Unlock navigation
+    }
+  }
+
+  async function previousPage() {
+    if (isNavigating || index <= 1) return; // Prevent rapid clicks or invalid navigation
+    setIsNavigating(true); // Lock navigation
+    try {
+      if (index === 2) {
+        fetchFirstPage(); // Reset to the first page
+      } else {
+        const previousCursor = cursors[index - 2]; // Get the previous cursor
+        const previousPageData = await xata.db.Book.getPaginated({
+          pagination: { size: 15, before: previousCursor },
+        });
+        setPage(previousPageData);
+        setRecords(previousPageData.records || []);
+      }
+      setIndex((prevIndex) => prevIndex - 1);
+    } finally {
+      setIsNavigating(false); // Unlock navigation
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center">
-      <div className="flex justify-between bg-gray-50 w-full p-4 ">
-        {records.map((record) => createCard(record))}
+      <div className="flex justify-between bg-gray-50 w-full p-4">
+        {records.map((record: any) => createCard(record))}
       </div>
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              onClick={(e) => {
+                e.preventDefault();
+                if (index !== 1) previousPage();
+              }}
+              className={index === 1 ? "opacity-50 pointer-events-none" : ""}
+            />
+          </PaginationItem>
+
+          {index > 1 && (
+            <PaginationItem>
+              <PaginationLink href="#">{index - 1}</PaginationLink>
+            </PaginationItem>
+          )}
+
+          <PaginationItem>
+            <PaginationLink href="#" isActive>
+              {index}
+            </PaginationLink>
+          </PaginationItem>
+
+          {currentPage?.hasNextPage() && (
+            <PaginationItem>
+              <PaginationLink href="#">{index + 1}</PaginationLink>
+            </PaginationItem>
+          )}
+
+          <PaginationItem>
+            <PaginationNext
+              onClick={(e) => {
+                e.preventDefault();
+                if (currentPage?.hasNextPage()) nextPage();
+              }}
+              className={
+                !currentPage?.hasNextPage()
+                  ? "opacity-50 pointer-events-none"
+                  : ""
+              }
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
     </div>
   );
 }
