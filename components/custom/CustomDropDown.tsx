@@ -12,7 +12,7 @@ import { signOut } from "next-auth/react";
 
 import { Menu } from "lucide-react";
 
-export default function CustomDropDown() {
+export default function CustomDropDown(props: any) {
   return (
     <div>
       <DropdownMenu>
@@ -27,11 +27,18 @@ export default function CustomDropDown() {
           <a href="/sellingBooks">
             <DropdownMenuItem>Books you're selling</DropdownMenuItem>
           </a>
-          <a href="/accountDetails">
-            <DropdownMenuItem className="font-bold">
-              Account Details
-            </DropdownMenuItem>
-          </a>
+          {props.session && (
+            <a href="/accountDetails">
+              <DropdownMenuItem className="font-bold">
+                Account Details
+              </DropdownMenuItem>
+            </a>
+          )}
+          {!props.session && (
+            <a href="/login">
+              <DropdownMenuItem className="font-bold">Login</DropdownMenuItem>
+            </a>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

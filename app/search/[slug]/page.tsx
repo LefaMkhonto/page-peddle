@@ -35,24 +35,26 @@ export default async function Page({ params }: { params: { slug: string } }) {
 
   const imageSrc = record?.picture && record.picture[0]?.url;
   return (
-    <div>
-      <Navbar />
-      <BookInformation
-        userID={dbUser?.id}
-        bookID={record?.id}
-        name={record?.name}
-        isbn={record?.isbn}
-        price={record?.price}
-        school={school?.label}
-        userName={session?.user?.email}
-        imageSrc={imageSrc}
-        sellerName={seller?.name}
-        sellerEmail={seller?.email}
-        userEmail={session?.user?.email}
-        authors={record?.authors}
-        description={record?.description}
-        condition={record?.condition}
-      />
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <BookInformation
+          userID={dbUser?.id}
+          bookID={record?.id}
+          name={record?.name}
+          isbn={record?.isbn}
+          price={record?.price}
+          school={school?.label}
+          userName={session?.user?.email}
+          imageSrc={imageSrc}
+          sellerName={seller?.name}
+          sellerEmail={seller?.email}
+          userEmail={session?.user?.email}
+          authors={record?.authors}
+          description={record?.description}
+          condition={record?.condition}
+        />
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { getXataClient } from "@/src/xata";
 import AccountDetails from "@/components/common/AccountDetails";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Navbar from "@/components/common/Navbar";
 const xata = getXataClient();
 
 export default async function Page() {
@@ -24,12 +25,15 @@ export default async function Page() {
     return redirect("/logout");
   }
   return (
-    <div>
-      <AccountDetails
-        email={dbUser?.email}
-        name={dbUser?.name}
-        surname={dbUser?.surname}
-      />
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <AccountDetails
+          email={dbUser?.email}
+          name={dbUser?.name}
+          surname={dbUser?.surname}
+        />
+      </div>
     </div>
   );
 }

@@ -58,34 +58,11 @@ const xata = getXataClient();
 import { XataFile } from "@xata.io/client";
 import { Label } from "@radix-ui/react-dropdown-menu";
 
+import { getStatus, getBook } from "@/data/book";
+
 // const imageToBase64 = require("image-to-base64");
 
 const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API;
-
-async function getStatus(ISBN: string) {
-  const res = await fetch(
-    "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
-      ISBN +
-      "&key=" +
-      googleApiKey
-  );
-
-  return res;
-}
-
-async function getBook(ISBN: string) {
-  const res = await fetch(
-    "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
-      ISBN +
-      "&key=" +
-      googleApiKey
-  );
-  // Parse the response as JSON
-  const data = await res.json();
-
-  // Return the parsed data
-  return data;
-}
 
 export default function SellBooksForm(props: any) {
   const conditions = [
@@ -348,6 +325,49 @@ export default function SellBooksForm(props: any) {
             <div className="w-full">
               <FormField
                 control={form.control}
+                name="Condition"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Condition</FormLabel>
+                    <FormControl>
+                      <div className="flex">
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <SelectTrigger className="w-[180px]">
+                            <SelectValue
+                              placeholder="please select the condition of your book"
+                              {...field}
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="torn">Torn pages</SelectItem>
+                            <SelectItem value="written">
+                              Highlighted or written on pages
+                            </SelectItem>
+                            <SelectItem value="torn/written">
+                              Torn, highlighted or written
+                            </SelectItem>
+                            <SelectItem value="perfect">
+                              Basically as good as new
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      Select the option that best describes the current
+                      condition of your book.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="w-full">
+              <FormField
+                control={form.control}
                 name="Image1"
                 render={({ field }) => (
                   <FormItem>
@@ -408,49 +428,6 @@ export default function SellBooksForm(props: any) {
                 />
               </div>
             )}
-            <div className="w-full">
-              <FormField
-                control={form.control}
-                name="Condition"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Condition</FormLabel>
-                    <FormControl>
-                      <div className="flex">
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <SelectTrigger className="w-[180px]">
-                            <SelectValue
-                              placeholder="please select the condition of your book"
-                              {...field}
-                            />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="torn">Torn pages</SelectItem>
-                            <SelectItem value="written">
-                              Highlighted or written on pages
-                            </SelectItem>
-                            <SelectItem value="torn/written">
-                              Torn, highlighted or written
-                            </SelectItem>
-                            <SelectItem value="perfect">
-                              Basically as good as new
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </FormControl>
-                    <FormDescription>
-                      Select the option that best describes the current
-                      condition of your book.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
           </div>
           <FormError message={error} />
           <FormSuccess message={success} />

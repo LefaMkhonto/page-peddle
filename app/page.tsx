@@ -13,25 +13,10 @@ const xata = getXataClient();
 
 export default async function Home() {
   const session = await getServerSession(authConfig);
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session?.user?.email,
-    })
-    .getFirst();
-
-  // If there's no session or no user, redirect to login
-  if (!session || !session.user) {
-    return redirect("/login");
-  }
-
-  // If the user is not found in the database (e.g., account deleted), redirect to a logout page
-  if (!dbUser) {
-    return redirect("/logout");
-  }
 
   return (
     <main className="flex min-h-screen flex-col items-center">
-      <Navbar />
+      <Navbar session={session} />
       <div className="flex justify-between bg-gray-50 w-full">
         <BuyBooks />
         <SellBooks />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import CustomDropDown from "../custom/CustomDropDown";
 
-export default function Navbar() {
+export default function Navbar(props: any) {
   return (
     <div className="w-full filter drop-shadow-md">
       <nav className="h-[100px] bg-gray-50 w-full sticky top-0 flex justify-between items-center px-6">
@@ -18,7 +18,7 @@ export default function Navbar() {
           </Link>
         </span>
         <div className="align-middle justify-self-end ">
-          <CustomDropDown />
+          <CustomDropDown session={props.session} />
         </div>
       </nav>
       <div className="h-[1px] w-full bg-black"></div>

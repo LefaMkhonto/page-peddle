@@ -85,7 +85,10 @@ export default function AccountDetails(props: any) {
           <Button
             variant="outline"
             className="border-red-600 text-red-600 hover:bg-red-100"
-            onClick={() => signOut()}
+            onClick={() => {
+              signOut();
+              router.push("/");
+            }}
           >
             Logout
           </Button>

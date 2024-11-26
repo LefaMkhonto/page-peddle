@@ -6,6 +6,7 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Navbar from "@/components/common/Navbar";
 const xata = getXataClient();
 
 export default async function Page() {
@@ -26,8 +27,11 @@ export default async function Page() {
     return redirect("/logout");
   }
   return (
-    <div>
-      <BoughtBooksInfo email={session?.user?.email} />
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <BoughtBooksInfo email={session?.user?.email} />
+      </div>
     </div>
   );
 }

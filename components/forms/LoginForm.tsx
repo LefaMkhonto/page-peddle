@@ -22,10 +22,14 @@ import { signIn } from "next-auth/react";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 
+import { Eye } from "lucide-react";
+import { EyeOff } from "lucide-react";
+
 export default function LoginForm() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
+  const [showPassword, setShowPassword] = useState(false); // State for toggling password visibility
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -51,7 +55,7 @@ export default function LoginForm() {
           redirect: false,
         });
 
-        setSuccess("Successfull login");
+        setSuccess("Successful login");
 
         if (signinResponse && !signinResponse.error) {
           window.location.href = "/";
@@ -91,19 +95,31 @@ export default function LoginForm() {
                 )}
               />
             </div>
-            <div className="w-full">
+            <div className="w-full relative">
               <FormField
                 control={form.control}
                 name="Password"
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input
-                        placeholder="Password"
-                        {...field}
-                        type="password"
-                        disabled={isPending}
-                      />
+                      <div className="relative">
+                        <Input
+                          placeholder="Password"
+                          {...field}
+                          type={showPassword ? "text" : "password"} // Bind to showPassword state
+                          disabled={isPending}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)} // Toggle state
+                          className="absolute right-2 top-2 text-gray-600"
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                        >
+                          {showPassword ? <EyeOff /> : <Eye />}
+                        </button>
+                      </div>
                     </FormControl>
                     <FormDescription>Type in your password</FormDescription>
                     <FormMessage />
@@ -127,7 +143,7 @@ export default function LoginForm() {
                 asChild
                 variant="link"
               >
-                <Link href="reset">Forgot Passowrd?</Link>
+                <Link href="reset">Forgot Password?</Link>
               </Button>
             </FormDescription>
             <FormDescription>

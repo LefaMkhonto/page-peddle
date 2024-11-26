@@ -29,7 +29,7 @@ export default async function Page() {
 
   return (
     <div className="flex flex-col justify-center items-center bg-gray-50">
-      <Navbar />
+      <Navbar session={session} />
       <h1 className="text-xl font-bold py-6">
         Please complete the form below.
       </h1>

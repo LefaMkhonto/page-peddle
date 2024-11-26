@@ -30,7 +30,7 @@ function createCard(record: any) {
   );
 }
 
-export default function SearchPage(props: any) {
+export default function SearchPage() {
   const searchParams = useSearchParams();
 
   const Isbn = searchParams?.get("isbn");

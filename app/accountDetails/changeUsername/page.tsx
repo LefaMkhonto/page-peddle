@@ -4,6 +4,7 @@ import { authConfig } from "@/lib/auth";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Navbar from "@/components/common/Navbar";
 const xata = getXataClient();
 
 export default async function ResetPage() {
@@ -24,12 +25,15 @@ export default async function ResetPage() {
     return redirect("/logout");
   }
   return (
-    <div>
-      <ChangeUsernameForm
-        name={dbUser?.name}
-        surname={dbUser?.surname}
-        id={dbUser?.id}
-      />
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <ChangeUsernameForm
+          name={dbUser?.name}
+          surname={dbUser?.surname}
+          id={dbUser?.id}
+        />
+      </div>
     </div>
   );
 }

@@ -17,20 +17,12 @@ export default async function Page() {
     })
     .getFirst();
 
-  // If there's no session or no user, redirect to login
-  if (!session || !session.user) {
-    return redirect("/login");
-  }
-
-  // If the user is not found in the database (e.g., account deleted), redirect to a logout page
-  if (!dbUser) {
-    return redirect("/logout");
-  }
-
   return (
-    <div>
-      <Navbar />
-      <SearchPage userID={dbUser?.id} />
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <SearchPage />
+      </div>
     </div>
   );
 }

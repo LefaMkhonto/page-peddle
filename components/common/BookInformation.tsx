@@ -46,7 +46,7 @@ export default function BookInformation(props: any) {
       setDescription(
         "Please order from a book that you did not upload onto PagePeddle"
       );
-      setTitle("Cannot order a book you uploaded.");
+      setTitle("You cannot order a book you've uploaded.");
     } else {
       const createOrder = xata.db.orders.create({
         user_id: props.userID,
