@@ -49,7 +49,7 @@ export default function SellBookDetails(props: any) {
   const [loadingCancel, setLoadingCancel] = useState(true);
 
   useEffect(() => {
-    async function fetchData() {
+    async function setInfo() {
       try {
         setStatus(props.sold);
         setDelivered(props.delivered);
@@ -57,11 +57,11 @@ export default function SellBookDetails(props: any) {
         console.error("Error fetching records:", error);
       }
     }
-    fetchData();
+    setInfo();
   }, [props.sold, props.delivered]);
 
   useEffect(() => {
-    async function fetchData() {
+    async function setInfo() {
       try {
         if (status === true && delivered === false) {
           setRedMessage("Cancel transaction");
@@ -76,7 +76,7 @@ export default function SellBookDetails(props: any) {
         console.error("Error setting the title", error);
       }
     }
-    fetchData();
+    setInfo();
   }, [status, delivered]);
 
   const handleClickRed = async () => {
@@ -198,8 +198,10 @@ export default function SellBookDetails(props: any) {
       <div className="flex">
         <div className="p-4 m-4 ring-1 ring-black rounded-lg max-w-1/2">
           <p className="font-bold text-lg">{props.name}</p>
-          {authors.map((author: any) => (
-            <p className="font-bold text-lg">{author}</p>
+          {authors.map((author: any, index: number) => (
+            <p key={index} className="font-bold text-lg">
+              {author}
+            </p>
           ))}
           <p className="font-md text-md">ISBN-{props.isbn}</p>
           <p className="font-md text-md">{props.school}</p>
@@ -282,7 +284,7 @@ export default function SellBookDetails(props: any) {
           link={link}
         />
       </AlertDialogue>
-      <AlertDialogue open={open} loading={loading}>
+      <AlertDialogue open={openCancel} loading={loadingCancel}>
         <CustomeAlertDialogFunction
           title={redTitle} //information of the user sent via email and also pops up in the orders page.
           description={redDescription}

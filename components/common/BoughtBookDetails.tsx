@@ -101,8 +101,10 @@ export default function BoughtBookDetails(props: any) {
       <div className="flex">
         <div className="p-4 m-4 ring-1 ring-black rounded-lg max-w-1/2">
           <p className="font-bold text-lg">{props.name}</p>
-          {authors.map((author: any) => (
-            <p className="font-bold text-lg">{author}</p>
+          {authors.map((author: any, index: number) => (
+            <p key={index} className="font-bold text-lg">
+              {author}
+            </p>
           ))}
           <p className="font-md text-md">ISBN-{props.isbn}</p>
           <p className="font-md text-md">{props.school}</p>

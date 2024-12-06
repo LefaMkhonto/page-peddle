@@ -19,6 +19,7 @@ import { loginSchema } from "@/validation/login";
 import { useTransition, useState } from "react";
 import { validateLogin } from "@/actions/login";
 import { signIn } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 
@@ -26,10 +27,12 @@ import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
 
 export default function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
-  const [showPassword, setShowPassword] = useState(false); // State for toggling password visibility
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -55,10 +58,11 @@ export default function LoginForm() {
           redirect: false,
         });
 
-        setSuccess("Successful login");
-
         if (signinResponse && !signinResponse.error) {
-          window.location.href = "/";
+          setSuccess("Successful login");
+
+          const returnUrl = searchParams?.get("returnUrl") || "/";
+          router.push(returnUrl);
         } else {
           setError("Invalid credentials");
         }

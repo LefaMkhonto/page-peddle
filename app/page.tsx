@@ -1,13 +1,14 @@
-import { useEffect } from "react";
-import Image from "next/image";
 import Navbar from "@/components/common/Navbar";
 import BuyBooks from "@/components/forms/SearchBooksForm";
 import SellBooks from "@/components/common/SellBooks";
+import WhyPPCarousel from "@/components/common/Carousel";
+import HowToSell from "@/components/common/HowToSell";
+import HowToBuy from "@/components/common/HowToBuy";
+
 import { getXataClient } from "@/src/xata";
 import { authConfig } from "@/lib/auth";
 import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { signOut } from "next-auth/react";
+import Footer from "@/components/common/Footer";
 
 const xata = getXataClient();
 
@@ -21,6 +22,16 @@ export default async function Home() {
         <BuyBooks />
         <SellBooks />
       </div>
+      <div className="flex items-center justify-center bg-black w-full">
+        <WhyPPCarousel />
+      </div>
+      <div className="flex items-center justify-center bg-gray-50 w-full">
+        <HowToSell />
+      </div>
+      <div className="flex items-center justify-center bg-gray-50 w-full">
+        <HowToBuy />
+      </div>
+      <Footer />
     </main>
   );
 }
