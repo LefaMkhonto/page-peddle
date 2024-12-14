@@ -7,6 +7,7 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Footer from "@/components/common/Footer";
 const xata = getXataClient();
 
 export default async function Page({ params }: { params: { slug: string } }) {
@@ -35,7 +36,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
 
   const imageSrc = record?.picture && record.picture[0]?.url;
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center min-h-screen items-center bg-white">
       <Navbar session={session} />
       <div>
         <BookInformation
@@ -45,6 +46,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           isbn={record?.isbn}
           price={record?.price}
           school={school?.label}
+          schoolValue={school?.value}
           userName={session?.user?.email}
           imageSrc={imageSrc}
           sellerName={seller?.name}
@@ -55,6 +57,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           condition={record?.condition}
         />
       </div>
+      <Footer />
     </div>
   );
 }

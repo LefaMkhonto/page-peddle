@@ -7,6 +7,7 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Footer from "@/components/common/Footer";
 const xata = getXataClient();
 
 export default async function Page() {
@@ -16,13 +17,14 @@ export default async function Page() {
       email: session?.user?.email,
     })
     .getFirst();
-
-  return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
-      <Navbar session={session} />
-      <div>
-        <SearchPage />
+  if (dbUser != null)
+    return (
+      <div className="flex flex-col justify-center items-center bg-gray-50">
+        <Navbar session={session} />
+        <div>
+          <SearchPage user={dbUser.id} />
+        </div>
+        <Footer />
       </div>
-    </div>
-  );
+    );
 }

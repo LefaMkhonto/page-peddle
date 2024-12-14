@@ -40,7 +40,6 @@ export default function AccountDetails(props: any) {
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen">
-      <div className="text-2xl font-bold mb-6">Account Details</div>
       <div className="flex flex-col justify-center items-center rounded-xl p-6 mx-16 ring-1 ring-black max-w-[800px] w-full">
         <div className="flex flex-col w-full mb-4">
           <h1 className="mb-2">Username</h1>

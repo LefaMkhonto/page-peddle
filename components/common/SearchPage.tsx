@@ -13,24 +13,15 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { propagateServerField } from "next/dist/server/lib/render-server";
+import CustomSearchBar from "../custom/CustomSearchbar";
+import { ChevronLeftCircle } from "lucide-react";
+import { Button } from "../ui/button";
+import Link from "next/link";
 
 const xata = getXataClient();
 
-function createCard(record: any) {
-  return (
-    <PostCard
-      key={record.id}
-      postId={record.id}
-      title={record.name}
-      Isbn={record.isbn}
-      school={record.school_id.label}
-      price={record.price}
-      url={record.picture[0].url}
-    />
-  );
-}
-
-export default function SearchPage() {
+export default function SearchPage(props: any) {
   const searchParams = useSearchParams();
 
   const Isbn = searchParams?.get("isbn");
@@ -41,6 +32,22 @@ export default function SearchPage() {
   const [index, setIndex] = useState(1);
   const [cursors, setCursors] = useState<string[]>([]);
   const [isNavigating, setIsNavigating] = useState(false); // Track if navigation is in progress
+
+  function createCard(record: any) {
+    return (
+      <PostCard
+        key={record.id}
+        postId={record.id}
+        title={record.name}
+        Isbn={record.isbn}
+        school={record.schoolLabel}
+        price={record.price}
+        url={record.picture[0].url}
+        bookID={record.id}
+        userID={props.user}
+      />
+    );
+  }
 
   useEffect(() => {
     fetchFirstPage();
@@ -61,8 +68,20 @@ export default function SearchPage() {
         delivered: false,
       }).getPaginated({ pagination: { size: 15 } });
 
+      const enrichedRecords = await Promise.all(
+        (firstPage.records || []).map(async (record) => {
+          if (record.school_id != null) {
+            const schoolData = await xata.db.Schools.read(record.school_id);
+            return {
+              ...record,
+              schoolLabel: schoolData?.label || "Unknown School",
+            };
+          }
+        })
+      );
+
       setPage(firstPage);
-      setRecords(firstPage.records || []);
+      setRecords(enrichedRecords || []);
       setIndex(1); // Reset index
       setCursors([]); // Clear cursors
     } catch (error) {
@@ -92,9 +111,10 @@ export default function SearchPage() {
         fetchFirstPage(); // Reset to the first page
       } else {
         const previousCursor = cursors[index - 2]; // Get the previous cursor
-        const previousPageData = await xata.db.Book.getPaginated({
-          pagination: { size: 15, before: previousCursor },
-        });
+        // const previousPageData = await xata.db.Book.getPaginated({
+        //   pagination: { size: 15, before: previousCursor },
+        // });
+        const previousPageData = await currentPage.previousPage();
         setPage(previousPageData);
         setRecords(previousPageData.records || []);
       }
@@ -106,6 +126,19 @@ export default function SearchPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center">
+      <div className="flex items-center gap-8">
+        <Link href={"/"}>
+          <Button
+            className="bg-gray-50 hover:bg-green-50 "
+            size="icon"
+            variant="ghost"
+          >
+            <ChevronLeftCircle className="w-64 h-64" />
+          </Button>
+        </Link>
+        <CustomSearchBar />
+      </div>
+
       <div className="flex justify-between bg-gray-50 w-full p-4">
         {records.map((record: any) => createCard(record))}
       </div>

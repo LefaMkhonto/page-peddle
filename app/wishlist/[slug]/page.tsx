@@ -1,0 +1,62 @@
+"use server";
+
+import { getXataClient } from "@/src/xata";
+import Navbar from "@/components/common/Navbar";
+import WishlistInformation from "@/components/common/WishlistInformation";
+import { getServerSession } from "next-auth";
+import { authConfig } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { signOut } from "next-auth/react";
+import Footer from "@/components/common/Footer";
+const xata = getXataClient();
+
+export default async function Page({ params }: { params: { slug: string } }) {
+  const session = await getServerSession(authConfig);
+  const dbUser = await xata.db.nextauth_users
+    .filter({
+      email: session?.user?.email,
+    })
+    .getFirst();
+
+  // If there's no session or no user, redirect to login
+  if (!session || !session.user) {
+    return redirect("/login");
+  }
+
+  // If the user is not found in the database (e.g., account deleted), redirect to a logout page
+  if (!dbUser) {
+    return redirect("/logout");
+  }
+
+  const record = await xata.db.Book.read(params.slug);
+  const schoolid = record?.school_id;
+  const school = schoolid ? await xata.db.Schools.read(schoolid) : null;
+  const userid = record?.user_id;
+  const seller = userid ? await xata.db.nextauth_users.read(userid) : null;
+
+  const imageSrc = record?.picture && record.picture[0]?.url;
+  return (
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <WishlistInformation
+          userID={dbUser?.id}
+          bookID={record?.id}
+          name={record?.name}
+          isbn={record?.isbn}
+          price={record?.price}
+          school={school?.label}
+          userName={session?.user?.email}
+          imageSrc={imageSrc}
+          sellerName={seller?.name}
+          sellerEmail={seller?.email}
+          userEmail={session?.user?.email}
+          authors={record?.authors}
+          description={record?.description}
+          condition={record?.condition}
+        />
+      </div>
+      <Footer />
+    </div>
+  );
+}

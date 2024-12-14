@@ -24,6 +24,7 @@ const tables = [
       { column: "user", table: "nextauth_sessions" },
       { column: "user_id", table: "Book" },
       { column: "user_id", table: "orders" },
+      { column: "wishlister", table: "wishlist" },
     ],
   },
   {
@@ -94,7 +95,10 @@ const tables = [
       { name: "condition", type: "text" },
       { name: "authors", type: "multiple" },
     ],
-    revLinks: [{ column: "book_id", table: "orders" }],
+    revLinks: [
+      { column: "book_id", table: "orders" },
+      { column: "book", table: "wishlist" },
+    ],
   },
   {
     name: "orders",
@@ -124,6 +128,13 @@ const tables = [
       { name: "token", type: "string", unique: true },
       { name: "expires", type: "datetime" },
       { name: "email", type: "string", unique: true },
+    ],
+  },
+  {
+    name: "wishlist",
+    columns: [
+      { name: "book", type: "link", link: { table: "Book" } },
+      { name: "wishlister", type: "link", link: { table: "nextauth_users" } },
     ],
   },
 ] as const;
@@ -163,6 +174,9 @@ export type SchoolsRecord = Schools & XataRecord;
 export type PasswordResetToken = InferredTypes["PasswordResetToken"];
 export type PasswordResetTokenRecord = PasswordResetToken & XataRecord;
 
+export type Wishlist = InferredTypes["wishlist"];
+export type WishlistRecord = Wishlist & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -174,19 +188,10 @@ export type DatabaseSchema = {
   orders: OrdersRecord;
   Schools: SchoolsRecord;
   PasswordResetToken: PasswordResetTokenRecord;
+  wishlist: WishlistRecord;
 };
 
 const DatabaseClient = buildClient();
-
-// const databaseURL = process.env.XATA_DATABASE_URL;
-// const apiKey = process.env.XATA_API_KEY;
-// const branch = process.env.XATA_BRANCH;
-
-// if (!databaseURL || !apiKey || !branch) {
-//   throw new Error(
-//     "Missing Xata configuration. Ensure .env.local is set correctly."
-//   );
-// }
 
 const defaultOptions = {
   databaseURL: process.env.NEXT_PUBLIC_XATA_DATABASE_URL,

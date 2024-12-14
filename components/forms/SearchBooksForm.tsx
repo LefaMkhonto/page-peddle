@@ -38,8 +38,6 @@ import { getXataClient } from "@/src/xata";
 import { getStatus } from "@/data/book";
 const xata = getXataClient();
 
-const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API;
-
 export default function BuyBooks() {
   const [schools, setSchools] = useState<any>([]);
 

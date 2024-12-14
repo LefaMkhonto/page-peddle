@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { HomeCard } from "./HomeCard";
+import { HowToCard } from "./HowToCard";
 
 const cardContent = [
   {
@@ -32,7 +33,7 @@ const cardContent = [
 
 function createCard(record: any) {
   return (
-    <HomeCard
+    <HowToCard
       key={record.id}
       title={record.title}
       content={record.content}
@@ -44,9 +45,9 @@ function createCard(record: any) {
 
 export default function HowToBuy() {
   return (
-    <div className="mx-12 mb-12 flex flex-col items-center justify-center">
+    <div className="mx-12 mt-12 flex flex-col items-center justify-center">
       <h1 className="text-3xl text-justify font-extrabold">How to Buy</h1>
-      <div className="flex justify-between bg-gray-50 w-full p-4">
+      <div className="flex flex-col justify-between bg-gray-50 w-full p-4">
         {cardContent.map((record: any) => createCard(record))}
       </div>
     </div>

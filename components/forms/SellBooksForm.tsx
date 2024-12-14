@@ -66,10 +66,9 @@ const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API;
 
 export default function SellBooksForm(props: any) {
   const conditions = [
-    { value: "torn", label: "Torn pages" },
-    { value: "written", label: "Highlighted or written on pages" },
-    { value: "torn/written", label: "Torn,highlighted and written" },
-    { value: "perfect", label: "Basically as good as new" },
+    { value: "excellent", label: "Excellent" },
+    { value: "average", label: "Average" },
+    { value: "acceptable", label: "Acceptable" },
   ];
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
@@ -335,25 +334,61 @@ export default function SellBooksForm(props: any) {
                           onValueChange={field.onChange}
                           defaultValue={field.value}
                         >
-                          <SelectTrigger className="w-[180px]">
+                          <SelectTrigger className="w-full">
                             <SelectValue
                               placeholder="please select the condition of your book"
                               {...field}
                             />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="torn">Torn pages</SelectItem>
-                            <SelectItem value="written">
-                              Highlighted or written on pages
-                            </SelectItem>
-                            <SelectItem value="torn/written">
-                              Torn, highlighted or written
-                            </SelectItem>
-                            <SelectItem value="perfect">
-                              Basically as good as new
+                            <SelectItem value="excellent">Excellent</SelectItem>
+                            <SelectItem value="average">Average</SelectItem>
+                            <SelectItem value="acceptable">
+                              Acceptable
                             </SelectItem>
                           </SelectContent>
                         </Select>
+                        <Popover>
+                          <PopoverTrigger>
+                            <Info />
+                          </PopoverTrigger>
+                          <PopoverContent className="ring-1 ring-black">
+                            <div className="space-y-2">
+                              <h2 className="font-bold">
+                                Book Condition Guide
+                              </h2>
+                              <div className="py-2">
+                                <h3 className="font-md text-sm">Excellent</h3>
+                                <p className="text-xs text-gray-700">
+                                  Practically fresh off the bookstore shelf! No
+                                  tears, no missing pages, and not a single
+                                  scribble or highlighter mark. It’s the unicorn
+                                  of used books.
+                                </p>
+                              </div>
+                              <div>
+                                <h3 className="font-md text-sm"> Average</h3>
+                                <p className="text-xs text-gray-700">
+                                  Been through a few study sessions, but still
+                                  holding strong! No major tears or missing
+                                  pages, and just a sprinkle of notes or
+                                  highlights here and there. Ready for another
+                                  round of learning.
+                                </p>
+                              </div>
+                              <div>
+                                <h3 className="font-md text-sm">Acceptable</h3>
+                                <p className="text-xs text-gray-700">
+                                  This book has seen some things—notes,
+                                  highlights, and maybe a few coffee stains—but
+                                  all the pages are there and readable. It’s
+                                  well-loved and ready to share its wisdom with
+                                  you.
+                                </p>
+                              </div>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
                       </div>
                     </FormControl>
                     <FormDescription>

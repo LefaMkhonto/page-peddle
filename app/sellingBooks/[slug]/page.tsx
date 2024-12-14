@@ -7,6 +7,7 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Footer from "@/components/common/Footer";
 const xata = getXataClient();
 
 export default async function Page({ params }: { params: { slug: string } }) {
@@ -64,6 +65,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           condition={record?.condition}
         />
       </div>
+      <Footer />
     </div>
   );
 }

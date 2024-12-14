@@ -28,13 +28,18 @@ import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 import CustomeAlertDialogFunction from "../custom/CustomAlertDialogFunction";
 import { useForm } from "react-hook-form";
-import { Description } from "@radix-ui/react-dialog";
+import Image from "next/image";
+import Link from "next/link";
+import { ChevronLeftCircle } from "lucide-react";
+
+import { Info } from "lucide-react";
 const xata = getXataClient();
 
 export default function SellBookDetails(props: any) {
   const authors = props.authors;
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
+  const [statusMessage, setstatusMessage] = useState("Still on market");
   const [redTitle, setRedTitle] = useState(
     "Are you sure you want to remove your book?"
   );
@@ -69,8 +74,11 @@ export default function SellBookDetails(props: any) {
           setRedDescription(
             "The transaction funds will be refunded to the customer."
           );
+          setstatusMessage("Awaiting delivery");
         } else if (status === true && delivered === true) {
+          setstatusMessage("Transaction complete");
           setRedMessage("");
+          // change to say that the book has been sold
         }
       } catch (error) {
         console.error("Error setting the title", error);
@@ -149,14 +157,6 @@ export default function SellBookDetails(props: any) {
     resolver: zodResolver(deliveryCodeSchema),
   });
 
-  const serviceFee = (num: any) => {
-    const fee = num * 0.15;
-    return parseFloat(fee.toFixed(2));
-  };
-  const total = (num: any) => {
-    const totalAmount = num + num * 0.15;
-    return parseFloat(totalAmount.toFixed(2));
-  };
   async function onSubmit(values: z.infer<typeof deliveryCodeSchema>) {
     const order = await xata.db.orders
       .filter({
@@ -193,89 +193,155 @@ export default function SellBookDetails(props: any) {
   }
 
   return (
-    <div className="m-5 bg-gray-50">
-      <h1 className="font-bold text-2xl">Payment</h1>
-      <div className="flex">
-        <div className="p-4 m-4 ring-1 ring-black rounded-lg max-w-1/2">
-          <p className="font-bold text-lg">{props.name}</p>
+    <div className=" flex flex-col items-center bg-white">
+      <div className="flex items-center gap-8">
+        <Link href={"/sellingBooks"}>
+          <Button
+            className="bg-gray-50 hover:bg-green-50 "
+            size="icon"
+            variant="ghost"
+          >
+            <ChevronLeftCircle className="w-64 h-64" />
+          </Button>
+        </Link>
+        <h1 className="text-3xl text-justify font-extrabold">{props.name}</h1>
+      </div>
+
+      <div className="flex flex-col">
+        <div className="flex p-4 my-4 ring-1 ring-black rounded-lg ">
+          <div className=" flex flex-col justify-items-center items-center">
+            <Image
+              src={props.imageSrc}
+              width={260}
+              height={200}
+              alt="Book display picture"
+              className="rounded-md min-w-[260]"
+            ></Image>{" "}
+          </div>
+          <div className="px-4 flex flex-col justify-between">
+            <p className="font-bold text-md">{statusMessage}</p>
+            <p className="font-md text-md">{props.school}</p>
+            <div className="flex">
+              <p className="font-md text-md">Condition- {props.condition}</p>
+              <Popover>
+                <PopoverTrigger>
+                  <Info />
+                </PopoverTrigger>
+                <PopoverContent className="ring-1 ring-black">
+                  <div className="space-y-2">
+                    <h2 className="font-bold">Book Condition Guide</h2>
+                    <div className="py-2">
+                      <h3 className="font-md text-sm">Excellent</h3>
+                      <p className="text-xs text-gray-700">
+                        Practically fresh off the bookstore shelf! No tears, no
+                        missing pages, and not a single scribble or highlighter
+                        mark. It’s the unicorn of used books.
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className="font-md text-sm"> Average</h3>
+                      <p className="text-xs text-gray-700">
+                        Been through a few study sessions, but still holding
+                        strong! No major tears or missing pages, and just a
+                        sprinkle of notes or highlights here and there. Ready
+                        for another round of learning.
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className="font-md text-sm">Acceptable</h3>
+                      <p className="text-xs text-gray-700">
+                        This book has seen some things—notes, highlights, and
+                        maybe a few coffee stains—but all the pages are there
+                        and readable. It’s well-loved and ready to share its
+                        wisdom with you.
+                      </p>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+            <Separator className="my-3 bg-black" />
+            <p className="font-bold text-lg">R{props.price}.00</p>
+            <Popover>
+              <PopoverTrigger asChild>
+                {status === true && delivered === false && (
+                  <Button className="bg-green-600 hover:bg-green-400 ">
+                    Confirm delivery
+                  </Button>
+                )}
+              </PopoverTrigger>
+              <PopoverContent className="w-80 gap-3">
+                <Form {...form}>
+                  <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4"
+                  >
+                    <FormLabel>Delivery code</FormLabel>
+                    <FormField
+                      control={form.control}
+                      name="Code"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Input placeholder="delivery code" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Type in your delivery code.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button>Submit</Button>
+                  </form>
+                </Form>
+              </PopoverContent>
+            </Popover>
+            {status === false && delivered === false && (
+              <Button
+                className="bg-red-600 hover:bg-red-400 justify-items-start"
+                onClick={handleClickRed}
+              >
+                <p className="text-base font-black">{redMessage}</p>
+              </Button>
+            )}
+            {status === true && delivered === false && (
+              <Button
+                className="bg-red-600 hover:bg-red-400 justify-items-start"
+                onClick={handleClickRed}
+              >
+                <p className="text-base font-black">{redMessage}</p>
+              </Button>
+            )}
+          </div>
+        </div>
+        <div className="">
+          <h1 className="font-bold text-2xl">About the book</h1>
           {authors.map((author: any, index: number) => (
-            <p key={index} className="font-bold text-lg">
-              {author}
+            <p key={index} className="font-bold text-md py-4">
+              Author-{" "}
+              <span className="font-normal text-gray-700"> {author}</span>
             </p>
           ))}
-          <p className="font-md text-md">ISBN-{props.isbn}</p>
-          <p className="font-md text-md">{props.school}</p>
-          <p className="font-md text-md">Condition- {props.condition}</p>
-          <p className="font-md text-md">{props.description}</p>
-          <Separator className="my-3" />
-          <p className="font-bold text-lg">Book price: R{props.price}.00</p>
-          <p className="font-bold text-lg">
-            Service Fee: R{serviceFee(props.price)}
+          <p className="font-bold text-md py-4">
+            ISBN-{" "}
+            <span className="font-normal text-gray-700">{props.isbn}</span>
           </p>
-          <p className="font-bold text-lg">Total: R{total(props.price)}</p>
-        </div>
-        <div className="max-w-[500px]">
-          <h1 className="text-lg">Please Read</h1>
-          <p>
-            Sed ut perspiciatis unde omnis iste natus error sit voluptatem
-            accusantium doloremque laudantium, totam rem aperiam, eaque ipsa
-            quae ab illo inventore veritatis et quasi architecto beatae vitae
-            dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit
-            aspernatur aut odit aut fugit, sed quia consequuntur magni dolores
-            eos qui ratione
+          <p className="font-bold text-md py-4">
+            Description-{" "}
+            <span className="font-normal text-gray-700">
+              {props.description}
+            </span>
           </p>
-          <Popover>
-            <PopoverTrigger asChild>
-              {status === true && delivered === false && (
-                <Button className="bg-green-600 hover:bg-green-400 ">
-                  Confirm delivery
-                </Button>
-              )}
-            </PopoverTrigger>
-            <PopoverContent className="w-80 gap-3">
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="space-y-4"
-                >
-                  <FormLabel>Delivery code</FormLabel>
-                  <FormField
-                    control={form.control}
-                    name="Code"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Input placeholder="delivery code" {...field} />
-                        </FormControl>
-                        <FormDescription>
-                          Type in your delivery code.
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button>Submit</Button>
-                </form>
-              </Form>
-            </PopoverContent>
-          </Popover>
         </div>
-        {status === false && delivered === false && (
-          <Button
-            className="bg-red-600 hover:bg-red-400 justify-items-start"
-            onClick={handleClickRed}
-          >
-            <p className="text-base font-black">{redMessage}</p>
-          </Button>
-        )}
-        {status === true && delivered === false && (
-          <Button
-            className="bg-red-600 hover:bg-red-400 justify-items-start"
-            onClick={handleClickRed}
-          >
-            <p className="text-base font-black">{redMessage}</p>
-          </Button>
-        )}
+        <Separator className="my-3 bg-black" />
+        <div className="">
+          <h1 className="font-bold text-2xl">Just some safety</h1>
+          <p className="font-bold text-md">
+            Pleade read our safety guidelines for your safety, before purchasing
+            the book{" "}
+          </p>
+        </div>
       </div>
       <AlertDialogue open={open} loading={loading}>
         <CustomeAlertDialogContent

@@ -1,0 +1,19 @@
+{
+  "id": "mig_ct9di4e1ccglq2sph2g0",
+  "parentID": "mig_ct9dhoe1ccglq2sph2f0",
+  "checksum": "1:19e5d4f871c8cba888efceff28b0436adbcf36372b334bdd4bfabb3ec6144038",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "wishlister",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "wishlist"
+      }
+    }
+  ]
+}
