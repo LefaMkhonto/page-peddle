@@ -31,10 +31,14 @@ export const newVerification = async (token: any) => {
     return { error: "Email does not exist" };
   }
 
-  await xata.db.nextauth_users.update(existingUser.id, {
+  const updatedUser = await xata.db.nextauth_users.update(existingUser.id, {
     emailVerified: new Date(),
     email: existingToken.identifier,
   });
+
+  if (updatedUser) {
+    return { success: "Email verified" };
+  }
 
   await xata.db.nextauth_verificationTokens.delete(existingToken.id);
 

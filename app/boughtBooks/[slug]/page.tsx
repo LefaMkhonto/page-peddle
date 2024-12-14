@@ -7,6 +7,7 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Footer from "@/components/common/Footer";
 const xata = getXataClient();
 
 export default async function Page({ params }: { params: { slug: string } }) {
@@ -41,28 +42,31 @@ export default async function Page({ params }: { params: { slug: string } }) {
   console.log(record?.sold);
 
   return (
-    <div>
-      <Navbar />
-      <BoughtBookDetails
-        sold={record?.sold}
-        delivered={record?.delivered}
-        userID={dbUser?.id}
-        postId={record?.id}
-        orderId={order?.id}
-        name={record?.name}
-        isbn={record?.isbn}
-        price={record?.price}
-        school={school?.label}
-        userName={dbUser?.name}
-        orderNumber={order?.orderNumber}
-        userEmail={dbUser?.email}
-        imageSrc={imageSrc}
-        sellerEmail={seller?.email}
-        sellerName={seller?.name}
-        authors={record?.authors}
-        description={record?.description}
-        condition={record?.condition}
-      />
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <BoughtBookDetails
+          sold={record?.sold}
+          delivered={record?.delivered}
+          userID={dbUser?.id}
+          postId={record?.id}
+          orderId={order?.id}
+          name={record?.name}
+          isbn={record?.isbn}
+          price={record?.price}
+          school={school?.label}
+          userName={dbUser?.name}
+          orderNumber={order?.orderNumber}
+          userEmail={dbUser?.email}
+          imageSrc={imageSrc}
+          sellerEmail={seller?.email}
+          sellerName={seller?.name}
+          authors={record?.authors}
+          description={record?.description}
+          condition={record?.condition}
+        />
+      </div>
+      <Footer />
     </div>
   );
 }

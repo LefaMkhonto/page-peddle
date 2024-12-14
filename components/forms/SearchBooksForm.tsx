@@ -35,19 +35,8 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getXataClient } from "@/src/xata";
+import { getStatus } from "@/data/book";
 const xata = getXataClient();
-
-const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API;
-
-async function getStatus(ISBN: string) {
-  const res = await fetch(
-    "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
-      ISBN +
-      "&key=" +
-      googleApiKey
-  );
-  return res;
-}
 
 export default function BuyBooks() {
   const [schools, setSchools] = useState<any>([]);

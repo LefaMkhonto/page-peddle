@@ -1,0 +1,13 @@
+{
+  "id": "mig_ct9dhh859c6lfk0t5r4g",
+  "parentID": "mig_ct9dh2vq6ugj6kq3rumg",
+  "checksum": "1:09362bc0c638783d44d64f108cfb5d5aeb412ed760f2730fa02793fe19626b85",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "wishlister",
+        "table": "wishlist"
+      }
+    }
+  ]
+}

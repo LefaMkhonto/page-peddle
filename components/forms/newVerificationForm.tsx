@@ -23,13 +23,20 @@ export default function NewVerificationForm() {
     if (!token) {
       setError("Missing Token!");
     }
+
     newVerification(token)
       .then((data) => {
-        setSuccess(data.success);
-        setError(data.error);
+        if (data.error) {
+          setError(data.error);
+          setSuccess(undefined);
+        } else {
+          setSuccess(data.success);
+          setError(undefined);
+        }
       })
       .catch(() => {
         setError("Something went wrong");
+        setSuccess(undefined);
       });
   }, [token, success, error]);
 
@@ -41,8 +48,8 @@ export default function NewVerificationForm() {
     <div className="flex flex-col rounded-xl p-6 mx-16 ring-1 ring-black max-w-[500px]">
       <p>Confirm your verification</p>
       {!success && !error && <BeatLoader />}
-      <FormError message={error} />
-      {!success && <FormSuccess message={success} />}
+      {error && <FormError message={error} />}
+      {success && <FormSuccess message={success} />}
       <Button asChild>
         <Link href="/login">Back to login</Link>
       </Button>

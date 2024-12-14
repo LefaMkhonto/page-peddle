@@ -59,7 +59,6 @@ export default function BoughtBooksInfo(props: any) {
 
   return (
     <div className="flex min-h-screen flex-col items-center">
-      <Navbar />
       <div className="flex justify-between bg-gray-50 w-full p-4 ">
         {bookRecords.map((record) => createCard(record))}
       </div>

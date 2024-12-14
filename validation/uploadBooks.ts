@@ -26,6 +26,9 @@ export const uploadBookSchema = z.object({
     .min(1, { message: "Type in a value" })
     .refine((price) => !isNaN(parseFloat(price)), {
       message: "A number is required",
+    })
+    .refine((price) => parseFloat(price) > 0, {
+      message: "Value must be a positive number",
     }),
   Image1: z
     .any()
@@ -43,16 +46,4 @@ export const uploadBookSchema = z.object({
       required_error: "Please select a language.",
     })
     .min(1, { message: "Please select a school." }),
-
-  // Image2: z
-  //   .any()
-  //   .refine((files) => files?.length == 1, "Image is required.")
-  //   .refine(
-  //     (files) => files?.[0]?.size <= MAX_FILE_SIZE,
-  //     `Max file size is 5MB.`
-  //   )
-  //   .refine(
-  //     (files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type),
-  //     ".jpg, .jpeg, .png and .webp files are accepted."
-  //   ),
 });

@@ -22,12 +22,16 @@ import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { useTransition, useState } from "react";
 import { getXataClient } from "@/src/xata";
+import { Eye } from "lucide-react";
+import { EyeOff } from "lucide-react";
+
 const xata = getXataClient();
 
 export default function SignInForm() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const router = useRouter();
   const form = useForm<z.infer<typeof signinSchema>>({
@@ -107,23 +111,33 @@ export default function SignInForm() {
                 )}
               />
             </div>
-            <div className="w-full">
+            <div className="w-full relative">
               <FormField
                 control={form.control}
                 name="Password"
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input
-                        placeholder="Password"
-                        {...field}
-                        type="password"
-                        disabled={isPending}
-                      />
+                      <div className="relative">
+                        <Input
+                          placeholder="Password"
+                          {...field}
+                          type={showPassword ? "text" : "password"} // Bind to showPassword state
+                          disabled={isPending}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)} // Toggle state
+                          className="absolute right-2 top-2 text-gray-600"
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                        >
+                          {showPassword ? <EyeOff /> : <Eye />}
+                        </button>
+                      </div>
                     </FormControl>
-                    <FormDescription>
-                      Create your password. minimum of 8 characters.
-                    </FormDescription>
+                    <FormDescription>Type in your password</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

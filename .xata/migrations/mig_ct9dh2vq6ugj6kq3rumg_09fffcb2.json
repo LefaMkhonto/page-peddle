@@ -1,0 +1,19 @@
+{
+  "id": "mig_ct9dh2vq6ugj6kq3rumg",
+  "parentID": "mig_ct9dgnm1ccglq2sph2e0",
+  "checksum": "1:09fffcb286988675ed0d1948517d14c5ccda4a5bcfa1395696108dfbd8a42e83",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "wishlister",
+          "type": "link",
+          "link": {
+            "table": "Book"
+          }
+        },
+        "table": "wishlist"
+      }
+    }
+  ]
+}

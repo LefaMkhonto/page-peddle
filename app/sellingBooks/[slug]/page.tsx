@@ -7,6 +7,7 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Footer from "@/components/common/Footer";
 const xata = getXataClient();
 
 export default async function Page({ params }: { params: { slug: string } }) {
@@ -40,28 +41,31 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const school = schoolid ? await xata.db.Schools.read(schoolid) : null;
 
   return (
-    <div>
-      <Navbar />
-      <SellBookDetails
-        sold={record?.sold}
-        delivered={record?.delivered}
-        userName={buyer?.name}
-        userEmail={buyer?.email}
-        orderNumber={order?.orderNumber}
-        imageSrc={imageSrc}
-        sellerName={dbUser?.name}
-        sellerEmail={dbUser?.email}
-        userID={dbUser?.id}
-        postId={record?.id}
-        name={record?.name}
-        isbn={record?.isbn}
-        price={record?.price}
-        school={school?.label}
-        orderId={order?.id}
-        authors={record?.authors}
-        description={record?.description}
-        condition={record?.condition}
-      />
+    <div className="flex flex-col justify-center items-center bg-gray-50">
+      <Navbar session={session} />
+      <div>
+        <SellBookDetails
+          sold={record?.sold}
+          delivered={record?.delivered}
+          userName={buyer?.name}
+          userEmail={buyer?.email}
+          orderNumber={order?.orderNumber}
+          imageSrc={imageSrc}
+          sellerName={dbUser?.name}
+          sellerEmail={dbUser?.email}
+          userID={dbUser?.id}
+          postId={record?.id}
+          name={record?.name}
+          isbn={record?.isbn}
+          price={record?.price}
+          school={school?.label}
+          orderId={order?.id}
+          authors={record?.authors}
+          description={record?.description}
+          condition={record?.condition}
+        />
+      </div>
+      <Footer />
     </div>
   );
 }

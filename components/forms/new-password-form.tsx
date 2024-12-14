@@ -22,6 +22,9 @@ import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { useSearchParams } from "next/navigation";
 
+import { Eye } from "lucide-react";
+import { EyeOff } from "lucide-react";
+
 export default function NewPasswordForm() {
   const searchParams = useSearchParams();
   const token = searchParams?.get("token");
@@ -29,6 +32,7 @@ export default function NewPasswordForm() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<z.infer<typeof newPasswordSchema>>({
     resolver: zodResolver(newPasswordSchema),
@@ -58,20 +62,33 @@ export default function NewPasswordForm() {
         <div className="flex flex-col rounded-xl p-6 mx-16 ring-1 ring-black max-w-[500px]">
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormLabel className="text-lg">Enter a new Password</FormLabel>
-            <div className="w-full">
+            <div className="w-full relative">
               <FormField
                 control={form.control}
                 name="Password"
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input
-                        placeholder="********"
-                        {...field}
-                        disabled={isPending}
-                      />
+                      <div className="relative">
+                        <Input
+                          placeholder="Password"
+                          {...field}
+                          type={showPassword ? "text" : "password"} // Bind to showPassword state
+                          disabled={isPending}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)} // Toggle state
+                          className="absolute right-2 top-2 text-gray-600"
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                        >
+                          {showPassword ? <EyeOff /> : <Eye />}
+                        </button>
+                      </div>
                     </FormControl>
-                    <FormDescription>Type in your new password</FormDescription>
+                    <FormDescription>Type in your password</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

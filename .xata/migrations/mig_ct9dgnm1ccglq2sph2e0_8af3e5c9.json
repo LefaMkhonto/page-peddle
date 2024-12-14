@@ -1,0 +1,12 @@
+{
+  "id": "mig_ct9dgnm1ccglq2sph2e0",
+  "parentID": "mig_csl1dpgg9g9pf6lquvm0",
+  "checksum": "1:8af3e5c9710f052766fae81b1eaf56f2be9c0ebb607c90dc4a594248bb86422c",
+  "operations": [
+    {
+      "addTable": {
+        "table": "wishlist"
+      }
+    }
+  ]
+}
