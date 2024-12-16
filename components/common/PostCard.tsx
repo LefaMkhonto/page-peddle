@@ -8,13 +8,21 @@ import { useEffect, useState } from "react";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
-export function PostCard(props: any) {
+interface PostCardProps {
+  postId: string;
+  bookID: string;
+  userID: string;
+  url: string;
+  title: string;
+  isbn: string;
+  school: string;
+  price: number;
+}
+
+export function PostCard(props: PostCardProps) {
   const [fill, setFill] = useState(false);
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
-  const Isbn = searchParams?.get("isbn");
-  const School = searchParams?.get("school");
   const router = useRouter();
   const handleClick = () => {
     router.push(pathname + "/" + props.postId);
@@ -82,7 +90,7 @@ export function PostCard(props: any) {
         </Button>
       </div>
       <h1 className="text-lg font-black">{props.title}</h1>
-      <p className="text-sm ">ISBN-{props.Isbn}</p>
+      <p className="text-sm ">ISBN-{props.isbn}</p>
       <p className="text-sm ">{props.school}</p>
 
       <Button

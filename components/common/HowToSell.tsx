@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import { HomeCard } from "./HomeCard";
 import { HowToCard } from "./HowToCard";
 
 const cardContent = [
@@ -39,7 +38,6 @@ function createCard(record: any) {
       content={record.content}
       alt={record.alt}
       url={record.image}
-      className="flex-row-reverse"
     />
   );
 }

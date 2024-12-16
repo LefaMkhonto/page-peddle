@@ -8,6 +8,7 @@ import Navbar from "@/components/common/Navbar";
 import { record } from "zod";
 import BoughtBookCard from "./BoughtBookCard";
 import { propagateServerField } from "next/dist/server/lib/render-server";
+import NoResults from "./NoResults";
 const xata = getXataClient();
 
 function createCard(record: any) {
@@ -24,7 +25,11 @@ function createCard(record: any) {
   );
 }
 
-export default function BoughtBooksInfo(props: any) {
+interface BoughtBooksInfoProps {
+  email: string | null | undefined;
+}
+
+export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
   const [records, setRecords] = useState<any[]>([]);
   const [bookRecords, setBookRecords] = useState<any[]>([]);
 
@@ -60,7 +65,11 @@ export default function BoughtBooksInfo(props: any) {
   return (
     <div className="flex min-h-screen flex-col items-center">
       <div className="flex justify-between bg-gray-50 w-full p-4 ">
-        {bookRecords.map((record) => createCard(record))}
+        {records.length === 0 ? (
+          <NoResults page="boughtBooks" />
+        ) : (
+          records.map((record) => createCard(record))
+        )}
       </div>
     </div>
   );

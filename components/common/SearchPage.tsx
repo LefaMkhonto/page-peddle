@@ -18,10 +18,15 @@ import CustomSearchBar from "../custom/CustomSearchbar";
 import { ChevronLeftCircle } from "lucide-react";
 import { Button } from "../ui/button";
 import Link from "next/link";
+import NoResults from "./NoResults";
 
 const xata = getXataClient();
 
-export default function SearchPage(props: any) {
+interface SearchPageProps {
+  user: string;
+}
+
+export default function SearchPage(props: SearchPageProps) {
   const searchParams = useSearchParams();
 
   const Isbn = searchParams?.get("isbn");
@@ -39,7 +44,7 @@ export default function SearchPage(props: any) {
         key={record.id}
         postId={record.id}
         title={record.name}
-        Isbn={record.isbn}
+        isbn={record.isbn}
         school={record.schoolLabel}
         price={record.price}
         url={record.picture[0].url}
@@ -138,55 +143,62 @@ export default function SearchPage(props: any) {
         </Link>
         <CustomSearchBar />
       </div>
+      {records.length > 0 ? (
+        <div>
+          <div className="flex justify-between bg-gray-50 w-full p-4">
+            {records.map((record: any) => createCard(record))}
+          </div>
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (index !== 1) previousPage();
+                  }}
+                  className={
+                    index === 1 ? "opacity-50 pointer-events-none" : ""
+                  }
+                />
+              </PaginationItem>
 
-      <div className="flex justify-between bg-gray-50 w-full p-4">
-        {records.map((record: any) => createCard(record))}
-      </div>
-      <Pagination>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious
-              onClick={(e) => {
-                e.preventDefault();
-                if (index !== 1) previousPage();
-              }}
-              className={index === 1 ? "opacity-50 pointer-events-none" : ""}
-            />
-          </PaginationItem>
+              {index > 1 && (
+                <PaginationItem>
+                  <PaginationLink href="#">{index - 1}</PaginationLink>
+                </PaginationItem>
+              )}
 
-          {index > 1 && (
-            <PaginationItem>
-              <PaginationLink href="#">{index - 1}</PaginationLink>
-            </PaginationItem>
-          )}
+              <PaginationItem>
+                <PaginationLink href="#" isActive>
+                  {index}
+                </PaginationLink>
+              </PaginationItem>
 
-          <PaginationItem>
-            <PaginationLink href="#" isActive>
-              {index}
-            </PaginationLink>
-          </PaginationItem>
+              {currentPage?.hasNextPage() && (
+                <PaginationItem>
+                  <PaginationLink href="#">{index + 1}</PaginationLink>
+                </PaginationItem>
+              )}
 
-          {currentPage?.hasNextPage() && (
-            <PaginationItem>
-              <PaginationLink href="#">{index + 1}</PaginationLink>
-            </PaginationItem>
-          )}
-
-          <PaginationItem>
-            <PaginationNext
-              onClick={(e) => {
-                e.preventDefault();
-                if (currentPage?.hasNextPage()) nextPage();
-              }}
-              className={
-                !currentPage?.hasNextPage()
-                  ? "opacity-50 pointer-events-none"
-                  : ""
-              }
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
+              <PaginationItem>
+                <PaginationNext
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (currentPage?.hasNextPage()) nextPage();
+                  }}
+                  className={
+                    !currentPage?.hasNextPage()
+                      ? "opacity-50 pointer-events-none"
+                      : ""
+                  }
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
+      ) : (
+        <NoResults page="search" isbn={Isbn} varsity={School} />
+      )}
     </div>
   );
 }

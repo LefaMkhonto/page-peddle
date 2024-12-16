@@ -5,7 +5,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "../ui/button";
+
+interface CustomeAlertDialogContentProps {
+  title: string;
+  description: string;
+}
 
 export default function CustomeAlertDialogContent(props: any) {
   return (

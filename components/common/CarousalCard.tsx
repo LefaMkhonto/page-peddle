@@ -1,6 +1,13 @@
 import Image from "next/image";
 
-export function CarouselCard(props: any) {
+interface CarousalProps {
+  url: string;
+  alt: string;
+  title: string;
+  content: string;
+}
+
+export function CarouselCard(props: CarousalProps) {
   return (
     <div className="flex p-4 ring-1 ring-white max-w-[600px] rounded-md space-y-0.5 m-4">
       <div className=" flex flex-col justify-items-center items-center">

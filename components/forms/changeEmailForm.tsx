@@ -25,7 +25,11 @@ import { signOut } from "next-auth/react";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
-export default function ChangeEmailForm(props: any) {
+interface ChangeEmailFormProps {
+  email: string;
+}
+
+export default function ChangeEmailForm(props: ChangeEmailFormProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");

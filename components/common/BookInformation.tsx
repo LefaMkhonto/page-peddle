@@ -21,7 +21,26 @@ import { Info } from "lucide-react";
 
 const xata = getXataClient();
 
-export default function BookInformation(props: any) {
+interface BookInformationProps {
+  bookID: string | undefined;
+  userID: string | null;
+  name: string | null | undefined;
+  imageSrc: string | null | undefined;
+  isbn: number | null | undefined;
+  school: string | null | undefined;
+  price: number | null | undefined;
+  schoolValue: string | null | undefined;
+  userName: string | null | undefined;
+  userEmail: string | null | undefined;
+  sellerName: string | null | undefined;
+  sellerEmail: string | null | undefined;
+  authors: string[] | null | undefined;
+  description: string | null | undefined;
+  condition: string | null | undefined;
+  page: "wishlist" | "bookInfo";
+}
+
+export default function BookInformation(props: BookInformationProps) {
   const authors = props.authors;
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -123,9 +142,11 @@ export default function BookInformation(props: any) {
           title: props.name,
         }),
       });
-      const update = xata.db.Book.update(props.bookID, {
-        sold: true,
-      });
+      if (props.bookID != undefined) {
+        const update = xata.db.Book.update(props.bookID, {
+          sold: true,
+        });
+      }
       const wishlistItems = await xata.db.wishlist
         .filter({
           book: props.bookID,
@@ -140,30 +161,46 @@ export default function BookInformation(props: any) {
   return (
     <div className=" flex flex-col items-center bg-white">
       <div className="flex items-center gap-8">
-        <Link
-          href={"/search?isbn=" + props.isbn + "&school=" + props.schoolValue}
-        >
-          <Button
-            className="bg-gray-50 hover:bg-green-50 "
-            size="icon"
-            variant="ghost"
+        {props.page === "bookInfo" && (
+          <Link
+            href={"/search?isbn=" + props.isbn + "&school=" + props.schoolValue}
           >
-            <ChevronLeftCircle className="w-64 h-64" />
-          </Button>
-        </Link>
+            <Button
+              className="bg-gray-50 hover:bg-green-50 "
+              size="icon"
+              variant="ghost"
+            >
+              <ChevronLeftCircle className="w-64 h-64" />
+            </Button>
+          </Link>
+        )}
+        {props.page === "wishlist" && (
+          <Link href={"/wishlist"}>
+            <Button
+              className="bg-gray-50 hover:bg-green-50 "
+              size="icon"
+              variant="ghost"
+            >
+              <ChevronLeftCircle className="w-64 h-64" />
+            </Button>
+          </Link>
+        )}
+
         <h1 className="text-3xl text-justify font-extrabold">{props.name}</h1>
       </div>
 
       <div className="flex flex-col">
         <div className="flex p-4 my-4 ring-1 ring-black rounded-lg ">
           <div className=" flex flex-col justify-items-center items-center">
-            <Image
-              src={props.imageSrc}
-              width={260}
-              height={200}
-              alt="Book display picture"
-              className="rounded-md min-w-[260]"
-            ></Image>{" "}
+            {props.imageSrc != undefined && (
+              <Image
+                src={props.imageSrc}
+                width={260}
+                height={200}
+                alt="Book display picture"
+                className="rounded-md min-w-[260]"
+              ></Image>
+            )}
             <Button
               className="bg-gray-50 hover:bg-green-50 absolute "
               onClick={setWishlist}
@@ -229,12 +266,13 @@ export default function BookInformation(props: any) {
         </div>
         <div className="">
           <h1 className="font-bold text-2xl">About the book</h1>
-          {authors.map((author: any, index: number) => (
-            <p key={index} className="font-bold text-md py-4">
-              Author-{" "}
-              <span className="font-normal text-gray-700"> {author}</span>
-            </p>
-          ))}
+          {authors &&
+            authors.map((author: any, index: number) => (
+              <p key={index} className="font-bold text-md py-4">
+                Author-{" "}
+                <span className="font-normal text-gray-700"> {author}</span>
+              </p>
+            ))}
           <p className="font-bold text-md py-4">
             ISBN-{" "}
             <span className="font-normal text-gray-700">{props.isbn}</span>

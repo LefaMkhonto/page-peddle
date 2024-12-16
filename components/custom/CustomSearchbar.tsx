@@ -49,7 +49,7 @@ import { useSearchParams } from "next/navigation";
 import CustomAlertDialog from "./CustomAlertDialogue";
 const xata = getXataClient();
 
-export default function CustomSearchBar(props: any) {
+export default function CustomSearchBar() {
   const searchParams = useSearchParams();
 
   const Isbn = searchParams?.get("isbn");

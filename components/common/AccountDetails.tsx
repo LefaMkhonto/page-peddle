@@ -14,7 +14,13 @@ import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFun
 
 const xata = getXataClient();
 
-export default function AccountDetails(props: any) {
+interface AccountDetailsProps {
+  email: string;
+  name: string;
+  surname: string;
+}
+
+export default function AccountDetails(props: AccountDetailsProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);

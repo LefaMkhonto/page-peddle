@@ -35,7 +35,28 @@ import { ChevronLeftCircle } from "lucide-react";
 import { Info } from "lucide-react";
 const xata = getXataClient();
 
-export default function SellBookDetails(props: any) {
+interface SellBookDetailsProps {
+  userID: string | null;
+  name: string | null | undefined;
+  imageSrc: string | null | undefined;
+  isbn: number | null | undefined;
+  school: string | null | undefined;
+  price: number | null | undefined;
+  userName: string | null | undefined;
+  userEmail: string | null | undefined;
+  sellerName: string | null | undefined;
+  sellerEmail: string | null | undefined;
+  authors: string[] | null | undefined;
+  description: string | null | undefined;
+  condition: string | null | undefined;
+  postId: string | undefined;
+  sold: boolean | null | undefined;
+  delivered: boolean | null | undefined;
+  orderId: string | undefined;
+  orderNumber: string | null | undefined;
+}
+
+export default function SellBookDetails(props: SellBookDetailsProps) {
   const authors = props.authors;
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
@@ -96,7 +117,9 @@ export default function SellBookDetails(props: any) {
     setLoadingCancel(true);
 
     if (status === false && delivered === false) {
-      const remove = await xata.db.Book.delete(props.postId);
+      if (props.postId != undefined) {
+        const remove = await xata.db.Book.delete(props.postId);
+      }
       await fetch("/api/removeBook", {
         method: "POST",
         body: JSON.stringify({
@@ -135,10 +158,14 @@ export default function SellBookDetails(props: any) {
           title: props.name,
         }),
       });
-      const update = await xata.db.Book.update(props.postId, {
-        sold: false,
-      });
-      const deleteOrder = await xata.db.orders.delete(props.orderId);
+      if (props.postId != undefined) {
+        const update = await xata.db.Book.update(props.postId, {
+          sold: false,
+        });
+      }
+      if (props.orderId != undefined) {
+        const deleteOrder = await xata.db.orders.delete(props.orderId);
+      }
     }
     router.push("/");
     setLoadingCancel(false);
@@ -166,9 +193,11 @@ export default function SellBookDetails(props: any) {
 
     if (order?.orderNumber === values.Code) {
       setOpen(true);
-      const update = await xata.db.Book.update(props.postId, {
-        delivered: true,
-      });
+      if (props.postId != undefined) {
+        const update = await xata.db.Book.update(props.postId, {
+          delivered: true,
+        });
+      }
       await fetch("/api/deliveredBook", {
         method: "POST",
         body: JSON.stringify({
@@ -210,13 +239,15 @@ export default function SellBookDetails(props: any) {
       <div className="flex flex-col">
         <div className="flex p-4 my-4 ring-1 ring-black rounded-lg ">
           <div className=" flex flex-col justify-items-center items-center">
-            <Image
-              src={props.imageSrc}
-              width={260}
-              height={200}
-              alt="Book display picture"
-              className="rounded-md min-w-[260]"
-            ></Image>{" "}
+            {props.imageSrc != undefined && (
+              <Image
+                src={props.imageSrc}
+                width={260}
+                height={200}
+                alt="Book display picture"
+                className="rounded-md min-w-[260]"
+              ></Image>
+            )}
           </div>
           <div className="px-4 flex flex-col justify-between">
             <p className="font-bold text-md">{statusMessage}</p>
@@ -317,12 +348,13 @@ export default function SellBookDetails(props: any) {
         </div>
         <div className="">
           <h1 className="font-bold text-2xl">About the book</h1>
-          {authors.map((author: any, index: number) => (
-            <p key={index} className="font-bold text-md py-4">
-              Author-{" "}
-              <span className="font-normal text-gray-700"> {author}</span>
-            </p>
-          ))}
+          {authors &&
+            authors.map((author: any, index: number) => (
+              <p key={index} className="font-bold text-md py-4">
+                Author-{" "}
+                <span className="font-normal text-gray-700"> {author}</span>
+              </p>
+            ))}
           <p className="font-bold text-md py-4">
             ISBN-{" "}
             <span className="font-normal text-gray-700">{props.isbn}</span>

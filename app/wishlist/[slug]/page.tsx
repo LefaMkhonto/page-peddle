@@ -2,7 +2,7 @@
 
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
-import WishlistInformation from "@/components/common/WishlistInformation";
+import BookInformation from "@/components/common/BookInformation";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -36,16 +36,17 @@ export default async function Page({ params }: { params: { slug: string } }) {
 
   const imageSrc = record?.picture && record.picture[0]?.url;
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center min-h-screen items-center bg-white">
       <Navbar session={session} />
       <div>
-        <WishlistInformation
+        <BookInformation
           userID={dbUser?.id}
           bookID={record?.id}
           name={record?.name}
           isbn={record?.isbn}
           price={record?.price}
           school={school?.label}
+          schoolValue={school?.value}
           userName={session?.user?.email}
           imageSrc={imageSrc}
           sellerName={seller?.name}
@@ -54,6 +55,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           authors={record?.authors}
           description={record?.description}
           condition={record?.condition}
+          page="wishlist"
         />
       </div>
       <Footer />

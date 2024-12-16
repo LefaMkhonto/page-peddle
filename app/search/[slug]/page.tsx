@@ -55,6 +55,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           authors={record?.authors}
           description={record?.description}
           condition={record?.condition}
+          page="bookInfo"
         />
       </div>
       <Footer />
