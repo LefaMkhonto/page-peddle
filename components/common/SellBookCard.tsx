@@ -5,15 +5,23 @@ import Image from "next/image";
 import { getXataClient } from "@/src/xata";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
 const xata = getXataClient();
 
-export default function BookSellingCard(props: any) {
+interface SellBookCardProps {
+  postId: string;
+  orderId: string;
+  url: string;
+  title: string;
+  Isbn: number;
+  school: string;
+}
+
+export default function SellBookCard(props: SellBookCardProps) {
   const router = useRouter();
+
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
   const [statusMessage, setstatusMessage] = useState("Still on market");
-  // const [redMessage, setRedMessage] = useState("Remove book");
   const [greenMessage, setgreenMessage] = useState("Book Information");
   useEffect(() => {
     async function fetchData() {
@@ -73,22 +81,6 @@ export default function BookSellingCard(props: any) {
       >
         <p className="text-base font-black">{greenMessage}</p>
       </Button>
-      {/* {status === false && delivered === false && (
-        <Button
-          className="bg-red-600 hover:bg-red-400 justify-items-start"
-          onClick={handleClickRed}
-        >
-          <p className="text-base font-black">{redMessage}</p>
-        </Button>
-      )}
-      {status === true && delivered === false && (
-        <Button
-          className="bg-red-600 hover:bg-red-400 justify-items-start"
-          onClick={handleClickRed}
-        >
-          <p className="text-base font-black">{redMessage}</p>
-        </Button>
-      )} */}
     </div>
   );
 }

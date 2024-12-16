@@ -24,6 +24,12 @@ import { signOut } from "next-auth/react";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
+interface ChangeUsernameFormProps {
+  name: string;
+  surname: string;
+  id: string;
+}
+
 export default function ChangeUsernameForm(props: any) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");

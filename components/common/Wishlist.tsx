@@ -8,16 +8,22 @@ import Navbar from "@/components/common/Navbar";
 import { record } from "zod";
 import BoughtBookCard from "./BoughtBookCard";
 import { propagateServerField } from "next/dist/server/lib/render-server";
+import NoResults from "./NoResults";
 const xata = getXataClient();
 
-export default function Wishlist(props: any) {
+interface WishlistProps {
+  user: string;
+  email: string | null | undefined;
+}
+
+export default function Wishlist(props: WishlistProps) {
   function createCard(record: any) {
     return (
       <PostCard
         key={record.id}
         postId={record.id}
         title={record.name}
-        Isbn={record.isbn}
+        isbn={record.isbn}
         school={record.school}
         price={record.price}
         url={record.picture[0].url}
@@ -62,7 +68,11 @@ export default function Wishlist(props: any) {
   return (
     <div className="flex min-h-screen flex-col items-center">
       <div className="flex justify-between bg-gray-50 w-full p-4 ">
-        {bookRecords.map((record) => createCard(record))}
+        {bookRecords.length === 0 ? (
+          <NoResults page="wishlist" />
+        ) : (
+          bookRecords.map((record) => createCard(record))
+        )}
       </div>
     </div>
   );

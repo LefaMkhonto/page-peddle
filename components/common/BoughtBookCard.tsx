@@ -5,15 +5,19 @@ import Image from "next/image";
 import { getXataClient } from "@/src/xata";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
-import AlertDialogue from "@/components/common/AlertDialogue";
-import CustomeAlertDialogCancel from "@/components/custom/CustomAlertDialogFunction";
+
 const xata = getXataClient();
 
-export default function BoughtBookCard(props: any) {
+interface BoughtBookCardProps {
+  postId: string;
+  url: string;
+  title: string;
+  Isbn: number;
+  school: string;
+}
+
+export default function BoughtBookCard(props: BoughtBookCardProps) {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
 
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });

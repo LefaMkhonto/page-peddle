@@ -1,6 +1,12 @@
 import Image from "next/image";
 
-export function HowToCard(props: any) {
+interface HowToCardProps {
+  url: string;
+  alt: string;
+  title: string;
+  content: string;
+}
+export function HowToCard(props: HowToCardProps) {
   return (
     <div className="flex p-4 ring-1 ring-black max-w-[400px] rounded-md space-y-0.5 m-4">
       <div className=" flex justify-items-center items-center">

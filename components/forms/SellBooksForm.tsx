@@ -62,9 +62,11 @@ import { getStatus, getBook } from "@/data/book";
 
 // const imageToBase64 = require("image-to-base64");
 
-const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API;
+interface SellBooksFormProps {
+  userId: string;
+}
 
-export default function SellBooksForm(props: any) {
+export default function SellBooksForm(props: SellBooksFormProps) {
   const conditions = [
     { value: "excellent", label: "Excellent" },
     { value: "average", label: "Average" },
