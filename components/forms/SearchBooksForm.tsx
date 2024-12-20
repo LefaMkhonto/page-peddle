@@ -81,9 +81,9 @@ export default function BuyBooks() {
   }
 
   return (
-    <div className="flex flex-col items-center w-1/2 max-w-1/2 p-12">
+    <div className="flex flex-col items-center max-w-[500px] p-6 md:p-12 ">
       <h1 className="text-3xl text-justify font-extrabold mb-4">Buy Books</h1>
-      <div className="w-[400px]">
+      <div className="">
         <p className="text-justify pb-4">
           Buy second hand books from other students who are looking to sell
           their books. Meet directly with the other student to complete the
@@ -92,7 +92,6 @@ export default function BuyBooks() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <div className="flex flex-col justify-between w-full space-y-3">
-              <FormLabel>Search by ISBN</FormLabel>
               <FormField
                 control={form.control}
                 name="Isbn"

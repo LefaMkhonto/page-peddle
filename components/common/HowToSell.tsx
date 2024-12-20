@@ -5,27 +5,35 @@ import { HowToCard } from "./HowToCard";
 const cardContent = [
   {
     id: 1,
-    image: "",
+    image: "/one.svg",
     title: "Upload book",
     content:
       // change all the contents to necessary information
-      "We all know the struggles of being a student so make a bit of cash to take that special someone on a date",
+      "Complete the simple form and your book can be found on PagePeddle for students to purchase.",
     alt: "Image of extra cash",
   },
   {
     id: 2,
-    image: "",
+    image: "/two.svg",
     title: "Recieve offer",
     content:
-      "No one likes a hoarder so sell your textbook to organise your life",
+      "Once a student orders the book you have uploaded, you will receive an email confirming the order.",
     alt: "Clearing storage",
   },
   {
     id: 3,
-    image: "",
-    title: "Meet up and exchange",
+    image: "/three.svg",
+    title: "Communicate",
     content:
-      "No one got through school alone, meet people that have propably done that module and get guidance",
+      "Communicate with the student via email about the payment and delivery of the book.",
+    alt: "Two students interacting",
+  },
+  {
+    id: 4,
+    image: "/Four.svg",
+    title: "Meet and exchange",
+    content:
+      "Meet up and complete the transaction by recieving your payment and delivering the book.",
     alt: "Two students interacting",
   },
 ];
@@ -38,15 +46,18 @@ function createCard(record: any) {
       content={record.content}
       alt={record.alt}
       url={record.image}
+      type="normal"
     />
   );
 }
 
 export default function HowToSell() {
   return (
-    <div className="mx-12 mt-12 flex flex-col items-center justify-center">
-      <h1 className="text-3xl text-justify font-extrabold">How to Sell</h1>
-      <div className="flex flex-col justify-between bg-gray-50 w-full p-4">
+    <div className=" flex flex-col items-center justify-center mb-0 mlg:mb-12">
+      <h1 className="text-2xl text-green-800 text-justify font-extrabold pb-4 md:pb-0">
+        Selling
+      </h1>
+      <div className="flex flex-col gap-y-4 md:gap-1 bg-white w-full ">
         {cardContent.map((record: any) => createCard(record))}
       </div>
     </div>

@@ -13,9 +13,9 @@ export default function SellBooks() {
   };
 
   return (
-    <div className="flex flex-col items-center w-1/2 max-w-1/2 p-12">
+    <div className="flex flex-col items-center  max-w-[500px] p-6 md:p-12">
       <h1 className="text-3xl text-justify font-extrabold mb-4">Sell Books</h1>
-      <div className="w-[400px] flex flex-col items-center">
+      <div className=" flex flex-col items-center">
         <p className="text-justify pb-4">
           Make some extra cash for the books that you don’t require anymore.
           Sell directly to other students who do require your book. Decide on
