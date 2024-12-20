@@ -77,6 +77,12 @@ module.exports = {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
+      screens: {
+        xs: "330px",
+        carousal: "420px",
+        ms: "540px",
+        mlg: "700px",
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

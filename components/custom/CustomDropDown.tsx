@@ -17,7 +17,7 @@ export default function CustomDropDown(props: any) {
   return (
     <div>
       <DropdownMenu>
-        <DropdownMenuTrigger className="bg-gray-200 rounded-full flex px-4 py-2">
+        <DropdownMenuTrigger className="bg-white ring ring-green-600 rounded-full flex px-4 py-2 hover:bg-green-50">
           <Menu className="justify-self-start mr-2" />
           Menu
         </DropdownMenuTrigger>

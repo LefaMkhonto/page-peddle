@@ -1,32 +1,38 @@
 import * as React from "react";
-
-import { HomeCard } from "./HomeCard";
 import { HowToCard } from "./HowToCard";
 
 const cardContent = [
   {
     id: 1,
-    image: "",
+    image: "/one.svg",
     title: "Search for book",
     content:
       // change all the contents to necessary information
-      "We all know the struggles of being a student so make a bit of cash to take that special someone on a date",
+      "Search by your varsity and by typing in the 13 or 10 digit ISBN number at the back of your book.",
     alt: "Image of extra cash",
   },
   {
     id: 2,
-    image: "",
-    title: "Make an offer",
+    image: "/two.svg",
+    title: "Order a book",
     content:
-      "No one likes a hoarder so sell your textbook to organise your life",
+      "Order the book that meets your price, varsity and condition requirement; and recieve a confirmation email.",
     alt: "Clearing storage",
   },
   {
     id: 3,
-    image: "",
-    title: "Pay and recieve book",
+    image: "/three.svg",
+    title: "Communicate ",
     content:
-      "No one got through school alone, meet people that have propably done that module and get guidance",
+      "Communicate via email on how you will pay for the book and where you can recieve the book.",
+    alt: "Two students interacting",
+  },
+  {
+    id: 4,
+    image: "/Four.svg",
+    title: "Pay and recieve",
+    content:
+      "Afterwards meet up with the seller and recieve your book after paying for your book.",
     alt: "Two students interacting",
   },
 ];
@@ -39,15 +45,18 @@ function createCard(record: any) {
       content={record.content}
       alt={record.alt}
       url={record.image}
+      type="reverse"
     />
   );
 }
 
 export default function HowToBuy() {
   return (
-    <div className="mx-12 mt-12 flex flex-col items-center justify-center">
-      <h1 className="text-3xl text-justify font-extrabold">How to Buy</h1>
-      <div className="flex flex-col justify-between bg-gray-50 w-full p-4">
+    <div className=" flex flex-col items-center justify-center mb-12">
+      <h1 className="text-2xl text-green-800 text-justify font-extrabold pb-4 md:pb-0">
+        Buying
+      </h1>
+      <div className="flex flex-col gap-y-4 md:gap-1 bg-white w-full">
         {cardContent.map((record: any) => createCard(record))}
       </div>
     </div>

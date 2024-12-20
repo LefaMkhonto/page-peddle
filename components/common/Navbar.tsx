@@ -5,7 +5,7 @@ import CustomDropDown from "../custom/CustomDropDown";
 export default function Navbar(props: any) {
   return (
     <div className="w-full filter drop-shadow-md">
-      <nav className="h-[100px] bg-gray-50 w-full sticky top-0 flex justify-between items-center px-6">
+      <nav className="h-[100px] bg-white w-full sticky top-0 flex justify-between items-center px-6">
         <span>
           <Link href={"/"}>
             <Image
