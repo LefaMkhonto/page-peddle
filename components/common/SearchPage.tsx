@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PostCard } from "@/components/common/PostCard";
@@ -16,6 +17,7 @@ import {
 import { propagateServerField } from "next/dist/server/lib/render-server";
 import CustomSearchBar from "../custom/CustomSearchbar";
 import { ChevronLeftCircle } from "lucide-react";
+import { SkeletonCard } from "../custom/CustomSkeleton";
 import { Button } from "../ui/button";
 import Link from "next/link";
 import NoResults from "./NoResults";
@@ -37,6 +39,7 @@ export default function SearchPage(props: SearchPageProps) {
   const [index, setIndex] = useState(1);
   const [cursors, setCursors] = useState<string[]>([]);
   const [isNavigating, setIsNavigating] = useState(false); // Track if navigation is in progress
+  const [isLoading, setIsLoading] = useState(true); // Track loading state
 
   function createCard(record: any) {
     return (
@@ -71,7 +74,7 @@ export default function SearchPage(props: SearchPageProps) {
         school_id: school?.id,
         sold: false,
         delivered: false,
-      }).getPaginated({ pagination: { size: 15 } });
+      }).getPaginated({ pagination: { size: 30 } });
 
       const enrichedRecords = await Promise.all(
         (firstPage.records || []).map(async (record) => {
@@ -91,6 +94,8 @@ export default function SearchPage(props: SearchPageProps) {
       setCursors([]); // Clear cursors
     } catch (error) {
       console.error("Error fetching first page:", error);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -116,9 +121,6 @@ export default function SearchPage(props: SearchPageProps) {
         fetchFirstPage(); // Reset to the first page
       } else {
         const previousCursor = cursors[index - 2]; // Get the previous cursor
-        // const previousPageData = await xata.db.Book.getPaginated({
-        //   pagination: { size: 15, before: previousCursor },
-        // });
         const previousPageData = await currentPage.previousPage();
         setPage(previousPageData);
         setRecords(previousPageData.records || []);
@@ -131,21 +133,28 @@ export default function SearchPage(props: SearchPageProps) {
 
   return (
     <div className="flex min-h-screen flex-col items-center">
-      <div className="flex items-center gap-8">
+      <div className="flex items-center justify-center gap-2 sm:gap-4 md: gap:8 max-w-[700px] w-full px-4">
         <Link href={"/"}>
-          <Button
-            className="bg-gray-50 hover:bg-green-50 "
-            size="icon"
-            variant="ghost"
-          >
-            <ChevronLeftCircle className="w-64 h-64" />
-          </Button>
+          <div className="flex-shrink-0">
+            <ChevronLeftCircle
+              className="w-15 h-15"
+              strokeWidth={2}
+              absoluteStrokeWidth={true}
+            />
+          </div>
         </Link>
         <CustomSearchBar />
       </div>
-      {records.length > 0 ? (
+      {isLoading === true && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mxlg:grid-cols-5 hxlg:grid-cols-6 m gap-4 bg-white w-full p-4 justify-center">
+          {Array.from({ length: 30 }).map((_, index) => (
+            <SkeletonCard key={index} />
+          ))}
+        </div>
+      )}
+      {isLoading === false && records.length > 0 && (
         <div>
-          <div className="flex justify-between bg-gray-50 w-full p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mxlg:grid-cols-5 hxlg:grid-cols-6 m gap-4 bg-white w-full p-4 justify-center">
             {records.map((record: any) => createCard(record))}
           </div>
           <Pagination>
@@ -196,7 +205,8 @@ export default function SearchPage(props: SearchPageProps) {
             </PaginationContent>
           </Pagination>
         </div>
-      ) : (
+      )}
+      {isLoading === false && records.length < 0 && (
         <NoResults page="search" isbn={Isbn} varsity={School} />
       )}
     </div>

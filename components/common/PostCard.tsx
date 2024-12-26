@@ -67,12 +67,12 @@ export function PostCard(props: PostCardProps) {
     }
   }
   return (
-    <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md">
+    <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md gap-y-2">
       <div className=" flex flex-col justify-items-center items-center">
         <Image
           src={props.url}
-          width={260}
-          height={200}
+          width={300}
+          height={300}
           alt="Book display picture"
           className="rounded-md"
         ></Image>{" "}

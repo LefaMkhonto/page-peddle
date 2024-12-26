@@ -38,7 +38,7 @@ export default async function Page() {
   }
 
   return (
-    <div className="flex flex-col justify-center items-center bg-white">
+    <div className="flex flex-col justify-center items-center min-h-screen bg-white ">
       <Navbar session={session} />
       <div className="flex flex-col justify-center items-center gap-y-5 mt-6 md:mt-12 mb-6">
         <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
@@ -51,7 +51,7 @@ export default async function Page() {
               />
             </div>
           </Link>
-          <h1 className="text-3xl font-extrabold text-center flex-grow ">
+          <h1 className="text-3xl font-extrabold flex-grow ">
             Upload your Book to sell
           </h1>
         </div>
@@ -63,6 +63,7 @@ export default async function Page() {
       <div className="mb-12 ">
         <SellBooksForm userId={dbUser?.id} />
       </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );

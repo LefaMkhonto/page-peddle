@@ -82,6 +82,8 @@ module.exports = {
         carousal: "420px",
         ms: "540px",
         mlg: "700px",
+        mxlg: "1700px",
+        hxlg: "1900px",
       },
     },
   },

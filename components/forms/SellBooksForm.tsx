@@ -141,55 +141,55 @@ export default function SellBooksForm(props: SellBooksFormProps) {
         name: book.items[0].volumeInfo.title,
       }).getFirst();
 
-      if (uploadedBook) {
-        setError("You cannot upload a book you've already uploaded.");
-      } else {
-        setLoading(true);
-        const status1 = await getStatus(values.Isbn);
-        const book1 = await getBook(values.Isbn);
+      // if (uploadedBook) {
+      //   setError("You cannot upload a book you've already uploaded.");
+      // } else {
+      setLoading(true);
+      const status1 = await getStatus(values.Isbn);
+      const book1 = await getBook(values.Isbn);
 
-        if (status1.status === 200 && uploadedImage === true) {
-          setOpen(true);
+      if (status1.status === 200 && uploadedImage === true) {
+        setOpen(true);
 
-          const file = values.Image1[0];
+        const file = values.Image1[0];
 
-          // const base64 = await convertBase64(file);
-          const base64 = croppedImage?.split(",")[1];
+        // const base64 = await convertBase64(file);
+        const base64 = croppedImage?.split(",")[1];
 
-          const school = await xata.db.Schools.filter({
-            value: values.School,
-          }).getFirst();
+        const school = await xata.db.Schools.filter({
+          value: values.School,
+        }).getFirst();
 
-          // Get the label for the selected condition value
-          const conditionLabel =
-            conditions.find((condition) => condition.value === values.Condition)
-              ?.label || values.Condition; // Default to the value if not found
+        // Get the label for the selected condition value
+        const conditionLabel =
+          conditions.find((condition) => condition.value === values.Condition)
+            ?.label || values.Condition; // Default to the value if not found
 
-          const record = await xata.db.Book.create({
-            name: book.items[0].volumeInfo.title,
-            isbn: parseFloat(values.Isbn),
-            school_id: school?.id,
-            price: parseFloat(values.Price),
-            sold: false,
-            user_id: props.userId,
-            picture: [XataFile.fromBase64(base64 as string)],
-            description: book.items[0].searchInfo.textSnippet,
-            authors: book.items[0].volumeInfo.authors,
-            condition: conditionLabel,
-          });
-          setLoading(false);
-        } else if (status1.status != 200) {
-          form.setError("Isbn", {
-            type: "manual",
-            message: "Book not found. Please check the ISBN and try again.",
-          });
-        } else if (uploadedImage != true) {
-          form.setError("Image1", {
-            type: "manual",
-            message: "Please crop the image to fit the required 1:1",
-          });
-        }
+        const record = await xata.db.Book.create({
+          name: book.items[0].volumeInfo.title,
+          isbn: parseFloat(values.Isbn),
+          school_id: school?.id,
+          price: parseFloat(values.Price),
+          sold: false,
+          user_id: props.userId,
+          picture: [XataFile.fromBase64(base64 as string)],
+          description: book.items[0].searchInfo.textSnippet,
+          authors: book.items[0].volumeInfo.authors,
+          condition: conditionLabel,
+        });
+        setLoading(false);
+      } else if (status1.status != 200) {
+        form.setError("Isbn", {
+          type: "manual",
+          message: "Book not found. Please check the ISBN and try again.",
+        });
+      } else if (uploadedImage != true) {
+        form.setError("Image1", {
+          type: "manual",
+          message: "Please crop the image to fit the required 1:1",
+        });
       }
+      //}
     } catch (error) {
       const status = await getStatus(values.Isbn);
       console.error(
@@ -236,7 +236,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
               name="School"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>School</FormLabel>
+                  <FormLabel>Varsity</FormLabel>
                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -257,7 +257,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[500px] p-0">
+                    <PopoverContent className="max-w-[300px] carousal:max-w-[400px] sm:max-w-[500px] p-0">
                       <Command>
                         <CommandInput placeholder="Search school..." />
                         <CommandEmpty>No school found.</CommandEmpty>
