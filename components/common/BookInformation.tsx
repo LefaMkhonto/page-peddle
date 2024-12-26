@@ -159,19 +159,19 @@ export default function BookInformation(props: BookInformationProps) {
     setLoading(false);
   }
   return (
-    <div className=" flex flex-col items-center bg-white">
-      <div className="flex items-center gap-8">
+    <div className="my-6 sm:my-12 flex flex-col items-center bg-white">
+      <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
         {props.page === "bookInfo" && (
           <Link
             href={"/search?isbn=" + props.isbn + "&school=" + props.schoolValue}
           >
-            <Button
-              className="bg-gray-50 hover:bg-green-50 "
-              size="icon"
-              variant="ghost"
-            >
-              <ChevronLeftCircle className="w-64 h-64" />
-            </Button>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
           </Link>
         )}
         {props.page === "wishlist" && (
@@ -185,13 +185,12 @@ export default function BookInformation(props: BookInformationProps) {
             </Button>
           </Link>
         )}
-
-        <h1 className="text-3xl text-justify font-extrabold">{props.name}</h1>
+        <h1 className="text-3xl flex-grow font-extrabold">{props.name}</h1>
       </div>
 
-      <div className="flex flex-col">
-        <div className="flex p-4 my-4 ring-1 ring-black rounded-lg ">
-          <div className=" flex flex-col justify-items-center items-center">
+      <div className="flex flex-col max-w-[800px]">
+        <div className="flex flex-col sm:flex-row p-4 mlg:px-10 my-4 ring-1 ring-black rounded-lg mx-4 space-y-2 justify-between">
+          <div className="flex flex-col justify-items-center items-center">
             {props.imageSrc != undefined && (
               <Image
                 src={props.imageSrc}
@@ -212,16 +211,16 @@ export default function BookInformation(props: BookInformationProps) {
               )}
             </Button>
           </div>
-          <div className="px-4 flex flex-col justify-between">
+          <div className="flex flex-col justify-between">
             <p className="font-bold text-md">Posted by {props.sellerName}</p>
             <p className="font-md text-md">{props.school}</p>
-            <div className="flex">
+            <div className="flex space-x-2">
               <p className="font-md text-md">Condition- {props.condition}</p>
               <Popover>
                 <PopoverTrigger>
                   <Info />
                 </PopoverTrigger>
-                <PopoverContent className="ring-1 ring-black">
+                <PopoverContent className="ring-1 ring-black m-4">
                   <div className="space-y-2">
                     <h2 className="font-bold">Book Condition Guide</h2>
                     <div className="py-2">
@@ -264,28 +263,29 @@ export default function BookInformation(props: BookInformationProps) {
             </Button>
           </div>
         </div>
-        <div className="">
+        <div className="mx-4 space-y-3 mb-4">
           <h1 className="font-bold text-2xl">About the book</h1>
           {authors &&
             authors.map((author: any, index: number) => (
-              <p key={index} className="font-bold text-md py-4">
+              <p key={index} className="font-bold text-md">
                 Author-{" "}
                 <span className="font-normal text-gray-700"> {author}</span>
               </p>
             ))}
-          <p className="font-bold text-md py-4">
+          <p className="font-bold text-md">
             ISBN-{" "}
             <span className="font-normal text-gray-700">{props.isbn}</span>
           </p>
-          <p className="font-bold text-md py-4">
+          <p className="font-bold text-md">
             Description-{" "}
             <span className="font-normal text-gray-700">
               {props.description}
             </span>
           </p>
         </div>
-        <Separator className="my-3 bg-black" />
-        <div className="">
+
+        <div className="mx-4 space-y-3">
+          <Separator className="bg-black" />
           <h1 className="font-bold text-2xl">Just some safety</h1>
           <p className="font-bold text-md">
             Pleade read our safety guidelines for your safety, before purchasing

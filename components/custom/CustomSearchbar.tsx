@@ -133,7 +133,7 @@ export default function CustomSearchBar() {
           <Search color="#fff" size={13} />
         </div>
       </div>
-      <div className="flex items-center justify-center">
+      <div className="flex ">
         <CustomAlertDialog open={open} onClose={closeDialog} loading={loading}>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
