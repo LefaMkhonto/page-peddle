@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import CustomSkeleton from "../custom/CustomSkeleton";
+import { CustomSkeleton } from "../custom/CustomSkeleton";
 
 interface CustomAlertDialogProps {
   open: boolean;
