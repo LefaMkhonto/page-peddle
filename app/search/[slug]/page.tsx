@@ -58,6 +58,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           page="bookInfo"
         />
       </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );

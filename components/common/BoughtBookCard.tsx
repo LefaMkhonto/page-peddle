@@ -12,7 +12,7 @@ interface BoughtBookCardProps {
   postId: string;
   url: string;
   title: string;
-  Isbn: number;
+  condition: string;
   school: string;
 }
 
@@ -56,8 +56,8 @@ export default function BoughtBookCard(props: BoughtBookCardProps) {
         ></Image>
       </div>
       <h1 className="text-lg font-black">{props.title}</h1>
-      <p className="text-sm ">ISBN-{props.Isbn}</p>
       <p className="text-sm ">{props.school}</p>
+      <p className="text-sm ">Condition- {props.condition}</p>
       <p className="text-sm font-bold">{statusMessage}</p>
       <Button
         className="bg-green-600 hover:bg-green-400 justify-items-start"

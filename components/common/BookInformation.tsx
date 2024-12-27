@@ -176,13 +176,13 @@ export default function BookInformation(props: BookInformationProps) {
         )}
         {props.page === "wishlist" && (
           <Link href={"/wishlist"}>
-            <Button
-              className="bg-gray-50 hover:bg-green-50 "
-              size="icon"
-              variant="ghost"
-            >
-              <ChevronLeftCircle className="w-64 h-64" />
-            </Button>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
           </Link>
         )}
         <h1 className="text-3xl flex-grow font-extrabold">{props.name}</h1>
@@ -218,7 +218,7 @@ export default function BookInformation(props: BookInformationProps) {
               <p className="font-md text-md">Condition- {props.condition}</p>
               <Popover>
                 <PopoverTrigger>
-                  <Info />
+                  <Info color="#22c55e" />
                 </PopoverTrigger>
                 <PopoverContent className="ring-1 ring-black m-4">
                   <div className="space-y-2">
@@ -256,7 +256,7 @@ export default function BookInformation(props: BookInformationProps) {
             <Separator className="my-3 bg-black" />
             <p className="font-bold text-lg">R{props.price}.00</p>
             <Button
-              className="bg-green-600 hover:bg-green-400"
+              className="bg-green-600 hover:bg-green-400 text-base font-black"
               onClick={handleSubmit}
             >
               Order book
