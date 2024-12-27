@@ -14,8 +14,8 @@ export function CustomSkeleton() {
 }
 export function SkeletonCard() {
   return (
-    <div className="flex flex-col p-4 max-w-[300px] gap-y-2 ring-1 ring-black rounded-md">
-      <Skeleton className="h-[268px] w-[268px]" />
+    <div className="flex flex-col p-4 max-w-[300px] gap-y-2 ring-1 ring-black rounded-md justify-center">
+      <Skeleton className="h-[268px] w-[260px]" />
       <Skeleton className="h-12 w-full" />
       <Skeleton className="h-9 w-full" />
       <Skeleton className="h-9 w-full" />

@@ -47,7 +47,7 @@ export default function SearchPage(props: SearchPageProps) {
         key={record.id}
         postId={record.id}
         title={record.name}
-        isbn={record.isbn}
+        condition={record.condition}
         school={record.schoolLabel}
         price={record.price}
         url={record.picture[0].url}

@@ -14,7 +14,7 @@ interface PostCardProps {
   userID: string;
   url: string;
   title: string;
-  isbn: string;
+  condition: string;
   school: string;
   price: number;
 }
@@ -90,8 +90,8 @@ export function PostCard(props: PostCardProps) {
         </Button>
       </div>
       <h1 className="text-lg font-black">{props.title}</h1>
-      <p className="text-sm ">ISBN-{props.isbn}</p>
       <p className="text-sm ">{props.school}</p>
+      <p className="text-sm ">Condition- {props.condition}</p>
 
       <Button
         className="bg-green-600 hover:bg-green-400 justify-items-start"

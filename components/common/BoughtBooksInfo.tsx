@@ -17,9 +17,8 @@ function createCard(record: any) {
       key={record.id}
       postId={record.id}
       title={record.name}
-      Isbn={record.isbn}
+      condition={record.condition}
       school={record.school}
-      price={record.price}
       url={record.picture[0].url}
     />
   );

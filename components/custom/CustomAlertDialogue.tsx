@@ -37,7 +37,7 @@ const CustomAlertDialog: React.FC<CustomAlertDialogProps> = ({
       aria-hidden={!open}
       role="dialog"
       aria-modal="true"
-      className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-300 max-w-[500px] ${
+      className={`fixed inset-0 z-50 flex items-center justify-self-center transition-opacity duration-300 max-w-[500px] w-full ${
         open
           ? "opacity-100 pointer-events-auto"
           : "opacity-0 pointer-events-none"

@@ -1,5 +1,5 @@
 import { AlertDialog, AlertDialogContent } from "@/components/ui/alert-dialog";
-import CustomSkeleton from "../custom/CustomSkeleton";
+import { CustomSkeleton } from "../custom/CustomSkeleton";
 
 type AlertDialogProps = {
   open: boolean;

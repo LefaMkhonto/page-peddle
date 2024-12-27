@@ -11,7 +11,9 @@ interface CustomeAlertDialogContentProps {
   description: string;
 }
 
-export default function CustomeAlertDialogContent(props: any) {
+export default function CustomeAlertDialogContent(
+  props: CustomeAlertDialogContentProps
+) {
   return (
     <>
       <AlertDialogHeader>
