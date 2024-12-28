@@ -29,30 +29,32 @@ export default async function Page() {
     return redirect("/logout");
   }
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center min-h-screen items-center bg-white">
       <Navbar session={session} />
-      <div className="flex items-center gap-8">
-        <Link href={"/"}>
-          <Button
-            className="bg-gray-50 hover:bg-green-50 "
-            size="icon"
-            variant="ghost"
-          >
-            <ChevronLeftCircle className="w-64 h-64" />
-          </Button>
-        </Link>
-        <div className="flex flex-col">
-          <h1 className="text-xl font-bold py-6">Wishlist</h1>
-          <p>These are books that you have been eyeing to buy</p>
+      <div className="flex flex-col justify-center gap-y-5 mt-6 md:mt-12 mb-6 max-w-[700px]">
+        <div className="flex items-center gap-4 max-w-[700px] w-full px-4  justify-between">
+          <Link href={"/"}>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
+          </Link>
+          <h1 className="text-3xl font-extrabold flex-grow ">
+            Account Details
+          </h1>
+        </div>
+        <div>
+          <AccountDetails
+            email={dbUser?.email}
+            name={dbUser?.name}
+            surname={dbUser?.surname}
+          />
         </div>
       </div>
-      <div>
-        <AccountDetails
-          email={dbUser?.email}
-          name={dbUser?.name}
-          surname={dbUser?.surname}
-        />
-      </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );

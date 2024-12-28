@@ -209,7 +209,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
 
   return (
     <Form {...form}>
-      <div className="flex flex-col justify-center items-center rounded-xl p-4 md:p-6 mx-6 md:mx-12 ring-1 ring-black max-w-[800px]">
+      <div className="flex flex-col justify-center items-center rounded-xl p-4 md:p-6 mx-6 md:mx-12 ring-1 ring-black max-w-[800px] justify-items-center">
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="w-full">
             <FormField

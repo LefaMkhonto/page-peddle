@@ -31,26 +31,29 @@ export default async function Page() {
     return redirect("/logout");
   }
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center items-center bg-white">
       <Navbar session={session} />
-      <div className="flex items-center gap-8">
-        <Link href={"/"}>
-          <Button
-            className="bg-gray-50 hover:bg-green-50 "
-            size="icon"
-            variant="ghost"
-          >
-            <ChevronLeftCircle className="w-64 h-64" />
-          </Button>
-        </Link>
-        <div className="flex flex-col">
-          <h1 className="text-xl font-bold py-6">Wishlist</h1>
-          <p>These are books that you have been eyeing to buy</p>
+      <div className="flex flex-col justify-center items-center gap-y-4 mt-6 md:mt-12 md:mb-4">
+        <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
+          <Link href={"/"}>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
+          </Link>
+          <h1 className="text-3xl font-extrabold flex-grow">Wishlist</h1>
         </div>
+        <p className="max-w-[700px] px-4">
+          These are books that you have been eyeing to buy
+        </p>
       </div>
-      <div>
+      <div className="mb-6 md:mb-12">
         <Wishlist email={session?.user?.email} user={dbUser.id} />
       </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );
