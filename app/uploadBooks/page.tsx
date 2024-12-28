@@ -55,7 +55,7 @@ export default async function Page() {
             Upload your Book to sell
           </h1>
         </div>
-        <p className="max-w-[700px] text-center px-4">
+        <p className="max-w-[700px]  px-4">
           Complete the form below to upload your book onto PagePeddle, to be
           able to sell your book to another student.
         </p>
