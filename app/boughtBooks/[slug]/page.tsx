@@ -42,7 +42,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   console.log(record?.sold);
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center items-center min-h-screen bg-white">
       <Navbar session={session} />
       <div>
         <BoughtBookDetails
@@ -66,6 +66,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           condition={record?.condition}
         />
       </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );

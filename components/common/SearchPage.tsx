@@ -207,7 +207,9 @@ export default function SearchPage(props: SearchPageProps) {
         </div>
       )}
       {isLoading === false && records.length < 0 && (
-        <NoResults page="search" isbn={Isbn} varsity={School} />
+        <div className="mx-4">
+          <NoResults page="search" isbn={Isbn} varsity={School} />
+        </div>
       )}
     </div>
   );

@@ -70,8 +70,10 @@ export default function SellBooksInfo(props: SellBooksInfoProps) {
           {records.map((record: any) => createCard(record))}
         </div>
       )}
-      {isLoading === false && records.length < 0 && (
-        <NoResults page="soldBooks" />
+      {isLoading === false && records.length === 0 && (
+        <div className="mx-4">
+          <NoResults page="soldBooks" />
+        </div>
       )}
     </div>
   );
