@@ -238,7 +238,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
 
       <div className="flex flex-col max-w-[800px]">
         <div className="flex flex-col sm:flex-row p-4 mlg:px-10 my-4 ring-1 ring-black rounded-lg mx-4 space-y-2 justify-between ">
-          <div className=" flex flex-col justify-items-center items-center">
+          <div className="flex flex-col justify-items-center items-center">
             {props.imageSrc != undefined && (
               <Image
                 src={props.imageSrc}
@@ -292,7 +292,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
               </Popover>
             </div>
             <Separator className="my-3 bg-black" />
-            <p className="font-bold text-lg">R{props.price}.00</p>
+            <p className="font-bold text-lg mb-2">R{props.price}.00</p>
             <Popover>
               <PopoverTrigger asChild>
                 {status === true && delivered === false && (

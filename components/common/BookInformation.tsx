@@ -254,7 +254,7 @@ export default function BookInformation(props: BookInformationProps) {
               </Popover>
             </div>
             <Separator className="my-3 bg-black" />
-            <p className="font-bold text-lg">R{props.price}.00</p>
+            <p className="font-bold text-lg mb-2">R{props.price}.00</p>
             <Button
               className="bg-green-600 hover:bg-green-400 text-base font-black"
               onClick={handleSubmit}
