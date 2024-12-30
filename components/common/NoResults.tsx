@@ -24,7 +24,8 @@ export default function NoResults(props: NoResultsProps) {
         {props.page === "search" && (
           <div>
             <h1>
-              No results found for '{props.isbn}' in '{props.varsity}'.
+              No results found for &apos;{props.isbn}&apos; in &apos;
+              {props.varsity}&apos;.
             </h1>
             <h1>Please try again</h1>
           </div>

@@ -73,9 +73,9 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-50">
+    <div className="flex items-center justify-center h-screen bg-white">
       <Form {...form}>
-        <div className="flex flex-col rounded-xl p-6 mx-16 ring-1 ring-black max-w-[500px]">
+        <div className="flex flex-col rounded-xl p-4 ring-1 ring-black max-w-[500px]">
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormLabel className="text-lg">Welcome back</FormLabel>
             <div className="w-full">
@@ -134,7 +134,7 @@ export default function LoginForm() {
             <FormError message={error} />
             <FormSuccess message={success} />
             <Button
-              className="bg-green-600 hover:bg-green-400"
+              className="bg-green-600 hover:bg-green-400 w-full"
               type="submit"
               disabled={isPending}
             >
@@ -151,7 +151,7 @@ export default function LoginForm() {
               </Button>
             </FormDescription>
             <FormDescription>
-              If you don't have an account.{" "}
+              If you do not have an account.{" "}
               <a href="/signin" className="underline text-black">
                 Create an Account
               </a>

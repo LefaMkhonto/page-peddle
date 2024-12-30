@@ -4,7 +4,7 @@ import { Heart } from "lucide-react";
 import { Button } from "../ui/button";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
@@ -28,24 +28,24 @@ export function PostCard(props: PostCardProps) {
     router.push(pathname + "/" + props.postId);
   };
 
-  useEffect(() => {
-    wishlist();
-  }, [props.bookID, props.userID]);
-
-  async function wishlist() {
-    const wishlist = await xata.db.wishlist
+  const wishlist = useCallback(async () => {
+    const wishlistEntry = await xata.db.wishlist
       .filter({
         book: props.bookID,
         wishlister: props.userID,
       })
       .getFirst();
 
-    if (wishlist != null) {
+    if (wishlistEntry != null) {
       setFill(true);
     } else {
       setFill(false);
     }
-  }
+  }, [props.bookID, props.userID]);
+
+  useEffect(() => {
+    wishlist();
+  }, [wishlist]);
 
   async function setWishlist() {
     const wishlist = await xata.db.wishlist

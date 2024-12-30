@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeftCircle, Heart } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import Image from "next/image";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
@@ -51,24 +51,24 @@ export default function BookInformation(props: BookInformationProps) {
   );
   const [fill, setFill] = useState(false);
 
-  useEffect(() => {
-    wishlist();
-  }, [props.bookID, props.userID]);
-
-  async function wishlist() {
-    const wishlist = await xata.db.wishlist
+  const wishlist = useCallback(async () => {
+    const wishlistEntry = await xata.db.wishlist
       .filter({
         book: props.bookID,
         wishlister: props.userID,
       })
       .getFirst();
 
-    if (wishlist != null) {
+    if (wishlistEntry != null) {
       setFill(true);
     } else {
       setFill(false);
     }
-  }
+  }, [props.bookID, props.userID]);
+
+  useEffect(() => {
+    wishlist();
+  }, [wishlist]);
 
   async function setWishlist() {
     const wishlist = await xata.db.wishlist
@@ -265,19 +265,20 @@ export default function BookInformation(props: BookInformationProps) {
         </div>
         <div className="mx-4 space-y-3 mb-4">
           <h1 className="font-bold text-2xl">About the book</h1>
-          {authors &&
-            authors.map((author: any, index: number) => (
-              <p key={index} className="font-bold text-md">
-                Author-{" "}
-                <span className="font-normal text-gray-700"> {author}</span>
-              </p>
-            ))}
+          {authors && authors.length > 0 && (
+            <p className="font-bold text-md">
+              Author:{" "}
+              <span className="font-normal text-gray-700">
+                {authors.join(", ")}
+              </span>
+            </p>
+          )}
           <p className="font-bold text-md">
-            ISBN-{" "}
+            ISBN:{" "}
             <span className="font-normal text-gray-700">{props.isbn}</span>
           </p>
           <p className="font-bold text-md">
-            Description-{" "}
+            Description:{" "}
             <span className="font-normal text-gray-700">
               {props.description}
             </span>

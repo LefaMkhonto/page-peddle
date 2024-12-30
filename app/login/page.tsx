@@ -9,7 +9,7 @@ export default async function Home() {
   const session = await getServerSession(authConfig);
   if (session) return redirect("/");
   return (
-    <div>
+    <div className="mx-4">
       <LoginForm />
     </div>
   );
