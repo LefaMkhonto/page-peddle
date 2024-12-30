@@ -40,7 +40,7 @@ export const sendVerificationEmail = ({
           <Text style={paragraph}>
             <Link
               style={link}
-              href={"http://localhost:3000/new-verification?token=" + token}
+              href={baseUrl + "/new-verification?token" + token}
             >
               👉 Click here to sign in 👈
             </Link>
