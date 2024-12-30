@@ -12,8 +12,6 @@ import { deleteAccount } from "@/data/delete-account";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFunction";
 
-const xata = getXataClient();
-
 interface AccountDetailsProps {
   email: string | undefined | null;
   name: string | undefined | null;
@@ -30,12 +28,15 @@ export default function AccountDetails(props: AccountDetailsProps) {
     setLoading(false);
   };
 
-  const confirm = async () => {
+  const confirm = () => {
     setLoading(true);
-    if (props.email != undefined) {
-      deleteAccount(props.email);
+    try {
+      if (props.email != undefined) {
+        deleteAccount(props.email);
+      }
+    } finally {
+      router.push("/login");
     }
-    signOut();
   };
 
   const cancel = () => {
@@ -103,14 +104,14 @@ export default function AccountDetails(props: AccountDetailsProps) {
 
         <div className="flex flex-wrap gap-4 mt-6 w-full justify-center">
           <Button
-            className="bg-red-600 hover:bg-red-400 justify-items-start"
+            className="bg-red-600 hover:bg-red-400 justify-items-start w-full"
             onClick={handleClickRed}
           >
             <p className="text-base font-black">Delete Account</p>
           </Button>
           <Button
             variant="outline"
-            className="border-red-600 text-red-600 hover:bg-red-100"
+            className="border-red-600 text-red-600 hover:bg-red-100 w-full"
             onClick={() => {
               signOut();
               router.push("/");

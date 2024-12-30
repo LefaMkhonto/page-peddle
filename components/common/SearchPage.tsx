@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { PostCard } from "@/components/common/PostCard";
 import { getXataClient } from "@/src/xata";
@@ -59,9 +59,9 @@ export default function SearchPage(props: SearchPageProps) {
 
   useEffect(() => {
     fetchFirstPage();
-  }, [Isbn, School]);
+  });
 
-  async function fetchFirstPage() {
+  const fetchFirstPage = useCallback(async () => {
     try {
       if (Isbn === null || School === null || Isbn === undefined) return;
       const parsedIsbn = parseFloat(Isbn);
@@ -97,7 +97,7 @@ export default function SearchPage(props: SearchPageProps) {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [Isbn, School]);
 
   async function nextPage() {
     if (isNavigating || !currentPage?.hasNextPage()) return; // Prevent rapid clicks
@@ -206,7 +206,7 @@ export default function SearchPage(props: SearchPageProps) {
           </Pagination>
         </div>
       )}
-      {isLoading === false && records.length < 0 && (
+      {isLoading === false && records.length === 0 && (
         <div className="mx-4">
           <NoResults page="search" isbn={Isbn} varsity={School} />
         </div>

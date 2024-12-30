@@ -50,7 +50,7 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
 
   const title = "Are you sure you want to cancel your order";
   const description =
-    "If you cancel your order you will be refunded the complete amount of your transaction.";
+    "If you cancel your order, the book you ordered will be returned on the market.";
 
   useEffect(() => {
     async function fetchData() {
@@ -201,19 +201,20 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
         </div>
         <div className="">
           <h1 className="font-bold text-2xl">About the book</h1>
-          {authors &&
-            authors.map((author: any, index: number) => (
-              <p key={index} className="font-bold text-md py-4">
-                Author-{" "}
-                <span className="font-normal text-gray-700"> {author}, </span>
-              </p>
-            ))}
+          {authors && authors.length > 0 && (
+            <p className="font-bold text-md">
+              Author:{" "}
+              <span className="font-normal text-gray-700">
+                {authors.join(", ")}
+              </span>
+            </p>
+          )}
           <p className="font-bold text-md py-4">
-            ISBN-{" "}
+            ISBN:{" "}
             <span className="font-normal text-gray-700">{props.isbn}</span>
           </p>
           <p className="font-bold text-md py-4">
-            Description-{" "}
+            Description:{" "}
             <span className="font-normal text-gray-700">
               {props.description}
             </span>

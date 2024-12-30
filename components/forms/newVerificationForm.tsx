@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { newVerification } from "../../actions/new-verification";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { FormError } from "../custom/customFormError";
+import { Suspense } from "react";
 
 export default function NewVerificationForm() {
   const [error, setError] = useState<string | undefined>("");
@@ -45,14 +46,21 @@ export default function NewVerificationForm() {
   }, [onSubmit]);
 
   return (
-    <div className="flex flex-col rounded-xl p-6 mx-16 ring-1 ring-black max-w-[500px]">
-      <p>Confirm your verification</p>
-      {!success && !error && <BeatLoader />}
-      {error && <FormError message={error} />}
-      {success && <FormSuccess message={success} />}
-      <Button asChild>
-        <Link href="/login">Back to login</Link>
-      </Button>
-    </div>
+    <Suspense>
+      <div className="flex items-center justify-center h-screen bg-white">
+        <div className="flex flex-col rounded-xl p-4 ring-1 ring-black max-w-[500px] space-y-4">
+          <p>Confirm your verification</p>
+          {!success && !error && <BeatLoader />}
+          {error && <FormError message={error} />}
+          {success && <FormSuccess message={success} />}
+          <Button
+            className="bg-green-600 text-white hover:bg-green-400"
+            asChild
+          >
+            <Link href="/login">Back to login</Link>
+          </Button>
+        </div>
+      </div>
+    </Suspense>
   );
 }

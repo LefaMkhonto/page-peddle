@@ -350,19 +350,20 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
         </div>
         <div className="mx-4 space-y-3 mb-4">
           <h1 className="font-bold text-2xl">About the book</h1>
-          {authors &&
-            authors.map((author: any, index: number) => (
-              <p key={index} className="font-bold text-md">
-                Author-{" "}
-                <span className="font-normal text-gray-700"> {author}</span>
-              </p>
-            ))}
+          {authors && authors.length > 0 && (
+            <p className="font-bold text-md">
+              Author:{" "}
+              <span className="font-normal text-gray-700">
+                {authors.join(", ")}
+              </span>
+            </p>
+          )}
           <p className="font-bold text-md">
-            ISBN-{" "}
+            ISBN:{" "}
             <span className="font-normal text-gray-700">{props.isbn}</span>
           </p>
           <p className="font-bold text-md">
-            Description-{" "}
+            Description:{" "}
             <span className="font-normal text-gray-700">
               {props.description}
             </span>

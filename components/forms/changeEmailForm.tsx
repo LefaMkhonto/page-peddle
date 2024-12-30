@@ -60,7 +60,7 @@ export default function ChangeEmailForm(props: ChangeEmailFormProps) {
   return (
     <div className="flex flex-col items-center bg-white mt-6 px-4">
       <Form {...form}>
-        <div className="flex flex-col rounded-xl p-4  ring-1 ring-black max-w-[500px] mx-4 ">
+        <div className="flex flex-col rounded-xl p-4  ring-1 ring-black max-w-[400px] mx-4 ">
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="w-full">
               <FormField
