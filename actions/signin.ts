@@ -9,9 +9,6 @@ const xata = getXataClient();
 
 export const signin = async (values: z.infer<typeof signinSchema>) => {
   const validatedFields = signinSchema.safeParse(values);
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "";
 
   if (!validatedFields.success) {
     return { error: "Invalid fields!" };
@@ -38,14 +35,17 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
 
     const verificationToken = await generateVerificationToken(Email);
 
-    await fetch(`${baseUrl}/api/sendVerificationEmail`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        token: verificationToken.token,
-        email: Email,
-      }),
-    });
+    await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: verificationToken.token,
+          email: Email,
+        }),
+      }
+    );
 
     return { success: "Confirmation email sent" };
   }
