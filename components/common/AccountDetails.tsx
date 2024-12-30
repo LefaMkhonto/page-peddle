@@ -35,6 +35,7 @@ export default function AccountDetails(props: AccountDetailsProps) {
         deleteAccount(props.email);
       }
     } finally {
+      signOut();
       router.push("/login");
     }
   };
