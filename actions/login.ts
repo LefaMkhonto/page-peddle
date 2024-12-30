@@ -18,6 +18,7 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
     const { Email, Password } = validatedFields.data;
     if (user && !user?.emailVerified) {
       const verificationToken = await generateVerificationToken(Email);
+      console.log("the base Url", process.env.NEXT_PUBLIC_BASE_URL);
       await fetch(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
         {

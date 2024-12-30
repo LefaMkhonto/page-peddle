@@ -195,8 +195,6 @@ const DatabaseClient = buildClient();
 
 const defaultOptions = {
   databaseURL: process.env.NEXT_PUBLIC_XATA_DATABASE_URL,
-  apiKey: process.env.NEXT_PUBLIC_XATA_API_KEY,
-  branch: process.env.NEXT_PUBLIC_XATA_BRANCH,
 };
 
 export class XataClient extends DatabaseClient<DatabaseSchema> {
@@ -205,9 +203,9 @@ export class XataClient extends DatabaseClient<DatabaseSchema> {
       {
         ...defaultOptions,
         ...options,
-        enableBrowser: true,
-        // apiKey: "xau_1XmlGbvvhZev0ypYKIvk1xKLawWaje4Oe",
-        // branch: "main",
+        // enableBrowser: true,
+        apiKey: process.env.NEXT_PUBLIC_XATA_API_KEY,
+        branch: process.env.NEXT_PUBLIC_XATA_BRANCH,
       },
       tables
     );
