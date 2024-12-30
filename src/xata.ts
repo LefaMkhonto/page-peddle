@@ -203,7 +203,7 @@ export class XataClient extends DatabaseClient<DatabaseSchema> {
       {
         ...defaultOptions,
         ...options,
-        // enableBrowser: true,
+        enableBrowser: true,
         apiKey: process.env.NEXT_PUBLIC_XATA_API_KEY,
         branch: process.env.NEXT_PUBLIC_XATA_BRANCH,
       },

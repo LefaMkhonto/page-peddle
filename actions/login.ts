@@ -10,6 +10,8 @@ const xata = getXataClient();
 export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
   const validatedFields = loginSchema.safeParse(values);
 
+  console.log("the base Url", process.env.NEXT_PUBLIC_BASE_URL);
+
   const user = await xata.db.nextauth_users
     .filter({ email: values.Email })
     .getFirst();
