@@ -43,14 +43,17 @@ export const changeEmail = async (
 
     const verificationToken = await generateVerificationToken(Email);
 
-    await fetch(`${baseUrl}/api/sendVerificationEmail`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        token: verificationToken.token,
-        email: Email,
-      }),
-    });
+    await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: verificationToken.token,
+          email: Email,
+        }),
+      }
+    );
 
     return { success: "Confirmation email sent" };
   } else {

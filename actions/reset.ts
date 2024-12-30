@@ -8,9 +8,6 @@ const xata = getXataClient();
 
 export const reset = async (values: z.infer<typeof resetSchema>) => {
   const validatedFields = resetSchema.safeParse(values);
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "";
 
   if (!validatedFields.success) {
     return {
@@ -29,13 +26,16 @@ export const reset = async (values: z.infer<typeof resetSchema>) => {
 
   const passwordResetToken = await generatePasswordResetToken(Email);
 
-  await fetch(`${baseUrl}/api/sendPasswordResetEmail`, {
-    method: "POST",
-    body: JSON.stringify({
-      email: values.Email,
-      token: passwordResetToken,
-    }),
-  });
+  await fetch(
+    `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendPasswordResetEmail`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        email: values.Email,
+        token: passwordResetToken,
+      }),
+    }
+  );
 
   return { success: "reset email sent" };
 };
