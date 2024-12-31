@@ -17,7 +17,7 @@ export const reset = async (values: z.infer<typeof resetSchema>) => {
   const { Email } = validatedFields.data;
 
   const existingUser = await xata.db.nextauth_users
-    .filter({ email: values.Email })
+    .filter({ email: values.Email.toLowerCase() })
     .getFirst();
 
   if (!existingUser) {
@@ -31,7 +31,7 @@ export const reset = async (values: z.infer<typeof resetSchema>) => {
     {
       method: "POST",
       body: JSON.stringify({
-        email: values.Email,
+        email: values.Email.toLowerCase(),
         token: passwordResetToken,
       }),
     }

@@ -19,7 +19,7 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
 
   const existingUsers = await xata.db.nextauth_users
     .filter({
-      email: Email,
+      email: Email.toLowerCase(),
     })
     .getFirst();
 
@@ -27,7 +27,7 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
     return { error: "Email already in use!" };
   } else {
     const createUser = await xata.db.nextauth_users.create({
-      email: Email,
+      email: Email.toLowerCase(),
       password: hashedPassword,
       name: Name,
       surname: Surname,
@@ -42,7 +42,7 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token: verificationToken.token,
-          email: Email,
+          email: Email.toLowerCase(),
         }),
       }
     );

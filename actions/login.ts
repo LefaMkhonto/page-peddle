@@ -11,7 +11,7 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
   const validatedFields = loginSchema.safeParse(values);
 
   const user = await xata.db.nextauth_users
-    .filter({ email: values.Email })
+    .filter({ email: values.Email.toLowerCase() })
     .getFirst();
 
   if (validatedFields.success) {
@@ -25,7 +25,7 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             token: verificationToken.token,
-            email: Email,
+            email: Email.toLowerCase(),
           }),
         }
       );
@@ -34,7 +34,11 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
       const passwordsMatch = await bcrypt.compare(Password, user.password);
 
       if (passwordsMatch) {
-        return { success: true, email: Email, password: user.password };
+        return {
+          success: true,
+          email: Email.toLowerCase(),
+          password: user.password,
+        };
       } else {
         return { error: "Invalid credentials" };
       }

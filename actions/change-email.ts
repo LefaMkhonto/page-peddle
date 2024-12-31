@@ -23,13 +23,13 @@ export const changeEmail = async (
   const { Email } = validatedFields.data;
 
   const currentUser = await xata.db.nextauth_users
-    .filter({ email: currentUserEmail })
+    .filter({ email: currentUserEmail.toLowerCase() })
     .getFirst();
 
   if (currentUser && currentUser.id) {
     const existingUser = await xata.db.nextauth_users
       .filter({
-        email: Email,
+        email: Email.toLowerCase(),
       })
       .getFirst();
 
@@ -38,7 +38,7 @@ export const changeEmail = async (
     }
 
     await xata.db.nextauth_users.update(currentUser.id, {
-      email: Email,
+      email: Email.toLowerCase(),
     });
 
     const verificationToken = await generateVerificationToken(Email);
@@ -50,7 +50,7 @@ export const changeEmail = async (
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token: verificationToken.token,
-          email: Email,
+          email: Email.toLowerCase(),
         }),
       }
     );
