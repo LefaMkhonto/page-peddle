@@ -23,7 +23,7 @@ export const newVerification = async (token: any) => {
 
   const existingUser = await xata.db.nextauth_users
     .filter({
-      email: existingToken.identifier,
+      email: existingToken.identifier?.toLowerCase(),
     })
     .getFirst();
 
@@ -33,7 +33,7 @@ export const newVerification = async (token: any) => {
 
   const updatedUser = await xata.db.nextauth_users.update(existingUser.id, {
     emailVerified: new Date(),
-    email: existingToken.identifier,
+    email: existingToken.identifier?.toLowerCase(),
   });
 
   if (updatedUser) {

@@ -41,7 +41,7 @@ export const newPassword = async (
 
   const existingUser = await xata.db.nextauth_users
     .filter({
-      email: existingToken.email,
+      email: existingToken.email?.toLowerCase(),
     })
     .getFirst();
 
