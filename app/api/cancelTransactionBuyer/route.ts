@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const { buyerName, orderNumber, imagesrc, title, Isbn, school, email } =
       await request.json();
     const data = await resend.emails.send({
-      from: "onboarding@resend.dev",
+      from: "Page Peddle <admin@pagepeddle.co.za>",
       to: [email],
       subject: "Cancellation complete",
       react: cancelTransactionBuyerEmail({

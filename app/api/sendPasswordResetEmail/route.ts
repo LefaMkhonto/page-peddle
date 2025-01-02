@@ -9,9 +9,9 @@ export async function POST(request: Request) {
   try {
     const { token, email } = await request.json();
     const data = await resend.emails.send({
-      from: "onboarding@resend.dev",
+      from: "Page Peddle <admin@pagepeddle.co.za>",
       to: [email],
-      subject: "Cancellation complete",
+      subject: "Confirm password change",
       react: sendPasswordResetEmail({
         token,
       }),

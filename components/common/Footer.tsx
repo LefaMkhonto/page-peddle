@@ -4,12 +4,12 @@ import Image from "next/image";
 export default function Footer() {
   return (
     <footer className="w-full py-6 drop-shadow-md bg-black">
-      <div className="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-6 px-6">
+      <div className="container mx-auto grid grid-cols-1 md:grid-cols-4 gap-6">
         {/* Some Legal Stuff */}
         <div>
           <Link href={"/"}>
             <Image
-              src={"/Logo draft.svg"}
+              src={"/PPLogo(black).svg"}
               alt="PagePeddle logo"
               width={170}
               height={96.62}

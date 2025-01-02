@@ -40,7 +40,7 @@ export const sendPasswordResetEmail = ({
           <Text style={paragraph}>
             <Link
               style={link}
-              href={baseUrl + "/new-verification?token" + token}
+              href={baseUrl + "/new-verification?token=" + token}
             >
               👉 Click here to sign in 👈
             </Link>

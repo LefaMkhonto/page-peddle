@@ -26,7 +26,11 @@ import { FormSuccess } from "../custom/customFormSuccess";
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
 
-export default function LoginForm() {
+interface LoginFormProps {
+  firstName: string | null | undefined;
+}
+
+export default function LoginForm(props: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -60,9 +64,13 @@ export default function LoginForm() {
 
         if (signinResponse && !signinResponse.error) {
           setSuccess("Successful login");
-
-          const returnUrl = searchParams?.get("returnUrl") || "/";
-          router.push(returnUrl);
+          router.push("/");
+          await fetch("/api/welcome", {
+            method: "POST",
+            body: JSON.stringify({
+              firstName: props.firstName,
+            }),
+          });
         } else {
           setError("Invalid credentials");
         }
