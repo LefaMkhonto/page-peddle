@@ -65,12 +65,6 @@ export default function LoginForm(props: LoginFormProps) {
         if (signinResponse && !signinResponse.error) {
           setSuccess("Successful login");
           router.push("/");
-          await fetch("/api/welcome", {
-            method: "POST",
-            body: JSON.stringify({
-              firstName: props.firstName,
-            }),
-          });
         } else {
           setError("Invalid credentials");
         }
