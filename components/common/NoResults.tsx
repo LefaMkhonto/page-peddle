@@ -11,11 +11,11 @@ interface NoResultsProps {
 export default function NoResults(props: NoResultsProps) {
   return (
     <div className="w-full flex flex-col space-y-4">
-      <div>
+      <div className="flex justify-center items-center">
         <Image
-          src={"/Logo draft.svg"}
-          alt="PagePeddle logo"
-          width={170}
+          src={"/CantFind.svg"}
+          alt="microscope with question mark in the middle"
+          width={230}
           height={96.62}
           className="align-middle justify-self-start"
         />

@@ -5,19 +5,19 @@ import CustomDropDown from "../custom/CustomDropDown";
 export default function Navbar(props: any) {
   return (
     <div className="w-full filter drop-shadow-md">
-      <nav className="h-[100px] bg-white w-full sticky top-0 flex justify-between items-center px-6">
+      <nav className="h-[100px] bg-white w-full sticky top-0 flex justify-between items-center">
         <span>
           <Link href={"/"}>
             <Image
-              src={"/Logo draft.svg"}
+              src={"/PPLogo.svg"}
               alt="PagePeddle logo"
               width={170}
               height={96.62}
-              className="align-middle justify-self-start"
+              className="align-middle justify-self-start ml-3"
             />
           </Link>
         </span>
-        <div className="align-middle justify-self-end ">
+        <div className="align-middle justify-self-end mx-6">
           <CustomDropDown session={props.session} />
         </div>
       </nav>

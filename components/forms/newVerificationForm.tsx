@@ -17,6 +17,7 @@ export default function NewVerificationForm() {
   const searchParams = useSearchParams();
 
   const token = searchParams?.get("token");
+  console.log("this is the token used", token);
 
   const onSubmit = useCallback(() => {
     if (success || error) return;
