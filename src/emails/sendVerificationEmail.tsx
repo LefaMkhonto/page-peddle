@@ -18,7 +18,7 @@ interface sendVerificationEmailProps {
 }
 
 const baseUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
+  ? `https://${process.env.NEXT_PUBLIC_BASE_URL}`
   : "";
 
 export const sendVerificationEmail = ({
@@ -30,7 +30,7 @@ export const sendVerificationEmail = ({
     <Body style={main}>
       <Container style={container}>
         <Img
-          src={`${baseUrl}/static/raycast-logo.png`}
+          src={`${process.env.NEXT_PUBLIC_BASE_URL}/static/raycast-logo.png`}
           width={48}
           height={48}
           alt="Raycast"
@@ -40,7 +40,11 @@ export const sendVerificationEmail = ({
           <Text style={paragraph}>
             <Link
               style={link}
-              href={baseUrl + "/new-verification?token=" + token}
+              href={
+                process.env.NEXT_PUBLIC_BASE_URL +
+                "/new-verification?token=" +
+                token
+              }
             >
               👉 Click here to sign in 👈
             </Link>
@@ -55,7 +59,7 @@ export const sendVerificationEmail = ({
         </Text>
         <Hr style={hr} />
         <Img
-          src={`${baseUrl}/static/raycast-logo.png`}
+          src={`${process.env.NEXT_PUBLIC_BASE_URL}/static/raycast-logo.png`}
           width={32}
           height={32}
           style={{
@@ -74,7 +78,7 @@ export const sendVerificationEmail = ({
 );
 
 sendVerificationEmail.PreviewProps = {
-  token: "https://raycast.com",
+  token: "https://pagepeddle.co.za",
 } as sendVerificationEmailProps;
 
 export default sendVerificationEmail;
