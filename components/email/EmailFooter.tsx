@@ -1,9 +1,10 @@
 import { Section, Row, Column, Img, Text, Link } from "@react-email/components";
 
 export default function EmailFooter() {
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://i.postimg.cc";
+  // const baseUrl = process.env.VERCEL_URL
+  //   ? `https://${process.env.VERCEL_URL}`
+  //   : "https://i.postimg.cc";
+  const baseUrl = "https://i.postimg.cc";
 
   return (
     <Section>

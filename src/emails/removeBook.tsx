@@ -23,9 +23,11 @@ interface removeBookEmailProps {
   Isbn: string;
 }
 
-const baseUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : "https://i.postimg.cc";
+// const baseUrl = process.env.VERCEL_URL
+//   ? `https://${process.env.VERCEL_URL}`
+//   : "https://i.postimg.cc";
+
+const baseUrl = "https://i.postimg.cc";
 
 export const removeBookEmail = ({
   sellerName,
