@@ -1,3 +1,4 @@
+import EmailFooter from "@/components/email/EmailFooter";
 import {
   Body,
   Button,
@@ -11,6 +12,7 @@ import {
   Text,
   Row,
   Column,
+  Tailwind,
 } from "@react-email/components";
 import * as React from "react";
 
@@ -20,14 +22,14 @@ interface orderBookProps {
   imagesrc: string;
   title: string;
   school: string;
-  Isbn: number;
+  Isbn: string;
   sellerName: string;
   sellerEmail: string;
 }
 
 const baseUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
-  : "";
+  : "https://i.postimg.cc";
 
 export const orderBookEmail = ({
   buyerName,
@@ -41,69 +43,66 @@ export const orderBookEmail = ({
 }: orderBookProps) => (
   <Html>
     <Head />
-    <Preview>Thank you for choosing PagePeddle.</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Img
-          src={`${baseUrl}/static/koala-logo.png`}
-          width="170"
-          height="50"
-          alt="Koala"
-          style={logo}
-        />
-        <Text style={paragraph}>Hi, {buyerName}</Text>
-        <Text style={communication}>Order Number: {orderNumber}</Text>
-        <Section
-          style={{ ...paddingX, paddingTop: "40px", paddingBottom: "40px" }}
-        >
-          <Row>
-            <Column>
-              <Img
-                src={imagesrc}
-                alt="Textbook front cover"
-                style={{ float: "left" }}
-                width="260px"
-              />
-            </Column>
-            <Column style={{ verticalAlign: "top", paddingLeft: "12px" }}>
-              <Text style={{ ...paragraph, fontWeight: "500" }}>{title}</Text>
-              <Text style={paragraph}>ISBN-{Isbn}</Text>
-              <Text style={paragraph}>{school}</Text>
-            </Column>
-          </Row>
-        </Section>
-        <Section>
-          <Text style={communication}>
-            From: {sellerName}
-            <br />
-            Email: {sellerEmail}
+    <Tailwind>
+      <Preview>Thank you for choosing PagePeddle.</Preview>
+      <Body style={main}>
+        <Container style={container}>
+          <Img
+            src={`${baseUrl}/cJJryfkm/Logo-draft.png`}
+            width="160"
+            alt="PagePeddle Logo"
+            style={logo}
+          />
+          <Hr style={hr} />
+          <Text style={paragraph}>Hi, {buyerName}</Text>
+          <Text style={communication}>Order Number: {orderNumber}</Text>
+          <Text className="text-[#525f7f] text-xl text-center">{title}</Text>
+          <Img
+            className=" mx-auto"
+            src={imagesrc}
+            alt="Textbook front cover"
+            width="180px"
+          />
+          <Text className=" text-lg text-center text-[#525f7f]">
+            ISBN: {Isbn}
           </Text>
+          <Section>
+            <Text style={communication}>
+              From: {sellerName}
+              <br />
+              Email: {sellerEmail}
+            </Text>
+            <Text style={paragraph}>
+              Use the email provided above to communicate about the recieving of
+              the book you ordered.
+            </Text>
+          </Section>
+          <Section style={btnContainer}>
+            <Button style={button} href="https://google.com">
+              Transaction details
+            </Button>
+          </Section>
           <Text style={paragraph}>
-            Use the email provided above to communicate about the recieving of
-            the book you ordered.
+            Best,
+            <br />
+            The PagePeddle team
           </Text>
-        </Section>
-        <Section style={btnContainer}>
-          <Button style={button} href="https://google.com">
-            Transaction details
-          </Button>
-        </Section>
-        <Text style={paragraph}>
-          Best,
-          <br />
-          The Page Peddle team
-        </Text>
-        <Hr style={hr} />
-        <Text style={footer}>The ends</Text>
-      </Container>
-    </Body>
+          <Hr style={hr} />
+          <EmailFooter />
+        </Container>
+      </Body>
+    </Tailwind>
   </Html>
 );
 
 orderBookEmail.PreviewProps = {
   buyerName: "Alan",
   orderNumber: "SAFD123FSFF",
-  imagesrc: "public/next.svg",
+  imagesrc: `${baseUrl}/zvn8NpxW/Extra-Cash.png`,
+  title: "Perry's Chemical Engineers' Handbook",
+  Isbn: "0-07-049841-590000",
+  sellerEmail: "banelem101@gmail.com",
+  sellerName: "Bannister",
 } as orderBookProps;
 
 export default orderBookEmail;

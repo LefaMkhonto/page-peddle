@@ -1,3 +1,4 @@
+import EmailFooter from "@/components/email/EmailFooter";
 import {
   Body,
   Container,
@@ -9,6 +10,7 @@ import {
   Link,
   Preview,
   Section,
+  Tailwind,
   Text,
 } from "@react-email/components";
 import * as React from "react";
@@ -19,7 +21,7 @@ interface sendPasswordResetEmailProps {
 
 const baseUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
-  : "";
+  : "https://i.postimg.cc";
 
 export const sendPasswordResetEmail = ({
   token,
@@ -27,49 +29,44 @@ export const sendPasswordResetEmail = ({
   <Html>
     <Head />
     <Preview>Reset your password</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Img
-          src={`${baseUrl}/static/raycast-logo.png`}
-          width={48}
-          height={48}
-          alt="Raycast"
-        />
-        <Heading style={heading}>click the link to reset your password</Heading>
-        <Section style={body}>
-          <Text style={paragraph}>
-            <Link
-              style={link}
-              href={"http://localhost:3000/new-verification?token=" + token}
-            >
-              👉 Click here to sign in 👈
-            </Link>
+    <Tailwind>
+      <Body style={main}>
+        <Container style={container}>
+          <Img
+            // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
+            src={`${baseUrl}/cJJryfkm/Logo-draft.png`}
+            width="150"
+            alt="PagePeddle Logo"
+            style={logo}
+          />
+          <Hr style={hr} />
+          <Text className=" font-semibold" style={heading}>
+            Password Reset
           </Text>
+          <Section style={body}>
+            <Text style={paragraph}>
+              <Link
+                // style={link}
+                className=" text-[#16a34a] underline"
+                href={"http://localhost:3000/new-verification?token=" + token}
+              >
+                Click here to reset your password
+              </Link>
+            </Text>
+            <Text style={paragraph}>
+              If you didn't request this, please ignore this email.
+            </Text>
+          </Section>
           <Text style={paragraph}>
-            If you didn't request this, please ignore this email.
+            Best,
+            <br />
+            PagePeddle Team
           </Text>
-        </Section>
-        <Text style={paragraph}>
-          Best,
-          <br />- PagePeddle Team
-        </Text>
-        <Hr style={hr} />
-        <Img
-          src={`${baseUrl}/static/raycast-logo.png`}
-          width={32}
-          height={32}
-          style={{
-            WebkitFilter: "grayscale(100%)",
-            filter: "grayscale(100%)",
-            margin: "20px 0",
-          }}
-        />
-        <Text style={footer}>Raycast Technologies Inc.</Text>
-        <Text style={footer}>
-          2093 Philadelphia Pike #3222, Claymont, DE 19703
-        </Text>
-      </Container>
-    </Body>
+          <Hr style={hr} />
+          <EmailFooter />
+        </Container>
+      </Body>
+    </Tailwind>
   </Html>
 );
 
@@ -94,13 +91,12 @@ const container = {
 };
 
 const heading = {
-  fontSize: "28px",
-  fontWeight: "bold",
-  marginTop: "48px",
+  fontSize: "20px",
+  marginTop: "28px",
 };
 
 const body = {
-  margin: "24px 0",
+  margin: "16px 0",
 };
 
 const paragraph = {
@@ -112,9 +108,13 @@ const link = {
   color: "#FF6363",
 };
 
+const logo = {
+  margin: "0 auto",
+};
+
 const hr = {
-  borderColor: "#dddddd",
-  marginTop: "48px",
+  borderColor: "#cccccc",
+  margin: "20px 0",
 };
 
 const footer = {
