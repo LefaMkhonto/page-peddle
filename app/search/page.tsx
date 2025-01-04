@@ -19,9 +19,9 @@ export default async function Page() {
     .getFirst();
   if (dbUser != null)
     return (
-      <div className="flex flex-col justify-center items-center bg-gray-50">
+      <div className="flex flex-col justify-center items-center bg-white w-full">
         <Navbar session={session} />
-        <div>
+        <div className="my-6 md:my-12">
           <SearchPage user={dbUser.id} />
         </div>
         <Footer />

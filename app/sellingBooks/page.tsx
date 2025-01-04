@@ -31,29 +31,30 @@ export default async function Page() {
   }
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center items-center bg-white">
       <Navbar session={session} />
-      <div>
-        <div className="flex items-center gap-8">
+      <div className="flex flex-col justify-center items-center gap-y-4 mt-6 md:mt-12 md:mb-4">
+        <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
           <Link href={"/"}>
-            <Button
-              className="bg-gray-50 hover:bg-green-50 "
-              size="icon"
-              variant="ghost"
-            >
-              <ChevronLeftCircle className="w-64 h-64" />
-            </Button>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
           </Link>
-          <div className="flex flex-col">
-            <h1 className="text-xl font-bold py-6">Selling/sold books</h1>
-            <p>
-              These are books that you have uploaded that are still on the
-              market, in the process of being sold, or have been sold.
-            </p>
-          </div>
+          <h1 className="text-3xl font-extrabold flex-grow">Uploaded books</h1>
         </div>
+        <p className="max-w-[700px] px-4">
+          These are books that you have uploaded that are still on the market,
+          in the process of being sold, or have been sold.
+        </p>
+      </div>
+      <div className="mb-6 md:mb-12">
         <SellBooksInfo email={session?.user?.email} />
       </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );

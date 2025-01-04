@@ -19,9 +19,11 @@ interface sendVerificationEmailProps {
   token?: string;
 }
 
-const baseUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : "https://i.postimg.cc";
+// const baseUrl = process.env.VERCEL_URL
+//   ? `https://${process.env.VERCEL_URL}`
+//   : "https://i.postimg.cc";
+
+const baseUrl = "https://i.postimg.cc";
 
 export const sendVerificationEmail = ({
   token,
@@ -71,7 +73,7 @@ export const sendVerificationEmail = ({
 );
 
 sendVerificationEmail.PreviewProps = {
-  token: "https://raycast.com",
+  token: "https://pagepeddle.co.za",
 } as sendVerificationEmailProps;
 
 export default sendVerificationEmail;

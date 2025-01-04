@@ -1,4 +1,5 @@
 import { getXataClient } from "@/src/xata";
+
 const xata = getXataClient();
 
 export const deleteAccount = async (email: string) => {

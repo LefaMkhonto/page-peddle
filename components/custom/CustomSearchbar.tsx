@@ -120,7 +120,7 @@ export default function CustomSearchBar() {
   return (
     <div>
       <div
-        className="flex cursor-pointer !important items-center ring-1 ring-black space-x-4 rounded-full p-2 px-4 m-4"
+        className="flex cursor-pointer !important items-center ring-1 ring-black space-x-3 sm:space-x-4 rounded-full p-2 px-4 my-2"
         onClick={openDialog}
       >
         <p className="text-slate-400 text-sm">{Isbn ? Isbn : "ISBN"}</p>
@@ -133,7 +133,7 @@ export default function CustomSearchBar() {
           <Search color="#fff" size={13} />
         </div>
       </div>
-      <div className="flex items-center justify-center">
+      <div className="flex ">
         <CustomAlertDialog open={open} onClose={closeDialog} loading={loading}>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>

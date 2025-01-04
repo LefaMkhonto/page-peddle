@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeftCircle, Heart } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import Image from "next/image";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
@@ -51,24 +51,24 @@ export default function BookInformation(props: BookInformationProps) {
   );
   const [fill, setFill] = useState(false);
 
-  useEffect(() => {
-    wishlist();
-  }, [props.bookID, props.userID]);
-
-  async function wishlist() {
-    const wishlist = await xata.db.wishlist
+  const wishlist = useCallback(async () => {
+    const wishlistEntry = await xata.db.wishlist
       .filter({
         book: props.bookID,
         wishlister: props.userID,
       })
       .getFirst();
 
-    if (wishlist != null) {
+    if (wishlistEntry != null) {
       setFill(true);
     } else {
       setFill(false);
     }
-  }
+  }, [props.bookID, props.userID]);
+
+  useEffect(() => {
+    wishlist();
+  }, [wishlist]);
 
   async function setWishlist() {
     const wishlist = await xata.db.wishlist
@@ -159,39 +159,38 @@ export default function BookInformation(props: BookInformationProps) {
     setLoading(false);
   }
   return (
-    <div className=" flex flex-col items-center bg-white">
-      <div className="flex items-center gap-8">
+    <div className="my-6 sm:my-12 flex flex-col items-center bg-white">
+      <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
         {props.page === "bookInfo" && (
           <Link
             href={"/search?isbn=" + props.isbn + "&school=" + props.schoolValue}
           >
-            <Button
-              className="bg-gray-50 hover:bg-green-50 "
-              size="icon"
-              variant="ghost"
-            >
-              <ChevronLeftCircle className="w-64 h-64" />
-            </Button>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
           </Link>
         )}
         {props.page === "wishlist" && (
           <Link href={"/wishlist"}>
-            <Button
-              className="bg-gray-50 hover:bg-green-50 "
-              size="icon"
-              variant="ghost"
-            >
-              <ChevronLeftCircle className="w-64 h-64" />
-            </Button>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
           </Link>
         )}
-
-        <h1 className="text-3xl text-justify font-extrabold">{props.name}</h1>
+        <h1 className="text-3xl flex-grow font-extrabold">{props.name}</h1>
       </div>
 
-      <div className="flex flex-col">
-        <div className="flex p-4 my-4 ring-1 ring-black rounded-lg ">
-          <div className=" flex flex-col justify-items-center items-center">
+      <div className="flex flex-col max-w-[800px]">
+        <div className="flex flex-col sm:flex-row p-4 mlg:px-10 my-4 ring-1 ring-black rounded-lg mx-4 space-y-2 justify-between">
+          <div className="flex flex-col justify-items-center items-center">
             {props.imageSrc != undefined && (
               <Image
                 src={props.imageSrc}
@@ -212,16 +211,16 @@ export default function BookInformation(props: BookInformationProps) {
               )}
             </Button>
           </div>
-          <div className="px-4 flex flex-col justify-between">
+          <div className="flex flex-col justify-between">
             <p className="font-bold text-md">Posted by {props.sellerName}</p>
             <p className="font-md text-md">{props.school}</p>
-            <div className="flex">
+            <div className="flex space-x-2">
               <p className="font-md text-md">Condition- {props.condition}</p>
               <Popover>
                 <PopoverTrigger>
-                  <Info />
+                  <Info color="#22c55e" />
                 </PopoverTrigger>
-                <PopoverContent className="ring-1 ring-black">
+                <PopoverContent className="ring-1 ring-black m-4">
                   <div className="space-y-2">
                     <h2 className="font-bold">Book Condition Guide</h2>
                     <div className="py-2">
@@ -255,37 +254,39 @@ export default function BookInformation(props: BookInformationProps) {
               </Popover>
             </div>
             <Separator className="my-3 bg-black" />
-            <p className="font-bold text-lg">R{props.price}.00</p>
+            <p className="font-bold text-lg mb-2">R{props.price}.00</p>
             <Button
-              className="bg-green-600 hover:bg-green-400"
+              className="bg-green-600 hover:bg-green-400 text-base font-black"
               onClick={handleSubmit}
             >
               Order book
             </Button>
           </div>
         </div>
-        <div className="">
+        <div className="mx-4 space-y-3 mb-4">
           <h1 className="font-bold text-2xl">About the book</h1>
-          {authors &&
-            authors.map((author: any, index: number) => (
-              <p key={index} className="font-bold text-md py-4">
-                Author-{" "}
-                <span className="font-normal text-gray-700"> {author}</span>
-              </p>
-            ))}
-          <p className="font-bold text-md py-4">
-            ISBN-{" "}
+          {authors && authors.length > 0 && (
+            <p className="font-bold text-md">
+              Author:{" "}
+              <span className="font-normal text-gray-700">
+                {authors.join(", ")}
+              </span>
+            </p>
+          )}
+          <p className="font-bold text-md">
+            ISBN:{" "}
             <span className="font-normal text-gray-700">{props.isbn}</span>
           </p>
-          <p className="font-bold text-md py-4">
-            Description-{" "}
+          <p className="font-bold text-md">
+            Description:{" "}
             <span className="font-normal text-gray-700">
               {props.description}
             </span>
           </p>
         </div>
-        <Separator className="my-3 bg-black" />
-        <div className="">
+
+        <div className="mx-4 space-y-3">
+          <Separator className="bg-black" />
           <h1 className="font-bold text-2xl">Just some safety</h1>
           <p className="font-bold text-md">
             Pleade read our safety guidelines for your safety, before purchasing

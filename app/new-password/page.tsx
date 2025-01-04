@@ -7,7 +7,7 @@ export default async function NewPasswordPage() {
   const session = await getServerSession(authConfig);
   if (session) return redirect("/");
   return (
-    <div>
+    <div className="mx-4">
       <NewPasswordForm />
     </div>
   );

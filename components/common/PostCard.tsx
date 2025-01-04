@@ -4,7 +4,7 @@ import { Heart } from "lucide-react";
 import { Button } from "../ui/button";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
@@ -14,7 +14,7 @@ interface PostCardProps {
   userID: string;
   url: string;
   title: string;
-  isbn: string;
+  condition: string;
   school: string;
   price: number;
 }
@@ -28,24 +28,24 @@ export function PostCard(props: PostCardProps) {
     router.push(pathname + "/" + props.postId);
   };
 
-  useEffect(() => {
-    wishlist();
-  }, [props.bookID, props.userID]);
-
-  async function wishlist() {
-    const wishlist = await xata.db.wishlist
+  const wishlist = useCallback(async () => {
+    const wishlistEntry = await xata.db.wishlist
       .filter({
         book: props.bookID,
         wishlister: props.userID,
       })
       .getFirst();
 
-    if (wishlist != null) {
+    if (wishlistEntry != null) {
       setFill(true);
     } else {
       setFill(false);
     }
-  }
+  }, [props.bookID, props.userID]);
+
+  useEffect(() => {
+    wishlist();
+  }, [wishlist]);
 
   async function setWishlist() {
     const wishlist = await xata.db.wishlist
@@ -67,12 +67,12 @@ export function PostCard(props: PostCardProps) {
     }
   }
   return (
-    <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md">
+    <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md gap-y-2">
       <div className=" flex flex-col justify-items-center items-center">
         <Image
           src={props.url}
-          width={260}
-          height={200}
+          width={300}
+          height={300}
           alt="Book display picture"
           className="rounded-md"
         ></Image>{" "}
@@ -90,8 +90,8 @@ export function PostCard(props: PostCardProps) {
         </Button>
       </div>
       <h1 className="text-lg font-black">{props.title}</h1>
-      <p className="text-sm ">ISBN-{props.isbn}</p>
       <p className="text-sm ">{props.school}</p>
+      <p className="text-sm ">Condition- {props.condition}</p>
 
       <Button
         className="bg-green-600 hover:bg-green-400 justify-items-start"

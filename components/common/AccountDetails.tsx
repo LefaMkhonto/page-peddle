@@ -12,12 +12,10 @@ import { deleteAccount } from "@/data/delete-account";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFunction";
 
-const xata = getXataClient();
-
 interface AccountDetailsProps {
-  email: string;
-  name: string;
-  surname: string;
+  email: string | undefined | null;
+  name: string | undefined | null;
+  surname: string | undefined | null;
 }
 
 export default function AccountDetails(props: AccountDetailsProps) {
@@ -30,10 +28,16 @@ export default function AccountDetails(props: AccountDetailsProps) {
     setLoading(false);
   };
 
-  const confirm = async () => {
+  const confirm = () => {
     setLoading(true);
-    deleteAccount(props.email);
-    signOut();
+    try {
+      if (props.email != undefined) {
+        deleteAccount(props.email);
+      }
+    } finally {
+      signOut();
+      router.push("/login");
+    }
   };
 
   const cancel = () => {
@@ -45,26 +49,38 @@ export default function AccountDetails(props: AccountDetailsProps) {
     "All books, orders and account information will be removed";
 
   return (
-    <div className="flex flex-col justify-center items-center min-h-screen">
-      <div className="flex flex-col justify-center items-center rounded-xl p-6 mx-16 ring-1 ring-black max-w-[800px] w-full">
+    <div className="flex flex-col items-center bg-white mt-6 px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col justify-center items-center rounded-xl p-6 mx-auto ring-1 ring-black w-full max-w-[800px]">
         <div className="flex flex-col w-full mb-4">
           <h1 className="mb-2">Username</h1>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 flex-wrap">
             <Input
               placeholder={props.name + " " + props.surname}
               disabled
-              className="w-full"
+              className="w-full sm:w-auto"
             />
-            <Button asChild className="bg-green-600 hover:bg-green-400">
+            <Button
+              asChild
+              className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
+            >
               <Link href="/accountDetails/changeUsername">Change</Link>
             </Button>
           </div>
         </div>
         <div className="flex flex-col w-full mb-4">
           <h1 className="mb-2">Email</h1>
-          <div className="flex items-center gap-4">
-            <Input placeholder={props.email} disabled className="w-full" />
-            <Button asChild className="bg-green-600 hover:bg-green-400">
+          <div className="flex items-center gap-4 flex-wrap">
+            {props.email != undefined && (
+              <Input
+                placeholder={props.email}
+                disabled
+                className="w-full sm:w-auto"
+              />
+            )}
+            <Button
+              asChild
+              className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
+            >
               <Link href="/accountDetails/changeEmail">Change</Link>
             </Button>
           </div>
@@ -72,24 +88,31 @@ export default function AccountDetails(props: AccountDetailsProps) {
 
         <div className="flex flex-col w-full mb-4">
           <h1 className="mb-2">Password</h1>
-          <div className="flex items-center gap-4">
-            <Input placeholder="********" className="w-full" disabled />
-            <Button asChild className="bg-green-600 hover:bg-green-400">
+          <div className="flex items-center gap-4 flex-wrap">
+            <Input
+              placeholder="********"
+              className="w-full sm:w-auto"
+              disabled
+            />
+            <Button
+              asChild
+              className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
+            >
               <Link href="new-password">Change</Link>
             </Button>
           </div>
         </div>
 
-        <div className="flex gap-4 mt-6">
+        <div className="flex flex-wrap gap-4 mt-6 w-full justify-center">
           <Button
-            className="bg-red-600 hover:bg-red-400 justify-items-start"
+            className="bg-red-600 hover:bg-red-400 justify-items-start w-full"
             onClick={handleClickRed}
           >
             <p className="text-base font-black">Delete Account</p>
           </Button>
           <Button
             variant="outline"
-            className="border-red-600 text-red-600 hover:bg-red-100"
+            className="border-red-600 text-red-600 hover:bg-red-100 w-full"
             onClick={() => {
               signOut();
               router.push("/");

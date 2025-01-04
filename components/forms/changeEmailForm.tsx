@@ -26,7 +26,7 @@ import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
 interface ChangeEmailFormProps {
-  email: string;
+  email: string | undefined | null;
 }
 
 export default function ChangeEmailForm(props: ChangeEmailFormProps) {
@@ -46,22 +46,22 @@ export default function ChangeEmailForm(props: ChangeEmailFormProps) {
     setSuccess("");
 
     startTransition(() => {
-      changeEmail(values, props.email).then((data) => {
-        setError(data.error);
-        setSuccess(data.success);
+      if (props.email != undefined)
+        changeEmail(values, props.email).then((data) => {
+          setError(data.error);
+          setSuccess(data.success);
 
-        if (data.success === "Confirmation email sent") {
-          signOut();
-        }
-      });
+          if (data.success === "Confirmation email sent") {
+            signOut();
+          }
+        });
     });
   }
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-50">
+    <div className="flex flex-col items-center bg-white mt-6 px-4">
       <Form {...form}>
-        <div className="flex flex-col rounded-xl p-6 mx-16 ring-1 ring-black max-w-[500px] ">
+        <div className="flex flex-col rounded-xl p-4  ring-1 ring-black max-w-[400px] mx-4 ">
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormLabel className="text-lg">Change email</FormLabel>
             <div className="w-full">
               <FormField
                 control={form.control}
@@ -86,7 +86,7 @@ export default function ChangeEmailForm(props: ChangeEmailFormProps) {
             <FormError message={error} />
             <FormSuccess message={success} />
             <Button
-              className="bg-green-600 hover:bg-green-400"
+              className="bg-green-600 hover:bg-green-400 w-full"
               type="submit"
               disabled={isPending}
             >

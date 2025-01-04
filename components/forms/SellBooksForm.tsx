@@ -59,6 +59,7 @@ import { XataFile } from "@xata.io/client";
 import { Label } from "@radix-ui/react-dropdown-menu";
 
 import { getStatus, getBook } from "@/data/book";
+import Image from "next/image";
 
 // const imageToBase64 = require("image-to-base64");
 
@@ -95,19 +96,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
     resolver: zodResolver(uploadBookSchema),
   });
   const fileRef = form.register("Image1", { required: true });
-  // const convertBase64 = (file: any) => {
-  //   return new Promise((resolve, reject) => {
-  //     const fileReader = new FileReader();
-  //     fileReader.readAsDataURL(file);
-  //     fileReader.onload = () => {
-  //       resolve(fileReader.result);
-  //     };
-  //     fileReader.onerror = (error) => {
-  //       reject(error);
-  //     };
-  //   });
-  // };
-  //getting schools from database
+
   useEffect(() => {
     async function fetchData() {
       try {
@@ -164,6 +153,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
           setOpen(true);
 
           const file = values.Image1[0];
+
           // const base64 = await convertBase64(file);
           const base64 = croppedImage?.split(",")[1];
 
@@ -220,7 +210,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
 
   return (
     <Form {...form}>
-      <div className="flex flex-col justify-center items-center rounded-xl p-6 mx-16 ring-1 ring-black max-w-[800px]">
+      <div className="flex flex-col justify-center items-center rounded-xl p-4 md:p-6 mx-6 md:mx-12 ring-1 ring-black max-w-[800px] justify-items-center">
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="w-full">
             <FormField
@@ -233,7 +223,8 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                     <Input placeholder="ISBN" {...field} />
                   </FormControl>
                   <FormDescription>
-                    Type in the 13 or 10 digit ISBN number of the book.
+                    Type in the 13 or 10 digit ISBN number found at the back of
+                    the book.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -246,7 +237,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
               name="School"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>School</FormLabel>
+                  <FormLabel>Varsity</FormLabel>
                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -267,7 +258,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[500px] p-0">
+                    <PopoverContent className="max-w-[300px] carousal:max-w-[400px] sm:max-w-[500px] p-0">
                       <Command>
                         <CommandInput placeholder="Search school..." />
                         <CommandEmpty>No school found.</CommandEmpty>
@@ -309,166 +300,195 @@ export default function SellBooksForm(props: SellBooksFormProps) {
           <div className="w-full">
             <FormField
               control={form.control}
-              name="Price"
+              name="Condition"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Price</FormLabel>
+                  <FormLabel>Condition</FormLabel>
                   <FormControl>
-                    <Input placeholder="Price" {...field} />
+                    <div className="flex space-x-2">
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue
+                            placeholder="Select Condition"
+                            {...field}
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="excellent">Excellent</SelectItem>
+                          <SelectItem value="average">Average</SelectItem>
+                          <SelectItem value="acceptable">Acceptable</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Popover>
+                        <PopoverTrigger>
+                          <Info color="#22c55e" />
+                        </PopoverTrigger>
+                        <PopoverContent className="ring-1 ring-black m-4">
+                          <div className="space-y-2">
+                            <h2 className="font-bold">Book Condition Guide</h2>
+                            <div className="py-2">
+                              <h3 className="font-md text-sm">Excellent</h3>
+                              <p className="text-xs text-gray-700">
+                                Practically fresh off the bookstore shelf! No
+                                tears, no missing pages, and not a single
+                                scribble or highlighter mark. It’s the unicorn
+                                of used books.
+                              </p>
+                            </div>
+                            <div>
+                              <h3 className="font-md text-sm"> Average</h3>
+                              <p className="text-xs text-gray-700">
+                                Been through a few study sessions, but still
+                                holding strong! No major tears or missing pages,
+                                and just a sprinkle of notes or highlights here
+                                and there. Ready for another round of learning.
+                              </p>
+                            </div>
+                            <div>
+                              <h3 className="font-md text-sm">Acceptable</h3>
+                              <p className="text-xs text-gray-700">
+                                This book has seen some things—notes,
+                                highlights, and maybe a few coffee stains—but
+                                all the pages are there and readable. It’s
+                                well-loved and ready to share its wisdom with
+                                you.
+                              </p>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                   </FormControl>
                   <FormDescription>
-                    The amount you wish to charge for your book.
+                    Select the option that best describes the current condition
+                    of your book.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="w-full">
-              <FormField
-                control={form.control}
-                name="Condition"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Condition</FormLabel>
-                    <FormControl>
-                      <div className="flex">
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue
-                              placeholder="please select the condition of your book"
-                              {...field}
-                            />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="excellent">Excellent</SelectItem>
-                            <SelectItem value="average">Average</SelectItem>
-                            <SelectItem value="acceptable">
-                              Acceptable
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Popover>
-                          <PopoverTrigger>
-                            <Info />
-                          </PopoverTrigger>
-                          <PopoverContent className="ring-1 ring-black">
-                            <div className="space-y-2">
-                              <h2 className="font-bold">
-                                Book Condition Guide
-                              </h2>
-                              <div className="py-2">
-                                <h3 className="font-md text-sm">Excellent</h3>
-                                <p className="text-xs text-gray-700">
-                                  Practically fresh off the bookstore shelf! No
-                                  tears, no missing pages, and not a single
-                                  scribble or highlighter mark. It’s the unicorn
-                                  of used books.
-                                </p>
-                              </div>
-                              <div>
-                                <h3 className="font-md text-sm"> Average</h3>
-                                <p className="text-xs text-gray-700">
-                                  Been through a few study sessions, but still
-                                  holding strong! No major tears or missing
-                                  pages, and just a sprinkle of notes or
-                                  highlights here and there. Ready for another
-                                  round of learning.
-                                </p>
-                              </div>
-                              <div>
-                                <h3 className="font-md text-sm">Acceptable</h3>
-                                <p className="text-xs text-gray-700">
-                                  This book has seen some things—notes,
-                                  highlights, and maybe a few coffee stains—but
-                                  all the pages are there and readable. It’s
-                                  well-loved and ready to share its wisdom with
-                                  you.
-                                </p>
-                              </div>
-                            </div>
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                    </FormControl>
-                    <FormDescription>
-                      Select the option that best describes the current
-                      condition of your book.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="w-full">
-              <FormField
-                control={form.control}
-                name="Image1"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Upload Front Cover of Book</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="file"
-                        {...fileRef}
-                        accept="image/*"
-                        onChange={handleFileChange}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Upload an image of the book's front cover. You can crop it
-                      to fit a square ratio (1:1).
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* Image Cropper Section */}
-            {selectedFile && (
-              <div className="w-full mt-4">
-                <h3 className="text-lg font-bold">Crop Your Image</h3>
-                <Cropper
-                  src={URL.createObjectURL(selectedFile)}
-                  style={{ height: 400, width: "100%" }}
-                  // Ensure the cropper maintains a 1:1 aspect ratio
-                  aspectRatio={1}
-                  viewMode={1}
-                  guides={true}
-                  background={false}
-                  responsive={true}
-                  autoCropArea={1}
-                  checkOrientation={false}
-                  ref={cropperRef}
-                />
-                <Button
-                  type="button"
-                  className="mt-4 bg-green-600 hover:bg-green-400"
-                  onClick={handleCrop}
-                >
-                  Crop Image
-                </Button>
-              </div>
-            )}
-
-            {/* Preview Cropped Image */}
-            {croppedImage && (
-              <div className="w-full mt-4">
-                <h3 className="text-lg font-bold">Preview Cropped Image</h3>
-                <img
-                  src={croppedImage}
-                  alt="Cropped Preview"
-                  className="rounded border p-2"
-                />
-              </div>
-            )}
           </div>
+          <div className="w-full">
+            <FormField
+              control={form.control}
+              name="Price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Price</FormLabel>
+                  <FormControl>
+                    <div className=" flex space-x-2 items-center">
+                      {" "}
+                      <h1 className="text-bold text-md">R</h1>
+                      <Input placeholder="Price" {...field} />{" "}
+                      <Popover>
+                        <PopoverTrigger>
+                          <Info color="#22c55e" />
+                        </PopoverTrigger>
+                        <PopoverContent className="ring-1 ring-black m-4">
+                          <div className="space-y-2">
+                            <h2 className="font-bold">Pricing guide</h2>
+                            <div className="py-2">
+                              <h3 className="font-md text-sm">Excellent</h3>
+                              <p className="text-xs text-gray-700">
+                                Charge 80%–90% of the original price.
+                              </p>
+                            </div>
+                            <div>
+                              <h3 className="font-md text-sm"> Average</h3>
+                              <p className="text-xs text-gray-700">
+                                Charge 50%–70% of the original price.
+                              </p>
+                            </div>
+                            <div>
+                              <h3 className="font-md text-sm">Acceptable</h3>
+                              <p className="text-xs text-gray-700">
+                                Charge 30%–40% of the original price.
+                              </p>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                  </FormControl>
+                  <FormDescription>
+                    Type in the amount you wish to charge for your book.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="w-full">
+            <FormField
+              control={form.control}
+              name="Image1"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Upload Front Cover of Book</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="file"
+                      {...fileRef}
+                      accept="image/*"
+                      onChange={handleFileChange}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Upload an image of the book&apos;s front cover. You can crop
+                    it to fit a square ratio (1:1).
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          {/* Image Cropper Section */}
+          {selectedFile && (
+            <div className="w-full mt-4 justify-center">
+              <h3 className="text-lg font-bold">Crop Your Image</h3>
+              <Cropper
+                src={URL.createObjectURL(selectedFile)}
+                style={{ height: 400, width: "100%" }}
+                // Ensure the cropper maintains a 1:1 aspect ratio
+                aspectRatio={1}
+                viewMode={1}
+                guides={true}
+                background={false}
+                responsive={true}
+                autoCropArea={1}
+                checkOrientation={false}
+                ref={cropperRef}
+              />
+              <Button
+                type="button"
+                className="mt-4 bg-green-600 hover:bg-green-400 w-full"
+                onClick={handleCrop}
+              >
+                Crop Image
+              </Button>
+            </div>
+          )}
+
+          {/* Preview Cropped Image */}
+          {croppedImage && (
+            <div className="w-full mt-4">
+              <h3 className="text-lg font-bold">Preview Cropped Image</h3>
+              <Image
+                src={croppedImage}
+                alt="Cropped Preview"
+                className="rounded border p-2 justify-self-center items-center"
+              />
+            </div>
+          )}
           <FormError message={error} />
           <FormSuccess message={success} />
-          <Button className="bg-green-600 hover:bg-green-400" type="submit">
+          <Button
+            className="bg-green-600 hover:bg-green-400 w-full font-bold"
+            type="submit"
+          >
             Submit
           </Button>
         </form>

@@ -130,7 +130,7 @@ export default function BuyBooks() {
                         </FormControl>
                       </PopoverTrigger>
 
-                      <PopoverContent className="w-[500px] p-0">
+                      <PopoverContent className="max-w-[300px] carousal:max-w-[400px] sm:max-w-[500px] p-0">
                         <Command>
                           <CommandInput placeholder="Search school..." />
                           <CommandEmpty>No school found.</CommandEmpty>

@@ -21,12 +21,12 @@ export default function CustomDropDown(props: any) {
           <Menu className="justify-self-start mr-2" />
           Menu
         </DropdownMenuTrigger>
-        <DropdownMenuContent>
+        <DropdownMenuContent className="mr-3">
           <Link href={"/boughtBooks"}>
-            <DropdownMenuItem>Bought books</DropdownMenuItem>
+            <DropdownMenuItem>Ordered Books</DropdownMenuItem>
           </Link>
           <Link href={"/sellingBooks"}>
-            <DropdownMenuItem>Books you're selling</DropdownMenuItem>
+            <DropdownMenuItem>Uploaded Books</DropdownMenuItem>
           </Link>
           <Link href={"/wishlist"}>
             <DropdownMenuItem>Wishlist</DropdownMenuItem>

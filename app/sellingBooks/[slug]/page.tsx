@@ -41,7 +41,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const school = schoolid ? await xata.db.Schools.read(schoolid) : null;
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center items-center min-h-screen bg-white">
       <Navbar session={session} />
       <div>
         <SellBookDetails
@@ -65,6 +65,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           condition={record?.condition}
         />
       </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );

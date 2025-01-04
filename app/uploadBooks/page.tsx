@@ -38,29 +38,32 @@ export default async function Page() {
   }
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-50">
+    <div className="flex flex-col justify-center items-center min-h-screen bg-white ">
       <Navbar session={session} />
-      <div className="flex items-center gap-8">
-        <Link href={"/"}>
-          <Button
-            className="bg-gray-50 hover:bg-green-50 "
-            size="icon"
-            variant="ghost"
-          >
-            <ChevronLeftCircle className="w-64 h-64" />
-          </Button>
-        </Link>
-        <div className="flex flex-col">
-          <h1 className="text-xl font-bold py-6">Upload Book to sell</h1>
-          <p>
-            complete the form below to upload your book onto our database to be
-            able to sell your book to another student.
-          </p>
+      <div className="flex flex-col justify-center items-center gap-y-5 mt-6 md:mt-12 mb-6">
+        <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
+          <Link href={"/"}>
+            <div className="flex-shrink-0">
+              <ChevronLeftCircle
+                className="w-15 h-15"
+                strokeWidth={2}
+                absoluteStrokeWidth={true}
+              />
+            </div>
+          </Link>
+          <h1 className="text-3xl font-extrabold flex-grow ">
+            Upload your Book to sell
+          </h1>
         </div>
+        <p className="max-w-[700px]  px-4">
+          Complete the form below to upload your book onto PagePeddle, to be
+          able to sell your book to another student.
+        </p>
       </div>
-      <div>
+      <div className="mb-12 ">
         <SellBooksForm userId={dbUser?.id} />
       </div>
+      <div className="flex-grow"></div>
       <Footer />
     </div>
   );

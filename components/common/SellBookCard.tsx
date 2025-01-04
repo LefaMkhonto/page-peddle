@@ -9,10 +9,9 @@ const xata = getXataClient();
 
 interface SellBookCardProps {
   postId: string;
-  orderId: string;
   url: string;
   title: string;
-  Isbn: number;
+  condition: string;
   school: string;
 }
 
@@ -49,19 +48,8 @@ export default function SellBookCard(props: SellBookCardProps) {
   const handleClickGreen = () => {
     router.push("/sellingBooks" + "/" + props.postId);
   };
-  const handleClickRed = async () => {
-    if (status === true && delivered === false) {
-      const update = await xata.db.Book.update(props.postId, {
-        // add an alert dialogue for the confirmation of the of cancelling of the transaction
-        sold: false,
-      });
-      const deletorder = await xata.db.orders.delete(props.orderId);
-    } else if (status === false && delivered === false) {
-      const remove = await xata.db.Book.delete(props.postId); // add an alert dialogue for the confirmation of the deletion of the book from the database.
-    }
-  };
   return (
-    <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md">
+    <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md gap-y-2">
       <div className=" flex flex-col justify-items-center items-center">
         <Image
           src={props.url}
@@ -72,8 +60,8 @@ export default function SellBookCard(props: SellBookCardProps) {
         ></Image>
       </div>
       <h1 className="text-lg font-black">{props.title}</h1>
-      <p className="text-sm ">ISBN-{props.Isbn}</p>
       <p className="text-sm ">{props.school}</p>
+      <p className="text-sm ">Condition- {props.condition}</p>
       <p className="text-sm font-bold">{statusMessage}</p>
       <Button
         className="bg-green-600 hover:bg-green-400 justify-items-start"

@@ -1,9 +1,12 @@
 import NewVerificationForm from "@/components/forms/newVerificationForm";
+import { Suspense } from "react";
 
 export default function NewVerificationPage() {
   return (
-    <div>
-      <NewVerificationForm />
-    </div>
+    <Suspense>
+      <div className="mx-4">
+        <NewVerificationForm />
+      </div>
+    </Suspense>
   );
 }
