@@ -1,13 +1,18 @@
+import EmailFooter from "@/components/email/EmailFooter";
 import {
   Body,
   Button,
+  Column,
   Container,
   Head,
   Hr,
   Html,
   Img,
+  Link,
   Preview,
+  Row,
   Section,
+  Tailwind,
   Text,
 } from "@react-email/components";
 import * as React from "react";
@@ -16,42 +21,47 @@ interface WelcomeEmailProps {
   firstName: string;
 }
 
-const baseUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : "";
+// const baseUrl = process.env.VERCEL_URL
+//   ? `https://${process.env.VERCEL_URL}`
+//   : "https://i.postimg.cc";
+
+const baseUrl = "https://i.postimg.cc";
 
 export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => (
   <Html>
     <Head />
     <Preview>The textbook trading platform for varsity students.</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Img
-          src={`${baseUrl}/static/koala-logo.png`}
-          width="170"
-          height="50"
-          alt="Koala"
-          style={logo}
-        />
-        <Text style={paragraph}>Hi, {firstName}</Text>
-        <Text style={paragraph}>
-          Welcome to Page Peddle, the platform that made buying and selling
-          textbooks a whole lot easier.
-        </Text>
-        <Section style={btnContainer}>
-          <Button style={button} href="https://google.com">
-            Get started
-          </Button>
-        </Section>
-        <Text style={paragraph}>
-          Best,
-          <br />
-          The Page Peddle team
-        </Text>
-        <Hr style={hr} />
-        <Text style={footer}>The ends</Text>
-      </Container>
-    </Body>
+    <Tailwind>
+      <Body style={main}>
+        <Container style={container}>
+          <Img
+            // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
+            src={`${baseUrl}/cJJryfkm/Logo-draft.png`}
+            width="150"
+            alt="PagePeddle Logo"
+            style={logo}
+          />
+          <Hr style={hr} />
+          <Text style={paragraph}>Hi, {firstName}</Text>
+          <Text style={paragraph}>
+            Welcome to PagePeddle, the platform that made buying and selling
+            textbooks a whole lot easier.
+          </Text>
+          <Section style={btnContainer}>
+            <Button style={button} href="#">
+              Get started
+            </Button>
+          </Section>
+          <Text style={paragraph}>
+            Best,
+            <br />
+            The PagePeddle team
+          </Text>
+          <Hr style={hr} />
+          <EmailFooter />
+        </Container>
+      </Body>
+    </Tailwind>
   </Html>
 );
 
@@ -62,6 +72,7 @@ WelcomeEmail.PreviewProps = {
 export default WelcomeEmail;
 
 const main = {
+  // backgroundColor: "#f6f9fc",
   backgroundColor: "#ffffff",
   fontFamily:
     '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif',
@@ -70,6 +81,8 @@ const main = {
 const container = {
   margin: "0 auto",
   padding: "20px 0 48px",
+  // padding: "20px 8px 48px",
+  // backgroundColor: "#ffffff",
 };
 
 const logo = {

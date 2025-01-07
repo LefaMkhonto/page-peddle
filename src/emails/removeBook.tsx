@@ -1,3 +1,4 @@
+import EmailFooter from "@/components/email/EmailFooter";
 import {
   Body,
   Button,
@@ -6,11 +7,11 @@ import {
   Hr,
   Html,
   Img,
+  Link,
   Preview,
   Section,
   Text,
-  Row,
-  Column,
+  Tailwind,
 } from "@react-email/components";
 import * as React from "react";
 
@@ -19,12 +20,14 @@ interface removeBookEmailProps {
   imagesrc: string;
   title: string;
   school: string;
-  Isbn: number;
+  Isbn: string;
 }
 
-const baseUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : "";
+// const baseUrl = process.env.VERCEL_URL
+//   ? `https://${process.env.VERCEL_URL}`
+//   : "https://i.postimg.cc";
+
+const baseUrl = "https://i.postimg.cc";
 
 export const removeBookEmail = ({
   sellerName,
@@ -35,118 +38,82 @@ export const removeBookEmail = ({
 }: removeBookEmailProps) => (
   <Html>
     <Head />
-    <Preview>Confirmation of book removal</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Img
-          src={`${baseUrl}/static/koala-logo.png`}
-          width="170"
-          height="50"
-          alt="Koala"
-          style={logo}
-        />
-        <Text style={paragraph}>Hi, {sellerName}</Text>
-        <Text style={paragraph}>
-          The book with the details below has been removed.{" "}
-        </Text>
-        <Section
-          style={{ ...paddingX, paddingTop: "40px", paddingBottom: "40px" }}
-        >
-          <Row>
-            <Column>
-              <Img
-                src={imagesrc}
-                alt="Textbook front cover"
-                style={{ float: "left" }}
-                width="260px"
-              />
-            </Column>
-            <Column style={{ verticalAlign: "top", paddingLeft: "12px" }}>
-              <Text style={{ ...paragraph, fontWeight: "500" }}>{title}</Text>
-              <Text style={paragraph}>ISBN-{Isbn}</Text>
-              <Text style={paragraph}>{school}</Text>
-            </Column>
-          </Row>
-        </Section>
-        <Section>
-          <Text style={paragraph}>
-            Your book will no longer be available on the PagePeddle market.
-          </Text>
-        </Section>
-        <Section style={btnContainer}>
-          <Button style={button} href="https://google.com">
-            Upload another book
-          </Button>
-        </Section>
-        <Text style={paragraph}>
-          Best,
-          <br />
-          The Page Peddle team
-        </Text>
-        <Hr style={hr} />
-        <Text style={footer}>The ends</Text>
-      </Container>
-    </Body>
+    <Preview>Notice of Book Removal.</Preview>
+    <Tailwind>
+      <Body style={main}>
+        <Container style={container}>
+          <Section>
+            <Img
+              // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
+              src={`${baseUrl}/cJJryfkm/Logo-draft.png`}
+              width="160"
+              alt="PagePeddle Logo"
+              style={logo}
+            />
+            <Hr style={hr} />
+            <Text style={paragraph}>Hi, {sellerName}</Text>
+            <Text style={paragraph}>
+              The book with the details below has been removed.{" "}
+            </Text>
+            <Text className="text-[#525f7f] text-2xl text-center">{title}</Text>
+            <Img
+              className=" mx-auto"
+              src={imagesrc}
+              alt="Textbook front cover"
+              width="180px"
+            />
+            <Text className=" text-xl text-center text-[#525f7f]">
+              ISBN: {Isbn}
+            </Text>
+            <Hr style={hr} />
+            <Text style={paragraph}>
+              Your book will no longer be available on the PagePeddle market.
+            </Text>
+            <Button style={button} href="https://google.com">
+              Upload another book
+            </Button>
+            <Text style={paragraph}>
+              Best,
+              <br />
+              The PagePeddle team
+            </Text>
+            <Hr style={hr} />
+            <EmailFooter />
+          </Section>
+        </Container>
+      </Body>
+    </Tailwind>
   </Html>
 );
 
 removeBookEmail.PreviewProps = {
   sellerName: "Alan",
-  imagesrc: "public/next.svg",
+  imagesrc: `${baseUrl}/zvn8NpxW/Extra-Cash.png`,
+  title: "Perry's Chemical Engineers' Handbook",
+  Isbn: "0-07-049841-590000",
 } as removeBookEmailProps;
 
 export default removeBookEmail;
 
 const main = {
+  // backgroundColor: "#f6f9fc",
   backgroundColor: "#ffffff",
   fontFamily:
-    '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif',
-};
-
-const container = {
-  margin: "0 auto",
-  padding: "20px 0 48px",
+    '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif',
 };
 
 const logo = {
   margin: "0 auto",
 };
 
-const heading = {
-  fontSize: "32px",
-  lineHeight: "26px",
-  fontWeight: "bold",
+const container = {
+  // backgroundColor: "#ffffff",
+  margin: "0 auto",
+  padding: "20px 0 48px",
 };
 
-const communication = {
-  fontSize: "16px",
-  lineHeight: "20px",
-  fontWeight: "bold",
-};
-
-const paragraph = {
-  fontSize: "16px",
-  lineHeight: "26px",
-};
-
-const paddingX = {
-  paddingLeft: "40px",
-  paddingRight: "40px",
-};
-
-const btnContainer = {
-  textAlign: "center" as const,
-};
-
-const button = {
-  backgroundColor: "#16a34a", //change to pagepeddle color
-  borderRadius: "3px",
-  color: "#fff",
-  fontSize: "16px",
-  textDecoration: "none",
-  textAlign: "center" as const,
-  display: "block",
-  padding: "12px",
+const box = {
+  padding: "0 48px",
 };
 
 const hr = {
@@ -154,7 +121,32 @@ const hr = {
   margin: "20px 0",
 };
 
+const paragraph = {
+  // color: "#525f7f",
+
+  fontSize: "16px",
+  lineHeight: "24px",
+  textAlign: "left" as const,
+};
+
+const anchor = {
+  color: "#556cd6",
+};
+
+const button = {
+  backgroundColor: "#16a34a",
+  borderRadius: "3px",
+  color: "#fff",
+  fontSize: "16px",
+  // fontWeight: "bold",
+  textDecoration: "none",
+  textAlign: "center" as const,
+  display: "block",
+  padding: "12px",
+};
+
 const footer = {
   color: "#8898aa",
   fontSize: "12px",
+  lineHeight: "16px",
 };
