@@ -1,0 +1,16 @@
+{
+  "id": "mig_cu32nsj0dno3bog109e0",
+  "parentID": "mig_ctv9nalm9qvfkglo5sbg",
+  "checksum": "1:ca25a5354b52199e0aa923c6c02f5e7633e503eaf1aaef76071366e607954578",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "image",
+          "type": "file"
+        },
+        "table": "messages"
+      }
+    }
+  ]
+}

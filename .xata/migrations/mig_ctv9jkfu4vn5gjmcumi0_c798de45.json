@@ -1,0 +1,19 @@
+{
+  "id": "mig_ctv9jkfu4vn5gjmcumi0",
+  "parentID": "mig_ctv9j4nu4vn5gjmcumh0",
+  "checksum": "1:c798de4542477365b9abc3912705aeef0da350f8d242f8569a3e78d905a2f8cb",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "senderId",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "messages"
+      }
+    }
+  ]
+}

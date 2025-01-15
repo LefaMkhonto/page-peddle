@@ -24,6 +24,7 @@ const xata = getXataClient();
 interface BookInformationProps {
   bookID: string | undefined;
   userID: string | null;
+  sellerID: string | null | undefined;
   name: string | null | undefined;
   imageSrc: string | null | undefined;
   isbn: number | null | undefined;
@@ -155,6 +156,35 @@ export default function BookInformation(props: BookInformationProps) {
 
       const wishlistIDs = wishlistItems.map((wishlist) => wishlist.id);
       await xata.db.wishlist.delete(wishlistIDs);
+
+      const conversationId = await xata.db.conversations.create({});
+
+      await xata.db.friends.create({
+        user1: props.userID,
+        user2: props.sellerID,
+        conversationId: conversationId.id,
+      });
+
+      const messages = await xata.db.messages.create({
+        type: "text",
+        content: ["Hey I have just ordered your book"],
+        image: null,
+        senderId: props.userID,
+        conversationId: conversationId.id,
+      });
+
+      await xata.db.conversations.update(conversationId.id, {
+        lastMessageId: messages.id,
+      });
+
+      await xata.db.conversationMembers.create({
+        memberId: props.userID,
+        conversationId: conversationId.id,
+      });
+      await xata.db.conversationMembers.create({
+        memberId: props.sellerID,
+        conversationId: conversationId.id,
+      });
     }
     setLoading(false);
   }

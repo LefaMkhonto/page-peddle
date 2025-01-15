@@ -1,0 +1,19 @@
+{
+  "id": "mig_cu3os9mit2kpi5f2gao0",
+  "parentID": "mig_cu3os4uit2kpi5f2gan0",
+  "checksum": "1:a2939ffc3526668cfa27ffa94a2f9e4d5f6551fc4ff59e9755b950cdafaf3d70",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "image",
+          "type": "file",
+          "file": {
+            "defaultPublicAccess": true
+          }
+        },
+        "table": "messages"
+      }
+    }
+  ]
+}

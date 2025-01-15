@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import CustomDropDown from "../custom/CustomDropDown";
+import { Mail } from "lucide-react";
 
 export default function Navbar(props: any) {
   return (
@@ -17,7 +18,10 @@ export default function Navbar(props: any) {
             />
           </Link>
         </span>
-        <div className="align-middle justify-self-end mx-6">
+        <div className="flex flex-row align-middle justify-self-end mx-6 items-center space-x-6">
+          <Link href={"/chat/conversations"}>
+            <Mail color="#22c55e" />
+          </Link>
           <CustomDropDown session={props.session} />
         </div>
       </nav>

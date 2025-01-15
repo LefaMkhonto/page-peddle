@@ -1,0 +1,19 @@
+{
+  "id": "mig_ctv9l3tm9qvfkglo5s4g",
+  "parentID": "mig_ctv9kt5m9qvfkglo5s3g",
+  "checksum": "1:b69a5afe482bab259db4900721d5b29fc99951d4082f9b386bdfc63dd8e9c3f1",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "memberId",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "conversationMembers"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "mig_ctv9gqfu4vn5gjmcumg0",
+  "parentID": "mig_ctv9g0lm9qvfkglo5rp0",
+  "checksum": "1:059a22ed78787599e5f4e479eb95d1f9f21f69759b10150af5a90c9147f45dfb",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "user1",
+          "type": "link",
+          "link": {
+            "table": "nextauth_users"
+          }
+        },
+        "table": "friends"
+      }
+    }
+  ]
+}

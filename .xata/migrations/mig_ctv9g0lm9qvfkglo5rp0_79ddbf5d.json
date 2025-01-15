@@ -1,0 +1,12 @@
+{
+  "id": "mig_ctv9g0lm9qvfkglo5rp0",
+  "parentID": "mig_ct9di4e1ccglq2sph2g0",
+  "checksum": "1:79ddbf5d133968146535ae85382cb8441fbde66fc5be082d8d024d1d12c385a8",
+  "operations": [
+    {
+      "addTable": {
+        "table": "friends"
+      }
+    }
+  ]
+}

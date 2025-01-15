@@ -1,0 +1,13 @@
+{
+  "id": "mig_ctv9j4nu4vn5gjmcumh0",
+  "parentID": "mig_ctv9j15m9qvfkglo5s00",
+  "checksum": "1:23ea6031432376fff595b4b0041694b774a030db65cdfcaa197e7faed1a492eb",
+  "operations": [
+    {
+      "renameTable": {
+        "newName": "messages",
+        "oldName": "message"
+      }
+    }
+  ]
+}

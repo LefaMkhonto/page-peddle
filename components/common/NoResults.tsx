@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Button } from "../ui/button";
 
 interface NoResultsProps {
-  page: "search" | "wishlist" | "boughtBooks" | "soldBooks";
+  page: "search" | "wishlist" | "boughtBooks" | "soldBooks" | "chat";
   isbn?: string | null;
   varsity?: string | null;
 }
@@ -47,6 +47,15 @@ export default function NoResults(props: NoResultsProps) {
             <h1>You currently have not uploaded any books</h1>
             <h1>
               <Link href={"/uploadBooks"}>Upload your book</Link>
+            </h1>
+          </div>
+        )}
+        {props.page === "chat" && (
+          <div>
+            <h1>You dont have any active conversations</h1>
+            <h1>
+              Order a book through out platform to begin a conversation with a
+              seller
             </h1>
           </div>
         )}

@@ -1,0 +1,13 @@
+{
+  "id": "mig_cu3os4uit2kpi5f2gan0",
+  "parentID": "mig_cu32nsj0dno3bog109e0",
+  "checksum": "1:dce8ddb675e9e1161039101984b53e7f55468df7fbc8ada6881a86d7d0b762b7",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "image",
+        "table": "messages"
+      }
+    }
+  ]
+}

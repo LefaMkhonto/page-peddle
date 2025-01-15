@@ -1,0 +1,16 @@
+{
+  "id": "mig_ctv9kalm9qvfkglo5s20",
+  "parentID": "mig_ctv9k0tm9qvfkglo5s10",
+  "checksum": "1:ea50f86fdde6760572783aad0988cfe9f642897dc0c74807c21aba665ee7ca3f",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "content",
+          "type": "multiple"
+        },
+        "table": "messages"
+      }
+    }
+  ]
+}
