@@ -1,0 +1,19 @@
+{
+  "id": "mig_ctv9ms5m9qvfkglo5sag",
+  "parentID": "mig_ctv9ltlm9qvfkglo5s6g",
+  "checksum": "1:02efde4c3e11398e3805ee5de73987130d4b9cc1d42df9d4be80589dc416f10e",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "conversationId",
+          "type": "link",
+          "link": {
+            "table": "conversations"
+          }
+        },
+        "table": "friends"
+      }
+    }
+  ]
+}

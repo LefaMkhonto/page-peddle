@@ -61,11 +61,6 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/faq" className="text-white hover:underline">
-                FAQ
-              </Link>
-            </li>
-            <li>
               <Link
                 href="/safetyPrecautions"
                 className="text-white hover:underline"
@@ -82,16 +77,11 @@ export default function Footer() {
           <ul className="space-y-2">
             <li>
               <a
-                href="mailto:support@pagepeddle.com"
+                href="mailto:support@pagepeddle.co.za"
                 className="text-white hover:underline"
               >
                 Email Us
               </a>
-            </li>
-            <li>
-              <Link href="/feedback" className="text-white hover:underline">
-                socials
-              </Link>
             </li>
           </ul>
         </div>

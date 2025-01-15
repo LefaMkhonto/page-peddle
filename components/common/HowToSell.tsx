@@ -25,7 +25,7 @@ const cardContent = [
     image: "/three.svg",
     title: "Communicate",
     content:
-      "Communicate with the student via email about the payment and delivery of the book.",
+      "Communicate with the student the in-built messaging feature about the payment and delivery of the book.",
     alt: "Two students interacting",
   },
   {

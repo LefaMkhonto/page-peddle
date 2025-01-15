@@ -220,11 +220,39 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                 <FormItem>
                   <FormLabel>ISBN</FormLabel>
                   <FormControl>
-                    <Input placeholder="ISBN" {...field} />
+                    <div className="flex space-x-2">
+                      {" "}
+                      <Input placeholder="ISBN" {...field} />
+                      <Popover>
+                        <PopoverTrigger>
+                          <Info color="#22c55e" />
+                        </PopoverTrigger>
+                        <PopoverContent className="ring-1 ring-black m-4">
+                          <div className="space-y-2">
+                            <h2 className="font-bold">Book not found error</h2>
+                            <div className="py-2">
+                              <p className="text-xs text-gray-700">
+                                If you have typed in the correct ISBN and you
+                                still get an error; please email us at{" "}
+                                <a
+                                  href="mailto:support@pagepeddle.co.za"
+                                  className="hover:underline"
+                                >
+                                  support@pagepeddle.co.za
+                                </a>{" "}
+                                with the ISBN number and the title of the book
+                                you want to upload.
+                              </p>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                   </FormControl>
+
                   <FormDescription>
                     Type in the 13 or 10 digit ISBN number found at the back of
-                    the book.
+                    the book. No spaces or dashes.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -480,6 +508,8 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                 src={croppedImage}
                 alt="Cropped Preview"
                 className="rounded border p-2 justify-self-center items-center"
+                width={400}
+                height={400}
               />
             </div>
           )}

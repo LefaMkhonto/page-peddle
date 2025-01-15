@@ -7,6 +7,7 @@ module.exports = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "us-east-1.storage.xata.sh" },
+      { protocol: "https", hostname: "us-east-1.xata.sh" },
     ],
   },
   reactStrictMode: true,

@@ -25,6 +25,10 @@ const tables = [
       { column: "user_id", table: "Book" },
       { column: "user_id", table: "orders" },
       { column: "wishlister", table: "wishlist" },
+      { column: "user1", table: "friends" },
+      { column: "user2", table: "friends" },
+      { column: "senderId", table: "messages" },
+      { column: "memberId", table: "conversationMembers" },
     ],
   },
   {
@@ -137,6 +141,60 @@ const tables = [
       { name: "wishlister", type: "link", link: { table: "nextauth_users" } },
     ],
   },
+  {
+    name: "friends",
+    columns: [
+      { name: "user1", type: "link", link: { table: "nextauth_users" } },
+      { name: "user2", type: "link", link: { table: "nextauth_users" } },
+      {
+        name: "conversationId",
+        type: "link",
+        link: { table: "conversations" },
+      },
+    ],
+  },
+  {
+    name: "conversations",
+    columns: [
+      { name: "name", type: "text" },
+      { name: "lastMessageId", type: "link", link: { table: "messages" } },
+    ],
+    revLinks: [
+      { column: "conversationId", table: "messages" },
+      { column: "conversationId", table: "conversationMembers" },
+      { column: "conversationId", table: "friends" },
+    ],
+  },
+  {
+    name: "messages",
+    columns: [
+      { name: "senderId", type: "link", link: { table: "nextauth_users" } },
+      {
+        name: "conversationId",
+        type: "link",
+        link: { table: "conversations" },
+      },
+      { name: "type", type: "text" },
+      { name: "content", type: "multiple" },
+      { name: "image", type: "file", file: { defaultPublicAccess: true } },
+    ],
+    revLinks: [
+      { column: "lastSeenMessage", table: "conversationMembers" },
+      { column: "lastMessageId", table: "conversations" },
+    ],
+  },
+  {
+    name: "conversationMembers",
+    columns: [
+      { name: "memberId", type: "link", link: { table: "nextauth_users" } },
+      {
+        name: "conversationId",
+        type: "link",
+        link: { table: "conversations" },
+      },
+      { name: "lastSeenMessage", type: "link", link: { table: "messages" } },
+    ],
+  },
 ] as const;
 
 export type SchemaTables = typeof tables;
@@ -177,6 +235,18 @@ export type PasswordResetTokenRecord = PasswordResetToken & XataRecord;
 export type Wishlist = InferredTypes["wishlist"];
 export type WishlistRecord = Wishlist & XataRecord;
 
+export type Friends = InferredTypes["friends"];
+export type FriendsRecord = Friends & XataRecord;
+
+export type Conversations = InferredTypes["conversations"];
+export type ConversationsRecord = Conversations & XataRecord;
+
+export type Messages = InferredTypes["messages"];
+export type MessagesRecord = Messages & XataRecord;
+
+export type ConversationMembers = InferredTypes["conversationMembers"];
+export type ConversationMembersRecord = ConversationMembers & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -189,6 +259,10 @@ export type DatabaseSchema = {
   Schools: SchoolsRecord;
   PasswordResetToken: PasswordResetTokenRecord;
   wishlist: WishlistRecord;
+  friends: FriendsRecord;
+  conversations: ConversationsRecord;
+  messages: MessagesRecord;
+  conversationMembers: ConversationMembersRecord;
 };
 
 const DatabaseClient = buildClient();

@@ -1,0 +1,19 @@
+{
+  "id": "mig_ctv9nalm9qvfkglo5sbg",
+  "parentID": "mig_ctv9ms5m9qvfkglo5sag",
+  "checksum": "1:a36d468aeabd8d3b37118572236523c52605ab09b16c3a97a2bc2e34a4ebdab4",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "lastMessageId",
+          "type": "link",
+          "link": {
+            "table": "messages"
+          }
+        },
+        "table": "conversations"
+      }
+    }
+  ]
+}

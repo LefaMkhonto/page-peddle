@@ -35,12 +35,14 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const seller = userid ? await xata.db.nextauth_users.read(userid) : null;
 
   const imageSrc = record?.picture && record.picture[0]?.url;
+
   return (
     <div className="flex flex-col justify-center min-h-screen items-center bg-white">
       <Navbar session={session} />
       <div>
         <BookInformation
           userID={dbUser?.id}
+          sellerID={seller?.id}
           bookID={record?.id}
           name={record?.name}
           isbn={record?.isbn}

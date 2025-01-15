@@ -41,6 +41,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
       <div>
         <BookInformation
           userID={dbUser?.id}
+          sellerID={seller?.id}
           bookID={record?.id}
           name={record?.name}
           isbn={record?.isbn}

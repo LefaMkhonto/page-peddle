@@ -1,0 +1,16 @@
+{
+  "id": "mig_ctv9ig5m9qvfkglo5rug",
+  "parentID": "mig_ctv9hplm9qvfkglo5rtg",
+  "checksum": "1:9f3f52ad8031af9de468d3df68e060a7fd27bd34fe1daf68efd4630f0d7bce41",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "name",
+          "type": "text"
+        },
+        "table": "conversations"
+      }
+    }
+  ]
+}

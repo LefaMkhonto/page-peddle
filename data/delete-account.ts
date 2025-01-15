@@ -23,7 +23,7 @@ export const deleteAccount = async (email: string) => {
 
       // Extract book IDs to delete them
       if (books) {
-        const bookIds = books.map((book) => book.id);
+        const bookIds = books.map((book: any) => book.id);
         await xata.db.Book.delete(bookIds);
       }
 
