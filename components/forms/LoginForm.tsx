@@ -74,6 +74,7 @@ export default function LoginForm(props: LoginFormProps) {
             }),
           });
         }
+
         setSuccess(validationResponse.success);
       } else if (validationResponse.success) {
         const signinResponse = await signIn("credentials", {
@@ -83,6 +84,20 @@ export default function LoginForm(props: LoginFormProps) {
         });
 
         if (signinResponse && !signinResponse.error) {
+          if (user?.first_time === true) {
+            await fetch(`/api/welcome`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: values.Email.toLowerCase(),
+                firstName: user.name,
+              }),
+            });
+
+            await xata.db.nextauth_users.update(user.id, {
+              first_time: false,
+            });
+          }
           setSuccess("Successful login");
           router.push("/");
         } else {

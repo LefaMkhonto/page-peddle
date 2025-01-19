@@ -30,7 +30,7 @@ const cardContent = [
   {
     id: 4,
     image: "/Four.svg",
-    title: "Pay and recieve",
+    title: "Pay and receive",
     content:
       "Afterwards meet up with the seller and recieve your book after paying for your book and giving the seller your delivery code.",
     alt: "Two students interacting",

@@ -10,7 +10,7 @@ export default function EmailFooter() {
     <Section>
       <Row>
         <Column colSpan={4}>
-          {
+          {/* {
             // would be great to replace this with a standalone pp logo
           }
           <Img
@@ -19,7 +19,7 @@ export default function EmailFooter() {
             // src="https://react.email/static/logo-without-background.png"
             height="28"
             src={"/PPLogo(black).svg"}
-          />
+          /> */}
           <Text className="my-[8px] text-[12px] font-semibold leading-[24px] text-gray-900">
             PagePeddle
           </Text>
