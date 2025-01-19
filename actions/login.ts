@@ -18,17 +18,14 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
     const { Email, Password } = validatedFields.data;
     if (user && !user?.emailVerified) {
       const verificationToken = await generateVerificationToken(Email);
-      await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            token: verificationToken.token,
-            email: Email.toLowerCase(),
-          }),
-        }
-      );
+      await fetch(`/api/sendVerificationEmail`, {
+        method: "POST",
+        // headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: verificationToken.token,
+          email: Email.toLowerCase(),
+        }),
+      });
       return { success: "Confirmation email sent" };
     } else if (user && user.password) {
       const passwordsMatch = await bcrypt.compare(Password, user.password);
