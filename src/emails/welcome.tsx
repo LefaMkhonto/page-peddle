@@ -36,7 +36,7 @@ export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => (
         <Container style={container}>
           <Img
             // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
-            src={`${baseUrl}/cJJryfkm/Logo-draft.png`}
+            src={`${process.env.NEXT_PUBLIC_BASE_URL}/Logo-draft.png`}
             width="150"
             alt="PagePeddle Logo"
             style={logo}

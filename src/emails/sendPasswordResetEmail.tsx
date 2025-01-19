@@ -36,7 +36,7 @@ export const sendPasswordResetEmail = ({
         <Container style={container}>
           <Img
             // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
-            src={`${baseUrl}/cJJryfkm/Logo-draft.png`}
+            src={`${process.env.NEXT_PUBLIC_BASE_URL}/Logo-draft.png`}
             width="150"
             alt="PagePeddle Logo"
             style={logo}
@@ -50,7 +50,11 @@ export const sendPasswordResetEmail = ({
               <Link
                 // style={link}
                 className=" text-[#16a34a] underline"
-                href={"http://localhost:3000/new-verification?token=" + token}
+                href={
+                  process.env.NEXT_PUBLIC_BASE_URL +
+                  "/new-verification?token=" +
+                  token
+                }
               >
                 Click here to reset your password
               </Link>

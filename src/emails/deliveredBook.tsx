@@ -49,7 +49,7 @@ export const deliveredBookEmail = ({
       <Body style={main}>
         <Container style={container}>
           <Img
-            src={`${baseUrl}/cJJryfkm/Logo-draft.png`}
+            src={`${process.env.NEXT_PUBLIC_BASE_URL}/Logo-draft.png`}
             width="160"
             alt="PagePeddle Logo"
             style={logo}

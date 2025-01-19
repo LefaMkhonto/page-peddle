@@ -31,6 +31,7 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
       password: hashedPassword,
       name: Name,
       surname: Surname,
+      first_time: true,
     });
 
     const verificationToken = await generateVerificationToken(Email);
