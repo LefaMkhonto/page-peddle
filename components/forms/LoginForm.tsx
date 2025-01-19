@@ -22,6 +22,8 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
+import { getXataClient } from "@/src/xata";
+import { generateVerificationToken } from "@/lib/tokens";
 
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
@@ -29,6 +31,8 @@ import { EyeOff } from "lucide-react";
 interface LoginFormProps {
   firstName: string | null | undefined;
 }
+
+const xata = getXataClient();
 
 export default function LoginForm(props: LoginFormProps) {
   const router = useRouter();
@@ -52,8 +56,24 @@ export default function LoginForm(props: LoginFormProps) {
 
     startTransition(async () => {
       const validationResponse = await validateLogin(values);
+      const user = await xata.db.nextauth_users
+        .filter({ email: values.Email.toLowerCase() })
+        .getFirst();
 
       if (validationResponse.success === "Confirmation email sent") {
+        if (user && !user?.emailVerified) {
+          const verificationToken = await generateVerificationToken(
+            values.Email
+          );
+          await fetch(`/api/sendVerificationEmail`, {
+            method: "POST",
+            // headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              token: verificationToken.token,
+              email: values.Email.toLowerCase(),
+            }),
+          });
+        }
         setSuccess(validationResponse.success);
       } else if (validationResponse.success) {
         const signinResponse = await signIn("credentials", {
