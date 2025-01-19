@@ -34,6 +34,21 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
       const passwordsMatch = await bcrypt.compare(Password, user.password);
 
       if (passwordsMatch) {
+        if (user?.first_time === true) {
+          await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/welcome`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: Email.toLowerCase(),
+              firstName: user.name,
+            }),
+          });
+
+          await xata.db.nextauth_users.update(user.id, {
+            first_time: false,
+          });
+        }
+
         return {
           success: true,
           email: Email.toLowerCase(),

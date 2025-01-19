@@ -18,7 +18,7 @@ export default function EmailFooter() {
             // height="42"
             // src="https://react.email/static/logo-without-background.png"
             height="28"
-            src={`${baseUrl}/3JVk5yQ5/standalone-logo-draft.png`}
+            src={"/PPLogo(black).svg"}
           />
           <Text className="my-[8px] text-[12px] font-semibold leading-[24px] text-gray-900">
             PagePeddle
@@ -30,7 +30,7 @@ export default function EmailFooter() {
           </Text>
         </Column>
         <Column align="left" className="table-cell align-bottom">
-          <Row className="table-cell h-[44px] w-[56px] align-bottom">
+          {/* <Row className="table-cell h-[44px] w-[56px] align-bottom">
             <Column className="pr-[8px]">
               <Link href="#">
                 <Img
@@ -61,16 +61,21 @@ export default function EmailFooter() {
                 />
               </Link>
             </Column>
-          </Row>
+          </Row> */}
           <Row>
             <Text className="my-[8px] underline text-[12px] font-semibold leading-[24px] ">
-              <Link className="text-gray-500" href="#">
+              <Link className="text-gray-500" href="/privacy-policy">
                 Privacy Policy
               </Link>
             </Text>
             <Text className="mb-[0px] underline mt-[4px] text-[12px] font-semibold leading-[24px] text-gray-500">
-              <Link className="text-gray-500" href="#">
-                Help Center
+              <Link className="text-gray-500" href="/terms-of-service">
+                Terms of Service
+              </Link>
+            </Text>
+            <Text className="mb-[0px] underline mt-[4px] text-[12px] font-semibold leading-[24px] text-gray-500">
+              <Link className="text-gray-500" href="/cookie-policy">
+                Cookie Policy
               </Link>
             </Text>
           </Row>

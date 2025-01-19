@@ -1,0 +1,16 @@
+{
+  "id": "mig_cu5m5pgbn5466o07l0h0",
+  "parentID": "mig_cu3os9mit2kpi5f2gao0",
+  "checksum": "1:6850e765c5c6cfb66e2841ae1acb16a8b1cf4f315f601f40b4c85a4d2ae6baa0",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "first_time",
+          "type": "bool"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}
