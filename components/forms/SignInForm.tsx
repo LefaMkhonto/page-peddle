@@ -24,6 +24,7 @@ import { useTransition, useState } from "react";
 import { getXataClient } from "@/src/xata";
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
+import { generateVerificationToken } from "@/lib/tokens";
 
 const xata = getXataClient();
 
@@ -47,10 +48,30 @@ export default function SignInForm() {
     setError("");
     setSuccess("");
 
-    startTransition(() => {
-      signin(values).then((data) => {
+    startTransition(async () => {
+      signin(values).then(async (data) => {
         setError(data.error);
-        setSuccess(data.success);
+
+        const user = await xata.db.nextauth_users
+          .filter({ email: values.Email.toLowerCase() })
+          .getFirst();
+
+        if (data.success === "Confirmation email sent") {
+          if (user && !user?.emailVerified) {
+            const verificationToken = await generateVerificationToken(
+              values.Email
+            );
+            await fetch(`/api/sendVerificationEmail`, {
+              method: "POST",
+              // headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                token: verificationToken.token,
+                email: values.Email.toLowerCase(),
+              }),
+            });
+          }
+          setSuccess(data.success);
+        }
       });
     });
   }
