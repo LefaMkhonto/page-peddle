@@ -63,7 +63,7 @@ export default function AccountDetails(props: AccountDetailsProps) {
               asChild
               className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
             >
-              <Link href="/accountDetails/changeUsername">Change</Link>
+              <Link href="/account-details/change-username">Change</Link>
             </Button>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function AccountDetails(props: AccountDetailsProps) {
               asChild
               className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
             >
-              <Link href="/accountDetails/changeEmail">Change</Link>
+              <Link href="/account-details/change-email">Change</Link>
             </Button>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function AccountDetails(props: AccountDetailsProps) {
             className="border-red-600 text-red-600 hover:bg-red-100 w-full"
             onClick={() => {
               signOut();
-              router.push("/");
+              router.push("/logout");
             }}
           >
             Logout

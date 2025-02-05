@@ -2,15 +2,12 @@
 
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Link, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function SellBooks() {
   const router = useRouter();
-
-  const handleClick = () => {
-    router.push("/uploadBooks");
-  };
 
   return (
     <div className="flex flex-col items-center  max-w-[500px] p-6 md:p-12">
@@ -23,12 +20,12 @@ export default function SellBooks() {
           with your customer to complete the transaction.
         </p>
         <div className="flex justify-self-center">
-          <Button
-            className="rounded-sm bg-green-600 hover:bg-green-400  "
-            onClick={handleClick}
-          >
-            Upload Book
-          </Button>
+          <Link href="/upload-books">
+            {" "}
+            <Button className="rounded-sm bg-green-600 hover:bg-green-400  ">
+              Upload Book
+            </Button>
+          </Link>
         </div>
       </div>
     </div>

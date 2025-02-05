@@ -1,25 +1,21 @@
-"use server";
-
-import Navbar from "@/components/common/Navbar";
-import SellBooksForm from "@/components/forms/SellBooksForm";
+import { Metadata } from "next";
+import ChangeUsernameForm from "@/components/forms/changeUsernameForm";
 import { getXataClient } from "@/src/xata";
 import { authConfig } from "@/lib/auth";
 import { getServerSession } from "next-auth";
-import {
-  redirect,
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
-import Link from "next/link";
-
+import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
+import Link from "next/link";
 import { ChevronLeftCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 const xata = getXataClient();
 
-export default async function Page() {
+export const metadata: Metadata = {
+  title: "Change Username",
+};
+
+export default async function ResetPage() {
   const session = await getServerSession(authConfig);
   const dbUser = await xata.db.nextauth_users
     .filter({
@@ -36,13 +32,12 @@ export default async function Page() {
   if (!dbUser) {
     return redirect("/logout");
   }
-
   return (
-    <div className="flex flex-col justify-center items-center min-h-screen bg-white ">
+    <div className="flex flex-col justify-center min-h-screen items-center bg-white">
       <Navbar session={session} />
-      <div className="flex flex-col justify-center items-center gap-y-5 mt-6 md:mt-12 mb-6">
-        <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
-          <Link href={"/"}>
+      <div className="flex flex-col justify-center gap-y-5 mt-6 md:mt-12 mb-6 max-w-[700px]">
+        <div className="flex items-center gap-4 max-w-[700px] w-full px-4  justify-between">
+          <Link href={"/accountDetails"}>
             <div className="flex-shrink-0">
               <ChevronLeftCircle
                 className="w-15 h-15"
@@ -52,16 +47,16 @@ export default async function Page() {
             </div>
           </Link>
           <h1 className="text-3xl font-extrabold flex-grow ">
-            Upload your Book to sell
+            Change Username
           </h1>
         </div>
-        <p className="max-w-[700px]  px-4">
-          Complete the form below to upload your book onto PagePeddle, to be
-          able to sell your book to another student.
-        </p>
-      </div>
-      <div className="mb-12 ">
-        <SellBooksForm userId={dbUser?.id} />
+        <div>
+          <ChangeUsernameForm
+            name={dbUser?.name}
+            surname={dbUser?.surname}
+            id={dbUser?.id}
+          />
+        </div>
       </div>
       <div className="flex-grow"></div>
       <Footer />

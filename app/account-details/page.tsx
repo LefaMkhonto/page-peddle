@@ -1,17 +1,20 @@
-"use server";
-
-import { getXataClient } from "@/src/xata";
-import BoughtBooksInfo from "@/components/common/BoughtBooksInfo";
+import { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
+import { getXataClient } from "@/src/xata";
+import AccountDetails from "@/components/common/AccountDetails";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
 import Navbar from "@/components/common/Navbar";
 import Link from "next/link";
+import Footer from "@/components/common/Footer";
 import { ChevronLeftCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Footer from "@/components/common/Footer";
 const xata = getXataClient();
+
+export const metadata: Metadata = {
+  title: "Account Details",
+};
 
 export default async function Page() {
   const session = await getServerSession(authConfig);
@@ -31,10 +34,10 @@ export default async function Page() {
     return redirect("/logout");
   }
   return (
-    <div className="flex flex-col justify-center items-center bg-white">
+    <div className="flex flex-col justify-center min-h-screen items-center bg-white">
       <Navbar session={session} />
-      <div className="flex flex-col justify-center items-center gap-y-4 mt-6 md:mt-12 md:mb-4">
-        <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
+      <div className="flex flex-col justify-center gap-y-5 mt-6 md:mt-12 mb-6 max-w-[700px]">
+        <div className="flex items-center gap-4 max-w-[700px] w-full px-4  justify-between">
           <Link href={"/"}>
             <div className="flex-shrink-0">
               <ChevronLeftCircle
@@ -44,15 +47,17 @@ export default async function Page() {
               />
             </div>
           </Link>
-          <h1 className="text-3xl font-extrabold flex-grow">Ordered books</h1>
+          <h1 className="text-3xl font-extrabold flex-grow ">
+            Account Details
+          </h1>
         </div>
-        <p className="max-w-[700px] px-4">
-          These are books that you have either ordered or books that you have
-          bought.
-        </p>
-      </div>
-      <div className="mb-6 md:mb-12">
-        <BoughtBooksInfo email={session?.user?.email} />
+        <div>
+          <AccountDetails
+            email={dbUser?.email}
+            name={dbUser?.name}
+            surname={dbUser?.surname}
+          />
+        </div>
       </div>
       <div className="flex-grow"></div>
       <Footer />

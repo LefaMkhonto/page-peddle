@@ -1,5 +1,4 @@
-"use server";
-
+import { Metadata } from "next";
 import { getXataClient } from "@/src/xata";
 import SellBooksInfo from "@/components/common/SellBooksInfo";
 import { getServerSession } from "next-auth";
@@ -11,6 +10,10 @@ import { ChevronLeftCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/common/Footer";
 const xata = getXataClient();
+
+export const metadata: Metadata = {
+  title: "Sold Books",
+};
 
 export default async function Page() {
   const session = await getServerSession(authConfig);

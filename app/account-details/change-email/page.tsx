@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import { getXataClient } from "@/src/xata";
 import { authConfig } from "@/lib/auth";
 import { getServerSession } from "next-auth";
@@ -9,6 +10,10 @@ import { ChevronLeftCircle } from "lucide-react";
 import Footer from "@/components/common/Footer";
 
 const xata = getXataClient();
+
+export const metadata: Metadata = {
+  title: "Change Email",
+};
 
 export default async function Page() {
   const session = await getServerSession(authConfig);

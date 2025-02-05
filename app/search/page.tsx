@@ -1,5 +1,4 @@
-"use server";
-
+import { Metadata } from "next";
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
 import SearchPage from "@/components/common/SearchPage";
@@ -9,6 +8,10 @@ import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
 import Footer from "@/components/common/Footer";
 const xata = getXataClient();
+
+export const metadata: Metadata = {
+  title: "Search",
+};
 
 export default async function Page() {
   const session = await getServerSession(authConfig);
