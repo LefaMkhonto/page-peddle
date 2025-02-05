@@ -1,14 +1,31 @@
-"use server";
-
 import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
 import BookInformation from "@/components/common/BookInformation";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
 import Footer from "@/components/common/Footer";
+import { Metadata } from "next";
+import { cache } from "react";
 const xata = getXataClient();
+
+const getRecord = cache(async (postId: string) => {
+  const record = await xata.db.Book.read(postId);
+  return record;
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const record = await getRecord(params.slug);
+  return {
+    title: `${record?.name} - Wishlist`,
+    description: record?.description,
+  };
+}
 
 export default async function Page({ params }: { params: { slug: string } }) {
   const session = await getServerSession(authConfig);
@@ -28,7 +45,12 @@ export default async function Page({ params }: { params: { slug: string } }) {
     return redirect("/logout");
   }
 
-  const record = await xata.db.Book.read(params.slug);
+  const record = await getRecord(params.slug);
+
+  if (!record) {
+    notFound();
+  }
+
   const schoolid = record?.school_id;
   const school = schoolid ? await xata.db.Schools.read(schoolid) : null;
   const userid = record?.user_id;

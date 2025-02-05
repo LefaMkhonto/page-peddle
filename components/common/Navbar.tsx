@@ -7,10 +7,10 @@ export default function Navbar(props: any) {
   return (
     <div className="w-full filter drop-shadow-md">
       <nav className="h-[100px] bg-white w-full sticky top-0 flex justify-between items-center">
-        <span>
+        <span className="mx-1 sm:mx-6">
           <Link href={"/"}>
             <Image
-              src={"/PPLogo.svg"}
+              src={"/PPLogo.png"}
               alt="PagePeddle logo"
               width={170}
               height={96.62}

@@ -6,9 +6,12 @@ import { TooltipProvider } from "@radix-ui/react-tooltip";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Trade and Exchange Textbooks Easily",
+  title: { default: "PagePeddle", template: "%s - PagePeddle" },
   description:
     "PagePeddle is the ultimate platform for students to buy, sell, and trade textbooks seamlessly. Connect with peers, find affordable books, and save money on your studies. Join today to simplify your textbook experience!",
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({

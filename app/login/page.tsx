@@ -1,10 +1,13 @@
-"use server";
-
+import { Metadata } from "next";
 import { redirect, useRouter } from "next/navigation";
 import { getXataClient } from "@/src/xata";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import LoginForm from "@/components/forms/LoginForm";
+
+export const metadata: Metadata = {
+  title: "Login",
+};
 
 const xata = getXataClient();
 export default async function Home() {

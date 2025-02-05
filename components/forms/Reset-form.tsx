@@ -120,7 +120,7 @@ export default function ResetForm() {
             </FormDescription>
             <FormDescription>
               If you do not have an account.
-              <a href="/signin" className="underline text-black">
+              <a href="/sign-up" className="underline text-black">
                 Create an Account
               </a>
             </FormDescription>

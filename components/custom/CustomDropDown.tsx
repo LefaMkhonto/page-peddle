@@ -22,17 +22,17 @@ export default function CustomDropDown(props: any) {
           Menu
         </DropdownMenuTrigger>
         <DropdownMenuContent className="mr-3">
-          <Link href={"/boughtBooks"}>
+          <Link href={"/ordered-books"}>
             <DropdownMenuItem>Ordered Books</DropdownMenuItem>
           </Link>
-          <Link href={"/sellingBooks"}>
+          <Link href={"/uploaded-books"}>
             <DropdownMenuItem>Uploaded Books</DropdownMenuItem>
           </Link>
           <Link href={"/wishlist"}>
             <DropdownMenuItem>Wishlist</DropdownMenuItem>
           </Link>
           {props.session && (
-            <Link href={"/accountDetails"}>
+            <Link href={"/account-details"}>
               <DropdownMenuItem className="font-bold">
                 Account Details
               </DropdownMenuItem>

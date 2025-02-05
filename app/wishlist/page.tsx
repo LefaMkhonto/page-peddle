@@ -1,5 +1,4 @@
-"use server";
-
+import { Metadata } from "next";
 import { getXataClient } from "@/src/xata";
 import Wishlist from "@/components/common/Wishlist";
 import { getServerSession } from "next-auth";
@@ -12,6 +11,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/common/Footer";
 const xata = getXataClient();
+
+export const metadata: Metadata = {
+  title: "Wishlist",
+};
 
 export default async function Page() {
   const session = await getServerSession(authConfig);

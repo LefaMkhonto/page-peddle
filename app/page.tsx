@@ -4,12 +4,12 @@ import SellBooks from "@/components/common/SellBooks";
 import WhyPPCarousel from "@/components/common/Carousel";
 import HowToSell from "@/components/common/HowToSell";
 import HowToBuy from "@/components/common/HowToBuy";
-
 import { getXataClient } from "@/src/xata";
 import { authConfig } from "@/lib/auth";
 import { getServerSession } from "next-auth";
 import Footer from "@/components/common/Footer";
 import { CustomCarousalHeading } from "@/components/custom/CustomHeadingCarousal";
+import { Metadata } from "next";
 
 const xata = getXataClient();
 

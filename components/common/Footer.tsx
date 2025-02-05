@@ -9,7 +9,7 @@ export default function Footer() {
         <div>
           <Link href={"/"}>
             <Image
-              src={"/PPLogo(black).svg"}
+              src={"/PPLogo(black).png"}
               alt="PagePeddle logo"
               width={170}
               height={96.62}
@@ -35,7 +35,7 @@ export default function Footer() {
                 href="/terms-of-service"
                 className="text-white hover:underline"
               >
-                Terms of Service/Use
+                Terms of Service
               </Link>
             </li>
             <li>
