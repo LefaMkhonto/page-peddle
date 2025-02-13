@@ -319,8 +319,11 @@ export default function BookInformation(props: BookInformationProps) {
           <Separator className="bg-black" />
           <h1 className="font-bold text-2xl">Just some safety</h1>
           <p className="font-bold text-md">
-            Pleade read our safety guidelines for your safety, before purchasing
-            the book{" "}
+            Pleade read our{" "}
+            <Link href={"/safety-precautions"} className="underline">
+              safety guidelines
+            </Link>{" "}
+            for your safety, before purchasing the book{" "}
           </p>
         </div>
       </div>
