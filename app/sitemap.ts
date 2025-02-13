@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
   const sellingBooksEntries = posts.map((post) => ({
-    url: `${process.env.NEXT_PUBLIC_BASE_URL}/sellingBooks/${post.id}`,
+    url: `${process.env.NEXT_PUBLIC_BASE_URL}/uploaded-books/${post.id}`,
     lastModified: post.xata.updatedAt,
     // changeFrequency: "weekly",
     priority: 0.6,
@@ -41,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
   const boughtBooksEntries = posts.map((post) => ({
-    url: `${process.env.NEXT_PUBLIC_BASE_URL}/boughtBooks/${post.id}`,
+    url: `${process.env.NEXT_PUBLIC_BASE_URL}/ordered-books/${post.id}`,
     lastModified: post.xata.updatedAt,
     // changeFrequency: "weekly",
     priority: 0.6,
@@ -55,16 +55,46 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/uploadBooks`,
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/upload-books`,
       //   lastModified: new Date(),
       //   changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/sellingBooks`,
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/upload-books`,
+      //   lastModified: new Date(),
+      //   changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/privacy-policy`,
+      //   lastModified: new Date(),
+      //   changeFrequency: "monthly",
+      priority: 0.2,
+    },
+    {
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/terms-of-service`,
+      //   lastModified: new Date(),
+      //   changeFrequency: "monthly",
+      priority: 0.2,
+    },
+    {
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/cookie-policy`,
+      //   lastModified: new Date(),
+      //   changeFrequency: "monthly",
+      priority: 0.2,
+    },
+    {
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/safety-precautions`,
       //   lastModified: new Date(),
       //   changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.3,
+    },
+    {
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/about-us`,
+      //   lastModified: new Date(),
+      //   changeFrequency: "weekly",
+      priority: 0.6,
     },
     {
       url: `${process.env.NEXT_PUBLIC_BASE_URL}/wishlist`,
@@ -79,25 +109,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
     {
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/boughtBooks`,
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/ordered-books`,
       //   lastModified: new Date(),
       //   changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/accountDetails`,
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/account-details`,
       //   lastModified: new Date(),
       //   changeFrequency: "weekly",
       priority: 0.5,
     },
     {
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/accountDetails/changeEmail`,
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/account-details/change-email`,
       //   lastModified: new Date(),
       //   changeFrequency: "weekly",
       priority: 0.5,
     },
     {
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/accountDetails/changeUsername`,
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/account-details/change-username`,
       //   lastModified: new Date(),
       //   changeFrequency: "weekly",
       priority: 0.5,
