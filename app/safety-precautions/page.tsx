@@ -32,8 +32,8 @@ export default function Page() {
         3. Safety Guidelines
       </h3>
       <p className="text-gray-700 mb-4">
-        - We strongly advise meeting in public spaces to ensure both parties'
-        safety during the transaction.
+        - We strongly advise meeting in public spaces to ensure both
+        parties&lsquo; safety during the transaction.
         <br />- Always exercise caution when arranging meetings or sharing
         personal information.
       </p>
@@ -50,8 +50,8 @@ export default function Page() {
         5. Book Availability
       </h3>
       <p className="text-gray-700 mb-4">
-        - Books listed as "ordered" will not be available for purchase by other
-        buyers until the transaction is canceled or completed.
+        - Books listed as &quot;ordered&quot; will not be available for purchase
+        by other buyers until the transaction is canceled or completed.
         <br />- Once a book has been delivered, it will no longer appear in the
         marketplace.
       </p>

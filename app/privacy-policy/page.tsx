@@ -8,10 +8,11 @@ const PrivacyPolicy = () => {
         Last updated February 04, 2025
       </p>
       <p className="mt-6">
-        This Privacy Notice for <strong>Page Peddle</strong> ("we", "us", or
-        "our"), describes how and why we might access, collect, store, use,
-        and/or share ("process") your personal information when you use our
-        services ("Services"), including when you:
+        This Privacy Notice for <strong>Page Peddle</strong> (&quot;we&quot;,
+        &quot;us&quot;, or &quot;our&quot;), describes how and why we might
+        access, collect, store, use, and/or share (&quot;process&quot;) your
+        personal information when you use our services (&quot;Services&quot;),
+        including when you:
       </p>
       <ul className="list-disc list-inside mt-3">
         <li>
@@ -126,7 +127,7 @@ const PrivacyPolicy = () => {
         <li>Email addresses</li>
         <li>Usernames</li>
         <li>Passwords</li>
-        <li>University ("varsity") information</li>
+        <li>University (&quot;varsity&quot;) information</li>
         <li>Sensitive Information. We do not process sensitive information.</li>
       </ul>
       <p className="mt-2">
@@ -163,7 +164,7 @@ const PrivacyPolicy = () => {
         associated with your usage, pages and files viewed, searches, and other
         actions you take such as which features you use), device event
         information (such as system activity, error reports (sometimes called
-        'crash dumps'), and hardware settings).
+        &lsquo;crash dumps&lsquo;), and hardware settings).
         <br></br>
         <br></br>
         Google API Our use of information received from Google APIs will adhere
@@ -234,14 +235,15 @@ const PrivacyPolicy = () => {
         <br></br>
         Vendors, Consultants, and Other Third-Party Service Providers. We may
         share your data with third-party vendors, service providers,
-        contractors, or agents ('third parties') who perform services for us or
-        on our behalf and require access to such information to do that work. We
-        have contracts in place with our third parties, which are designed to
-        help safeguard your personal information. This means that they cannot do
-        anything with your personal information unless we have instructed them
-        to do it. They will also not share your personal information with any
-        organisation apart from us. They also commit to protect the data they
-        hold on our behalf and to retain it for the period we instruct.
+        contractors, or agents (&lsquo;third parties&lsquo;) who perform
+        services for us or on our behalf and require access to such information
+        to do that work. We have contracts in place with our third parties,
+        which are designed to help safeguard your personal information. This
+        means that they cannot do anything with your personal information unless
+        we have instructed them to do it. They will also not share your personal
+        information with any organisation apart from us. They also commit to
+        protect the data they hold on our behalf and to retain it for the period
+        we instruct.
         <br></br>
         <br></br>
         The categories of third parties we may share personal information with
@@ -401,8 +403,8 @@ const PrivacyPolicy = () => {
         process your personal information, which may be express and/or implied
         consent depending on the applicable law, you have the right to withdraw
         your consent at any time. You can withdraw your consent at any time by
-        contacting us by using the contact details provided in the section 'HOW
-        CAN YOU CONTACT US ABOUT THIS NOTICE?' below.
+        contacting us by using the contact details provided in the section
+        &lsquo;HOW CAN YOU CONTACT US ABOUT THIS NOTICE?&lsquo; below.
         <br></br>
         <br></br>
         However, please note that this will not affect the lawfulness of the
@@ -437,15 +439,16 @@ const PrivacyPolicy = () => {
       </h2>
       <p className="mt-2">
         Most web browsers and some mobile operating systems and mobile
-        applications include a Do-Not-Track ('DNT') feature or setting you can
-        activate to signal your privacy preference not to have data about your
-        online browsing activities monitored and collected. At this stage, no
-        uniform technology standard for recognising and implementing DNT signals
-        has been finalised. As such, we do not currently respond to DNT browser
-        signals or any other mechanism that automatically communicates your
-        choice not to be tracked online. If a standard for online tracking is
-        adopted that we must follow in the future, we will inform you about that
-        practice in a revised version of this Privacy Notice.
+        applications include a Do-Not-Track (&apos;DNT&apos;) feature or setting
+        you can activate to signal your privacy preference not to have data
+        about your online browsing activities monitored and collected. At this
+        stage, no uniform technology standard for recognising and implementing
+        DNT signals has been finalised. As such, we do not currently respond to
+        DNT browser signals or any other mechanism that automatically
+        communicates your choice not to be tracked online. If a standard for
+        online tracking is adopted that we must follow in the future, we will
+        inform you about that practice in a revised version of this Privacy
+        Notice.
       </p>
       <h2 className="text-2xl font-semibold mt-8">
         10. DO OTHER REGIONS HAVE SPECIFIC PRIVACY RIGHTS?
@@ -457,8 +460,8 @@ const PrivacyPolicy = () => {
         <br></br>
         At any time, you have the right to request access to or correction of
         your personal information. You can make such a request by contacting us
-        by using the contact details provided in the section 'HOW CAN YOU
-        REVIEW, UPDATE, OR DELETE THE DATA WE COLLECT FROM YOU?'
+        by using the contact details provided in the section &lsquo;HOW CAN YOU
+        REVIEW, UPDATE, OR DELETE THE DATA WE COLLECT FROM YOU?&lsquo;
         <br></br>
         <br></br>
         If you are unsatisfied with the manner in which we address any complaint
@@ -498,12 +501,12 @@ const PrivacyPolicy = () => {
         <br></br>
         <br></br>
         We may update this Privacy Notice from time to time. The updated version
-        will be indicated by an updated 'Revised' date at the top of this
-        Privacy Notice. If we make material changes to this Privacy Notice, we
-        may notify you either by prominently posting a notice of such changes or
-        by directly sending you a notification. We encourage you to review this
-        Privacy Notice frequently to be informed of how we are protecting your
-        information.
+        will be indicated by an updated &lsquo;Revised&lsquo; date at the top of
+        this Privacy Notice. If we make material changes to this Privacy Notice,
+        we may notify you either by prominently posting a notice of such changes
+        or by directly sending you a notification. We encourage you to review
+        this Privacy Notice frequently to be informed of how we are protecting
+        your information.
       </p>
       <h2 className="text-2xl font-semibold mt-8">
         12. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?

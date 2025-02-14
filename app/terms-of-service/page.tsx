@@ -13,17 +13,18 @@ export default function TermsOfUse() {
           AGREEMENT TO OUR LEGAL TERMS
         </h2>
         <p className="mt-2">
-          We are <strong>Pagepeddle</strong> ("Company," "we," "us," "our").
+          We are <strong>Pagepeddle</strong> (&quot;Company,&quot;
+          &quot;we,&quot; &quot;us,&quot; &quot;our&quot;).
           <br></br>
           <br></br>
           We operate , as well as any other related products and services that
-          refer or link to these legal terms (the "Legal Terms") (collectively,
-          the "Services").
+          refer or link to these legal terms (the &quot;Legal Terms&quot;)
+          (collectively, the &quot;Services&quot;).
           <br></br>
           <br></br>
           These Legal Terms constitute a legally binding agreement made between
-          you, whether personally or on behalf of an entity ("you"), and
-          Pagepeddle, concerning your access to and use of the Services. You
+          you, whether personally or on behalf of an entity (&quot;you&quot;),
+          and Pagepeddle, concerning your access to and use of the Services. You
           agree that by accessing the Services, you have read, understood, and
           agreed to be bound by all of these Legal Terms. IF YOU DO NOT AGREE
           WITH ALL OF THESE LEGAL TERMS, THEN YOU ARE EXPRESSLY PROHIBITED FROM
@@ -34,14 +35,14 @@ export default function TermsOfUse() {
           the Services from time to time are hereby expressly incorporated
           herein by reference. We reserve the right, in our sole discretion, to
           make changes or modifications to these Legal Terms at any time and for
-          any reason. We will alert you about any changes by updating the "Last
-          updated" date of these Legal Terms, and you waive any right to receive
-          specific notice of each such change. It is your responsibility to
-          periodically review these Legal Terms to stay informed of updates. You
-          will be subject to, and will be deemed to have been made aware of and
-          to have accepted, the changes in any revised Legal Terms by your
-          continued use of the Services after the date such revised Legal Terms
-          are posted.
+          any reason. We will alert you about any changes by updating the
+          &quot;Last updated&quot; date of these Legal Terms, and you waive any
+          right to receive specific notice of each such change. It is your
+          responsibility to periodically review these Legal Terms to stay
+          informed of updates. You will be subject to, and will be deemed to
+          have been made aware of and to have accepted, the changes in any
+          revised Legal Terms by your continued use of the Services after the
+          date such revised Legal Terms are posted.
         </p>
 
         <h2 className="text-2xl font-semibold mt-8">1. OUR SERVICES</h2>
@@ -66,25 +67,19 @@ export default function TermsOfUse() {
           We are the owner or the licensee of all intellectual property rights
           in our Services, including all source code, databases, functionality,
           software, website designs, audio, video, text, photographs, and
-          graphics in the Services (collectively, the "Content"), as well as the
-          trademarks, service marks, and logos contained therein (the "Marks").
+          graphics in the Services (collectively, the &quot;Content&quot;), as
+          well as the trademarks, service marks, and logos contained therein
+          (the &quot;Marks&quot;).
           <br></br>
           <br></br>
-          We are the owner or the licensee of all intellectual property rights
-          in our Services, including all source code, databases, functionality,
-          software, website designs, audio, video, text, photographs, and
-          graphics in the Services (collectively, the "Content"), as well as the
-          trademarks, service marks, and logos contained therein (the "Marks").
-          <br></br>
-          <br></br>
-          The Content and Marks are provided in or through the Services "AS IS"
-          for your personal, non-commercial use or internal business purpose
-          only. Your use of our Services
+          The Content and Marks are provided in or through the Services &quot;AS
+          IS&quot; for your personal, non-commercial use or internal business
+          purpose only. Your use of our Services
           <br></br>
           <br></br>
           Subject to your compliance with these Legal Terms, including the
-          "PROHIBITED ACTIVITIES" section below, we grant you a non-exclusive,
-          non-transferable, revocable license to:
+          &quot;PROHIBITED ACTIVITIES&quot; section below, we grant you a
+          non-exclusive, non-transferable, revocable license to:
           <br></br>
           access the Services; and download or print a copy of any portion of
           the Content to which you have properly gained access, solely for your
@@ -128,40 +123,40 @@ export default function TermsOfUse() {
 
         <h3 className="text-xl font-semibold mt-6">Your Submissions</h3>
         <p className="mt-2">
-          Please review this section and the "PROHIBITED ACTIVITIES" section
-          carefully prior to using our Services to understand the (a) rights you
-          give us and (b) obligations you have when you post or upload any
-          content through the Services.
+          Please review this section and the &quot;PROHIBITED ACTIVITIES&quot;
+          section carefully prior to using our Services to understand the (a)
+          rights you give us and (b) obligations you have when you post or
+          upload any content through the Services.
           <br></br>
           <br></br>
           <strong>Submissions</strong>: By directly sending us any question,
           comment, suggestion, idea, feedback, or other information about the
-          Services ("Submissions"), you agree to assign to us all intellectual
-          property rights in such Submission. You agree that we shall own this
-          Submission and be entitled to its unrestricted use and dissemination
-          for any lawful purpose, commercial or otherwise, without
+          Services (&quot;Submissions&quot;), you agree to assign to us all
+          intellectual property rights in such Submission. You agree that we
+          shall own this Submission and be entitled to its unrestricted use and
+          dissemination for any lawful purpose, commercial or otherwise, without
           acknowledgment or compensation to you.
           <br></br>
           <br></br>
           You are responsible for what you post or upload: By sending us
           Submissions through any part of the Services you:
           <br></br>
-          confirm that you have read and agree with our "PROHIBITED ACTIVITIES"
-          and will not post, send, publish, upload, or transmit through the
-          Services any Submission that is illegal, harassing, hateful, harmful,
-          defamatory, obscene, bullying, abusive, discriminatory, threatening to
-          any person or group, sexually explicit, false, inaccurate, deceitful,
-          or misleading; to the extent permissible by applicable law, waive any
-          and all moral rights to any such Submission; warrant that any such
-          Submission are original to you or that you have the necessary rights
-          and licenses to submit such Submissions and that you have full
-          authority to grant us the above-mentioned rights in relation to your
-          Submissions; and warrant and represent that your Submissions do not
-          constitute confidential information. You are solely responsible for
-          your Submissions and you expressly agree to reimburse us for any and
-          all losses that we may suffer because of your breach of (a) this
-          section, (b) any third party’s intellectual property rights, or (c)
-          applicable law.
+          confirm that you have read and agree with our &quot;PROHIBITED
+          ACTIVITIES&quot; and will not post, send, publish, upload, or transmit
+          through the Services any Submission that is illegal, harassing,
+          hateful, harmful, defamatory, obscene, bullying, abusive,
+          discriminatory, threatening to any person or group, sexually explicit,
+          false, inaccurate, deceitful, or misleading; to the extent permissible
+          by applicable law, waive any and all moral rights to any such
+          Submission; warrant that any such Submission are original to you or
+          that you have the necessary rights and licenses to submit such
+          Submissions and that you have full authority to grant us the
+          above-mentioned rights in relation to your Submissions; and warrant
+          and represent that your Submissions do not constitute confidential
+          information. You are solely responsible for your Submissions and you
+          expressly agree to reimburse us for any and all losses that we may
+          suffer because of your breach of (a) this section, (b) any third
+          party’s intellectual property rights, or (c) applicable law.
         </p>
 
         <h2 className="text-2xl font-semibold mt-8">3. USER REPRESENTATIONS</h2>
@@ -258,9 +253,10 @@ export default function TermsOfUse() {
             Upload or transmit (or attempt to upload or to transmit) any
             material that acts as a passive or active information collection or
             transmission mechanism, including without limitation, clear graphics
-            interchange formats ("gifs"), 1×1 pixels, web bugs, cookies, or
-            other similar devices (sometimes referred to as "spyware" or
-            "passive collection mechanisms" or "pcms").
+            interchange formats (&quot;gifs&quot;), 1×1 pixels, web bugs,
+            cookies, or other similar devices (sometimes referred to as
+            &quot;spyware&quot; or &quot;passive collection mechanisms&quot; or
+            &quot;pcms&quot;).
           </li>
           <li>
             Interfere with, disrupt, or create an undue burden on the Services
@@ -275,11 +271,11 @@ export default function TermsOfUse() {
             or restrict access to the Services, or any portion of the Services.
           </li>
           <li>
-            Copy or adapt the Services' software, including but not limited to
-            Flash, PHP, HTML, JavaScript, or other code. Except as permitted by
-            applicable law, decipher, decompile, disassemble, or reverse
-            engineer any of the software comprising or in any way making up a
-            part of the Services.
+            Copy or adapt the Services&lsquo; software, including but not
+            limited to Flash, PHP, HTML, JavaScript, or other code. Except as
+            permitted by applicable law, decipher, decompile, disassemble, or
+            reverse engineer any of the software comprising or in any way making
+            up a part of the Services.
           </li>
           <li>
             Except as may be the result of standard search engine or Internet
@@ -319,9 +315,10 @@ export default function TermsOfUse() {
           materials to us or on the Services, including but not limited to text,
           writings, video, audio, photographs, graphics, comments, suggestions,
           or personal information or other material (collectively,
-          "Contributions"). Contributions may be viewable by other users of the
-          Services and through third-party websites. When you create or make
-          available any Contributions, you thereby represent and warrant that:
+          &lsquo;Contributions&lsquo;). Contributions may be viewable by other
+          users of the Services and through third-party websites. When you
+          create or make available any Contributions, you thereby represent and
+          warrant that:
         </p>
 
         <h2 className="text-2xl font-semibold mt-8">6. CONTRIBUTION LICENSE</h2>
@@ -428,9 +425,9 @@ export default function TermsOfUse() {
         <h3 className="text-xl font-semibold mt-6">Informal Negotiations</h3>
         <p className="mt-2">
           To expedite resolution and control the cost of any dispute,
-          controversy, or claim related to these Legal Terms (each a "Dispute"),
-          the Parties agree to first attempt to negotiate any Dispute informally
-          for at least <strong>30 days</strong>
+          controversy, or claim related to these Legal Terms (each a
+          &lsquo;Dispute&lsquo;), the Parties agree to first attempt to
+          negotiate any Dispute informally for at least <strong>30 days</strong>
           before initiating arbitration. Such informal negotiations commence
           upon written notice from one Party to the other.
         </p>
@@ -501,14 +498,14 @@ export default function TermsOfUse() {
           INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF
           MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
           NON-INFRINGEMENT. WE MAKE NO WARRANTIES OR REPRESENTATIONS ABOUT THE
-          ACCURACY OR COMPLETENESS OF THE SERVICES' CONTENT OR THE CONTENT OF
-          ANY WEBSITES OR MOBILE APPLICATIONS LINKED TO THE SERVICES AND WE WILL
-          ASSUME NO LIABILITY OR RESPONSIBILITY FOR ANY (1) ERRORS, MISTAKES, OR
-          INACCURACIES OF CONTENT AND MATERIALS, (2) PERSONAL INJURY OR PROPERTY
-          DAMAGE, OF ANY NATURE WHATSOEVER, RESULTING FROM YOUR ACCESS TO AND
-          USE OF THE SERVICES, (3) ANY UNAUTHORIZED ACCESS TO OR USE OF OUR
-          SECURE SERVERS AND/OR ANY AND ALL PERSONAL INFORMATION AND/OR
-          FINANCIAL INFORMATION STORED THEREIN, (4) ANY INTERRUPTION OR
+          ACCURACY OR COMPLETENESS OF THE SERVICES&apos; CONTENT OR THE CONTENT
+          OF ANY WEBSITES OR MOBILE APPLICATIONS LINKED TO THE SERVICES AND WE
+          WILL ASSUME NO LIABILITY OR RESPONSIBILITY FOR ANY (1) ERRORS,
+          MISTAKES, OR INACCURACIES OF CONTENT AND MATERIALS, (2) PERSONAL
+          INJURY OR PROPERTY DAMAGE, OF ANY NATURE WHATSOEVER, RESULTING FROM
+          YOUR ACCESS TO AND USE OF THE SERVICES, (3) ANY UNAUTHORIZED ACCESS TO
+          OR USE OF OUR SECURE SERVERS AND/OR ANY AND ALL PERSONAL INFORMATION
+          AND/OR FINANCIAL INFORMATION STORED THEREIN, (4) ANY INTERRUPTION OR
           CESSATION OF TRANSMISSION TO OR FROM THE SERVICES, (5) ANY BUGS,
           VIRUSES, TROJAN HORSES, OR THE LIKE WHICH MAY BE TRANSMITTED TO OR
           THROUGH THE SERVICES BY ANY THIRD PARTY, AND/OR (6) ANY ERRORS OR

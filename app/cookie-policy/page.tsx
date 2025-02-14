@@ -9,8 +9,9 @@ export default function CookiePolicy() {
 
         <p className="mt-6">
           This Cookie Policy explains how <strong>Page Peddle</strong>{" "}
-          ("Company," "we," "us," and "our") uses cookies and similar
-          technologies to recognize you when you visit our website at
+          (&quot;Company,&quot; &quot;we,&quot; &quot;us,&quot; and
+          &quot;our&quot;) uses cookies and similar technologies to recognize
+          you when you visit our website at
           <a
             href="https://pagepeddle.co.za"
             className="text-blue-500 hover:underline"
@@ -18,8 +19,8 @@ export default function CookiePolicy() {
             {" "}
             https://pagepeddle.co.za
           </a>{" "}
-          ("Website"). It explains what these technologies are and why we use
-          them, as well as your rights to control our use of them.
+          (&quot;Website&quot;). It explains what these technologies are and why
+          we use them, as well as your rights to control our use of them.
         </p>
 
         <p className="mt-4">
@@ -34,19 +35,20 @@ export default function CookiePolicy() {
           efficiently and provide reporting information.
           <br></br>
           <br></br>
-          Cookies set by the website owner (us) are called "first-party
-          cookies." Cookies set by other parties are called "third-party
-          cookies." Third-party cookies allow external features, such as
-          advertisements or analytics, to be provided through the website.
+          Cookies set by the website owner (us) are called &quot;first-party
+          cookies.&quot; Cookies set by other parties are called
+          &quot;third-party cookies.&quot; Third-party cookies allow external
+          features, such as advertisements or analytics, to be provided through
+          the website.
         </p>
 
         <h2 className="text-2xl font-semibold mt-8">Why do we use cookies?</h2>
         <p className="mt-2">
           We use both first- and third-party cookies for several reasons. Some
           cookies are required for technical reasons to operate our Website; we
-          call these "essential" cookies. Other cookies track user interests and
-          enhance your experience. Third parties may use cookies for
-          advertising, analytics, and other purposes.
+          call these &quot;essential&quot; cookies. Other cookies track user
+          interests and enhance your experience. Third parties may use cookies
+          for advertising, analytics, and other purposes.
         </p>
 
         <h2 className="text-2xl font-semibold mt-8">
@@ -110,9 +112,9 @@ export default function CookiePolicy() {
         </h2>
         <p className="mt-2">
           As the means by which you can refuse cookies through your web browser
-          controls vary from browser to browser, you should visit your browser's
-          help menu for more information. The following is information about how
-          to manage cookies on the most popular browsers:
+          controls vary from browser to browser, you should visit your
+          browser&apos;s help menu for more information. The following is
+          information about how to manage cookies on the most popular browsers:
         </p>
 
         <ul className="list-disc list-inside mt-3">
@@ -156,27 +158,28 @@ export default function CookiePolicy() {
         <p className="mt-2">
           Cookies are not the only way to recognize or track visitors to a
           website. We may use other, similar technologies from time to time,
-          like web beacons (sometimes called "tracking pixels" or "clear gifs").
-          These are tiny graphics files that contain a unique identifier that
-          enables us to recognize when someone has visited our Website or opened
-          an email including them. This allows us, for example, to monitor the
-          traffic patterns of users from one page within a website to another,
-          to deliver or communicate with cookies, to understand whether you have
-          come to the website from an online advertisement displayed on a
-          third-party website, to improve site performance, and to measure the
-          success of email marketing campaigns. In many instances, these
-          technologies are reliant on cookies to function properly, and so
-          declining cookies will impair their functioning.
+          like web beacons (sometimes called &quot;tracking pixels&quot; or
+          &quot;clear gifs&quot;). These are tiny graphics files that contain a
+          unique identifier that enables us to recognize when someone has
+          visited our Website or opened an email including them. This allows us,
+          for example, to monitor the traffic patterns of users from one page
+          within a website to another, to deliver or communicate with cookies,
+          to understand whether you have come to the website from an online
+          advertisement displayed on a third-party website, to improve site
+          performance, and to measure the success of email marketing campaigns.
+          In many instances, these technologies are reliant on cookies to
+          function properly, and so declining cookies will impair their
+          functioning.
         </p>
 
         <h2 className="text-2xl font-semibold mt-8">
           Do you use Flash cookies or Local Shared Objects?
         </h2>
         <p className="mt-2">
-          Websites may also use so-called "Flash Cookies" (also known as Local
-          Shared Objects or "LSOs") to, among other things, collect and store
-          information about your use of our services, fraud prevention, and for
-          other site operations.
+          Websites may also use so-called &quot;Flash Cookies&quot; (also known
+          as Local Shared Objects or &quot;LSOs&quot;) to, among other things,
+          collect and store information about your use of our services, fraud
+          prevention, and for other site operations.
           <br></br>
           <br></br>
           If you do not want Flash Cookies stored on your computer, you can
@@ -185,11 +188,11 @@ export default function CookiePolicy() {
           Panel. You can also control Flash Cookies by going to the Global
           Storage Settings Panel and following the instructions (which may
           include instructions that explain, for example, how to delete existing
-          Flash Cookies (referred to "information" on the Macromedia site), how
-          to prevent Flash LSOs from being placed on your computer without your
-          being asked, and (for Flash Player 8 and later) how to block Flash
-          Cookies that are not being delivered by the operator of the page you
-          are on at the time).
+          Flash Cookies (referred to &quot;information&quot; on the Macromedia
+          site), how to prevent Flash LSOs from being placed on your computer
+          without your being asked, and (for Flash Player 8 and later) how to
+          block Flash Cookies that are not being delivered by the operator of
+          the page you are on at the time).
           <br></br>
           <br></br>
           Please note that setting the Flash Player to restrict or limit
