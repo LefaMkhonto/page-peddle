@@ -40,6 +40,9 @@ const xata = getXataClient();
 type ChatInputProps = {
   senderId: string | undefined;
   conversationId: string;
+  senderFirstName: string | undefined | null;
+  recieverEmail: string | undefined | null;
+  recieverFirstName: string | undefined | null;
 };
 const convertToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -49,7 +52,13 @@ const convertToBase64 = (file: File): Promise<string> =>
     reader.onerror = (error) => reject(error);
   });
 
-const ChatInput = ({ senderId, conversationId }: ChatInputProps) => {
+const ChatInput = ({
+  senderId,
+  conversationId,
+  senderFirstName,
+  recieverEmail,
+  recieverFirstName,
+}: ChatInputProps) => {
   const [Picture, setPicture] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -121,6 +130,17 @@ const ChatInput = ({ senderId, conversationId }: ChatInputProps) => {
       await xata.db.conversations.update(conversationId, {
         lastMessageId: message.id,
       });
+      await fetch(`/api/chatEmail`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: recieverEmail,
+          firstName: recieverFirstName,
+          senderFirstName: senderFirstName,
+          message: values.Content,
+          type: "text",
+        }),
+      });
 
       textForm.reset();
     });
@@ -157,8 +177,20 @@ const ChatInput = ({ senderId, conversationId }: ChatInputProps) => {
         .catch((error) => {
           console.error(error, "Unexpected error occured");
         });
+      await fetch(`/api/chatEmail`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: recieverEmail,
+          firstName: recieverFirstName,
+          senderFirstName: senderFirstName,
+          message: `data:image/jpeg;base64,${Picture}`,
+          type: "image",
+        }),
+      });
 
       setSelectedFile(null);
+      textForm.reset();
     });
   };
 

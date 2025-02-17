@@ -71,11 +71,11 @@ export default async function Page({ params }: { params: { slug: string } }) {
           price={record?.price}
           school={school?.label}
           schoolValue={school?.value}
-          userName={session?.user?.email}
+          userName={session?.user?.name}
           imageSrc={imageSrc}
           sellerName={seller?.name}
           sellerEmail={seller?.email}
-          userEmail={session?.user?.email}
+          userEmail={session?.user?.name}
           authors={record?.authors}
           description={record?.description}
           condition={record?.condition}

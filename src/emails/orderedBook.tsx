@@ -9,6 +9,7 @@ import {
   Preview,
   Section,
   Text,
+  Link,
   Row,
   Column,
   Tailwind,
@@ -23,6 +24,7 @@ interface orderBookProps {
   Isbn: string;
   buyerName: string;
   buyerEmail: string;
+  bookID: string;
 }
 
 // const baseUrl = process.env.VERCEL_URL
@@ -39,6 +41,7 @@ export const orderedBookEmail = ({
   Isbn,
   buyerEmail,
   buyerName,
+  bookID,
 }: orderBookProps) => (
   <Html>
     <Head />
@@ -48,7 +51,7 @@ export const orderedBookEmail = ({
         <Container style={container}>
           <Section>
             <Img
-              src={`${process.env.NEXT_PUBLIC_BASE_URL}/Logo-draft.png`}
+              src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
               width="160"
               alt="PagePeddle Logo"
               style={logo}
@@ -68,18 +71,24 @@ export const orderedBookEmail = ({
               ISBN: {Isbn}
             </Text>
             <Section>
-              <Text style={communication}>
-                Sold to: {buyerName}
-                <br />
-                Email: {buyerEmail}
-              </Text>
+              <Text style={communication}>Sold to: {buyerName}</Text>
               <Text style={paragraph}>
-                Use the email provided above to communicate about the delivering
-                of the book you sold.
+                Use the{" "}
+                <Link
+                  href="https://pagepeddle.co.za/chat/conversations"
+                  className="underline"
+                >
+                  chat
+                </Link>{" "}
+                function on our platform to communicate about the delivering of
+                the book you have sold.
               </Text>
             </Section>
             <Section style={btnContainer}>
-              <Button style={button} href="https://google.com">
+              <Button
+                style={button}
+                href={`https://pagepeddle.co.za/uploaded-books/${bookID}`}
+              >
                 Transaction details
               </Button>
             </Section>

@@ -36,7 +36,7 @@ export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => (
         <Container style={container}>
           <Img
             // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
-            src={`${process.env.NEXT_PUBLIC_BASE_URL}/Logo-draft.png`}
+            src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
             width="150"
             alt="PagePeddle Logo"
             style={logo}
@@ -48,7 +48,10 @@ export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => (
             textbooks a whole lot easier.
           </Text>
           <Section style={btnContainer}>
-            <Button style={button} href="#">
+            <Button
+              style={button}
+              href={`${process.env.NEXT_PUBLIC_BASE_URL}/`}
+            >
               Get started
             </Button>
           </Section>

@@ -16,6 +16,7 @@ export async function POST(request: Request) {
       sellerName,
       sellerEmail,
       email,
+      bookID,
     } = await request.json();
     const data = await resend.emails.send({
       from: "Page Peddle <admin@pagepeddle.co.za>",
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
         school,
         sellerEmail,
         sellerName,
+        bookID,
       }),
     });
 

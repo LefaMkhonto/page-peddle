@@ -128,6 +128,7 @@ export default function BookInformation(props: BookInformationProps) {
           sellerName: props.sellerName,
           sellerEmail: props.sellerEmail,
           title: props.name,
+          bookID: props.bookID,
         }),
       });
       await fetch("/api/orderedBook", {
@@ -141,6 +142,7 @@ export default function BookInformation(props: BookInformationProps) {
           school: props.school,
           merchantName: props.sellerName,
           title: props.name,
+          bookID: props.bookID,
         }),
       });
       if (props.bookID != undefined) {

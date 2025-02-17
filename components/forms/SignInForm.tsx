@@ -25,6 +25,8 @@ import { getXataClient } from "@/src/xata";
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
 import { generateVerificationToken } from "@/lib/tokens";
+import Link from "next/link";
+import { Checkbox } from "../ui/checkbox";
 
 const xata = getXataClient();
 
@@ -42,6 +44,7 @@ export default function SignInForm() {
       Password: "",
       Name: "",
       Surname: "",
+      TermsOfUse: undefined,
     },
   });
   async function onSubmit(values: z.infer<typeof signinSchema>) {
@@ -160,6 +163,30 @@ export default function SignInForm() {
                     </FormControl>
                     <FormDescription>Type in your password</FormDescription>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="w-full relative">
+              <FormField
+                control={form.control}
+                name="TermsOfUse"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 shadow">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Accept terms and conditions{" "}
+                        <Link href="/terms-of-service" className="underline">
+                          terms and conditions
+                        </Link>
+                      </FormLabel>
+                    </div>
                   </FormItem>
                 )}
               />

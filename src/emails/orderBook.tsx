@@ -10,6 +10,7 @@ import {
   Preview,
   Section,
   Text,
+  Link,
   Row,
   Column,
   Tailwind,
@@ -25,6 +26,7 @@ interface orderBookProps {
   Isbn: string;
   sellerName: string;
   sellerEmail: string;
+  bookID: string;
 }
 
 // const baseUrl = process.env.VERCEL_URL
@@ -42,6 +44,7 @@ export const orderBookEmail = ({
   Isbn,
   sellerEmail,
   sellerName,
+  bookID,
 }: orderBookProps) => (
   <Html>
     <Head />
@@ -50,13 +53,13 @@ export const orderBookEmail = ({
       <Body style={main}>
         <Container style={container}>
           <Img
-            src={`${process.env.NEXT_PUBLIC_BASE_URL}/Logo-draft.png`}
+            src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
             width="160"
             alt="PagePeddle Logo"
             style={logo}
           />
           <Hr style={hr} />
-          <Text style={paragraph}>Hi, {buyerName}</Text>
+          <Text style={paragraph}>Hi, {buyerName} </Text>
           <Text style={communication}>Order Number: {orderNumber}</Text>
           <Text className="text-[#525f7f] text-xl text-center">{title}</Text>
           <Img
@@ -69,18 +72,23 @@ export const orderBookEmail = ({
             ISBN: {Isbn}
           </Text>
           <Section>
-            <Text style={communication}>
-              From: {sellerName}
-              <br />
-              Email: {sellerEmail}
-            </Text>
+            <Text style={communication}>From: {sellerName}</Text>
             <Text style={paragraph}>
-              Use the email provided above to communicate about the recieving of
-              the book you ordered.
+              <Link
+                href="https://pagepeddle.co.za/chat/conversations"
+                className="underline"
+              >
+                chat
+              </Link>{" "}
+              function on our platform to communicate about the delivering of
+              the book you have sold.
             </Text>
           </Section>
           <Section style={btnContainer}>
-            <Button style={button} href="https://google.com">
+            <Button
+              style={button}
+              href={`https://pagepeddle.co.za/ordered-books/${bookID}`}
+            >
               Transaction details
             </Button>
           </Section>
