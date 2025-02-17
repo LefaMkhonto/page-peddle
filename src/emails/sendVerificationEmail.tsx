@@ -36,7 +36,7 @@ export const sendVerificationEmail = ({
         <Container style={container}>
           <Img
             // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
-            src={`${process.env.NEXT_PUBLIC_BASE_URL}/Logo-draft.png`}
+            src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
             width="150"
             alt="PagePeddle Logo"
             style={logo}

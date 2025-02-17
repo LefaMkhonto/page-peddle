@@ -16,7 +16,6 @@ const ConversationPage = async ({
   const xata = getXataClient();
   const session = await getServerSession(authConfig);
 
-
   if (!session?.user?.email) {
     console.error("No session found");
     return null; // Handle unauthenticated users
@@ -80,10 +79,15 @@ const ConversationPage = async ({
         name={
           otherMemberDetails?.name + " " + otherMemberDetails?.surname || ""
         }
-       
       ></Header>
       <Body conversationID={conversation.id} />
-      <ChatInput conversationId={conversation.id} senderId={dbUser?.id} />
+      <ChatInput
+        conversationId={conversation.id}
+        senderId={dbUser?.id}
+        senderFirstName={dbUser?.name}
+        recieverEmail={otherMemberDetails?.email}
+        recieverFirstName={otherMemberDetails?.name}
+      />
     </ConversationContainer>
   );
 };
