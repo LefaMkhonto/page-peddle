@@ -300,8 +300,17 @@ export default function TermsOfUse() {
             revenue-generating endeavor or commercial enterprise.
           </li>
           <li>
-            Lie about the condition of a book they are attempting to sell to a
-            buy.
+            Lie about the condition of a book they are attempting to sell for
+            others to buy.
+          </li>
+          <li>
+            You agree not to upload, post, share, or transmit any content,
+            including images, videos, or text, that is vulgar, obscene, sexually
+            explicit, pornographic, or otherwise inappropriate. Harassment in
+            any form, including but not limited to offensive messages, threats,
+            or unwanted advances, is strictly prohibited. We reserve the right
+            to remove any such content and take appropriate action against
+            violators, including account suspension or termination.
           </li>
         </ul>
 
@@ -549,9 +558,9 @@ export default function TermsOfUse() {
           You agree to defend, indemnify, and hold us harmless, including our
           subsidiaries, affiliates, and all of our respective officers, agents,
           partners, and employees, from and against any loss, damage, liability,
-          claim, or demand, including reasonable attorneys’ fees and expenses,
-          made by any third party due to or arising out of: (1) use of the
-          Services; (2) breach of these Legal Terms; (3) any breach of your
+          claim, or demand, including reasonable attorneys&apos; fees and
+          expenses, made by any third party due to or arising out of: (1) use of
+          the Services; (2) breach of these Legal Terms; (3) any breach of your
           representations and warranties set forth in these Legal Terms; (4)
           your violation of the rights of a third party, including but not
           limited to intellectual property rights; or (5) any overt harmful act

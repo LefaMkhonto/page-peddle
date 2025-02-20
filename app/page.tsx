@@ -39,8 +39,9 @@ export default async function Home() {
             <h1 className="text-3xl font-extrabold"> a book</h1>
           </div>
           <p className="text-gray-600 items-center justify-center text-center max-w-[500px] px-4">
-            Pagepeddle aims to make trading textbooks as simple as possible.
-            Buying and selling a textbook can be done in 4 simple steps.
+            Pagepeddle aims to make trading books and textbooks as simple as
+            possible. Buying and selling a textbook can be done in 4 simple
+            steps.
           </p>
         </div>
         <div className="flex flex-col mlg:flex-row w-full gap-8 justify-center h-full">
