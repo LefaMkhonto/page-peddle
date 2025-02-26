@@ -46,7 +46,7 @@ export default function SellBookCard(props: SellBookCardProps) {
   });
 
   const handleClickGreen = () => {
-    router.push("/sellingBooks" + "/" + props.postId);
+    router.push("/uploaded-books" + "/" + props.postId);
   };
   return (
     <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md gap-y-2">

@@ -42,7 +42,7 @@ export default function BoughtBookCard(props: BoughtBookCardProps) {
   });
 
   const handleClickGreen = () => {
-    router.push("/boughtBooks" + "/" + props.postId);
+    router.push("/ordered-books" + "/" + props.postId);
   };
   return (
     <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md gap-y-2">
