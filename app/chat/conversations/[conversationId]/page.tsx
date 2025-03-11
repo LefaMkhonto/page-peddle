@@ -29,6 +29,12 @@ const ConversationPage = async ({
 
   const conversation = await xata.db.conversations.read(params.conversationId);
 
+  const bookid = conversation?.bookId?.id;
+
+  const book = bookid ? await xata.db.Book.read(bookid) : null;
+
+  const owner = book?.user_id?.id === dbUser?.id ? true : false;
+
   if (!conversation) {
     console.error("Conversation could not be found");
     return null;
@@ -79,6 +85,9 @@ const ConversationPage = async ({
         name={
           otherMemberDetails?.name + " " + otherMemberDetails?.surname || ""
         }
+        bookID={book?.id}
+        sold={book?.sold}
+        owner={owner}
       ></Header>
       <Body conversationID={conversation.id} />
       <ChatInput

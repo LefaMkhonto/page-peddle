@@ -8,7 +8,7 @@ const PrivacyPolicy = () => {
         Last updated February 04, 2025
       </p>
       <p className="mt-6">
-        This Privacy Notice for <strong>Page Peddle</strong> (&quot;we&quot;,
+        This Privacy Notice for <strong>PagePeddle</strong> (&quot;we&quot;,
         &quot;us&quot;, or &quot;our&quot;), describes how and why we might
         access, collect, store, use, and/or share (&quot;process&quot;) your
         personal information when you use our services (&quot;Services&quot;),

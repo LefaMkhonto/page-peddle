@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const data = await resend.emails.send({
       from: "Page Peddle <admin@pagepeddle.co.za>",
       to: [email],
-      subject: "Confirm email",
+      subject: "Confirmation email",
       react: sendVerificationEmail({
         token,
       }),

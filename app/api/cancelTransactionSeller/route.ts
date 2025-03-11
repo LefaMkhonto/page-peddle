@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const data = await resend.emails.send({
       from: "Page Peddle <admin@pagepeddle.co.za>",
       to: [email],
-      subject: "Cancellation complete",
+      subject: "Cancelled book order",
       react: cancelTransactionSellerEmail({
         sellerName,
         imagesrc,

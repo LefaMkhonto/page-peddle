@@ -1,0 +1,13 @@
+{
+  "id": "mig_cv2a2ql2t0po8jv9sqgg",
+  "parentID": "mig_cv2a2latb4rhvnj377ng",
+  "checksum": "1:d23ece4fc3fc91ae82ebea08d97ff624e5fb763fd0c2b721225ddffd7e039c36",
+  "operations": [
+    {
+      "removeColumn": {
+        "column": "number_of_sales",
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

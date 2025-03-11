@@ -1,0 +1,18 @@
+{
+  "id": "mig_cv2a3bqtb4rhvnj377pg",
+  "parentID": "mig_cv2a2vqtb4rhvnj377og",
+  "checksum": "1:c7463432b5ece4a19818837c54db4c4a391c9a7f92fd1469ebd557111577d893",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "second_hand_seller",
+          "type": "bool",
+          "notNull": true,
+          "defaultValue": "false"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

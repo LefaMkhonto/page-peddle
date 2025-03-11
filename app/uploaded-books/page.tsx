@@ -12,7 +12,7 @@ import Footer from "@/components/common/Footer";
 const xata = getXataClient();
 
 export const metadata: Metadata = {
-  title: "Sold Books",
+  title: "Uploaded Books",
 };
 
 export default async function Page() {

@@ -4,7 +4,7 @@ import BookInformation from "@/components/common/BookInformation";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { useState } from "react";
 import Footer from "@/components/common/Footer";
 import { cache } from "react";
 import { Metadata } from "next";
@@ -12,7 +12,11 @@ const xata = getXataClient();
 
 const getRecord = cache(async (postId: string) => {
   const record = await xata.db.Book.read(postId);
-  return record;
+  if (record?.sold === false) {
+    return record;
+  } else {
+    return null;
+  }
 });
 
 export async function generateMetadata({
@@ -75,7 +79,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
           imageSrc={imageSrc}
           sellerName={seller?.name}
           sellerEmail={seller?.email}
-          userEmail={session?.user?.name}
+          userEmail={dbUser?.email}
           authors={record?.authors}
           description={record?.description}
           condition={record?.condition}

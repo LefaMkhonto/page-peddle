@@ -1,0 +1,19 @@
+{
+  "id": "mig_cv6sh8d2t0po8jv9u3gg",
+  "parentID": "mig_cv2a3bqtb4rhvnj377pg",
+  "checksum": "1:06acc1693a48e6e50cde42aeb29a209504ddcd64cd8ae710e2ac735ae2adc302",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "bookId",
+          "type": "link",
+          "link": {
+            "table": "Book"
+          }
+        },
+        "table": "conversations"
+      }
+    }
+  ]
+}

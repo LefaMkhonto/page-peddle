@@ -64,17 +64,26 @@ export default function EmailFooter() {
           </Row> */}
           <Row>
             <Text className="my-[8px] underline text-[12px] font-semibold leading-[24px] ">
-              <Link className="text-gray-500" href="/privacy-policy">
+              <Link
+                className="text-gray-500"
+                href={`${process.env.NEXT_PUBLIC_BASE_URL}/privacy-policy`}
+              >
                 Privacy Policy
               </Link>
             </Text>
             <Text className="mb-[0px] underline mt-[4px] text-[12px] font-semibold leading-[24px] text-gray-500">
-              <Link className="text-gray-500" href="/terms-of-service">
+              <Link
+                className="text-gray-500"
+                href={`${process.env.NEXT_PUBLIC_BASE_URL}/terms-of-service`}
+              >
                 Terms of Service
               </Link>
             </Text>
             <Text className="mb-[0px] underline mt-[4px] text-[12px] font-semibold leading-[24px] text-gray-500">
-              <Link className="text-gray-500" href="/cookie-policy">
+              <Link
+                className="text-gray-500"
+                href={`${process.env.NEXT_PUBLIC_BASE_URL}/cookie-policy`}
+              >
                 Cookie Policy
               </Link>
             </Text>

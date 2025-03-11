@@ -24,7 +24,7 @@ interface deliveredBookProps {
   school: string;
   Isbn: string;
   sellerName: string;
-  sellerEmail: string;
+  bookID: string;
 }
 
 // const baseUrl = process.env.VERCEL_URL
@@ -39,7 +39,7 @@ export const deliveredBookEmail = ({
   title,
   school,
   Isbn,
-  sellerEmail,
+  bookID,
   sellerName,
 }: deliveredBookProps) => (
   <Html>
@@ -49,8 +49,9 @@ export const deliveredBookEmail = ({
       <Body style={main}>
         <Container style={container}>
           <Img
+            // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
             src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
-            width="160"
+            width="150"
             alt="PagePeddle Logo"
             style={logo}
           />
@@ -71,21 +72,18 @@ export const deliveredBookEmail = ({
             ISBN: {Isbn}
           </Text>
           <Section>
-            <Text style={communication}>
-              From: {sellerName}
-              <br />
-              Email: {sellerEmail}
-            </Text>
+            <Text style={communication}>From: {sellerName}</Text>
             <Text style={paragraph}>
               Please recommend the platform to others especially if you enjoyed
               the process.
             </Text>
           </Section>
-          <Section style={btnContainer}>
-            <Button style={button} href="https://google.com">
-              Transaction details
-            </Button>
-          </Section>
+          <Button
+            style={button}
+            href={`${process.env.NEXT_PUBLIC_BASE_URL}/ordered-books/${bookID}`}
+          >
+            Transaction details
+          </Button>
           <Text style={paragraph}>
             Best,
             <br />
@@ -105,7 +103,6 @@ deliveredBookEmail.PreviewProps = {
   imagesrc: `${baseUrl}/zvn8NpxW/Extra-Cash.png`,
   title: "Perry's Chemical Engineers' Handbook",
   Isbn: "0-07-049841-590000",
-  sellerEmail: "banelem101@gmail.com",
   sellerName: "Bannister",
 } as deliveredBookProps;
 

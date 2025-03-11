@@ -69,7 +69,10 @@ export const removeBookEmail = ({
             <Text style={paragraph}>
               Your book will no longer be available on the PagePeddle market.
             </Text>
-            <Button style={button} href="https://google.com">
+            <Button
+              style={button}
+              href={`${process.env.NEXT_PUBLIC_BASE_URL}/upload-books`}
+            >
               Upload another book
             </Button>
             <Text style={paragraph}>

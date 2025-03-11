@@ -59,7 +59,9 @@ export default function SellBookCard(props: SellBookCardProps) {
           className="rounded-md"
         ></Image>
       </div>
-      <h1 className="text-lg font-black">{props.title}</h1>
+      <h1 className="text-lg font-black line-clamp-1 overflow-hidden text-ellipsis">
+        {props.title}
+      </h1>
       <p className="text-sm ">{props.school}</p>
       <p className="text-sm ">Condition- {props.condition}</p>
       <p className="text-sm font-bold">{statusMessage}</p>

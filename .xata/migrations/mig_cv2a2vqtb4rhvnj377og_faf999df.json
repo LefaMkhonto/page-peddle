@@ -1,0 +1,18 @@
+{
+  "id": "mig_cv2a2vqtb4rhvnj377og",
+  "parentID": "mig_cv2a2ql2t0po8jv9sqgg",
+  "checksum": "1:faf999df150c3796b77bd5a3056b4175369f96f00d9470c5bc87b85cf0c7fbee",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "number_of_sales",
+          "type": "int",
+          "notNull": true,
+          "defaultValue": "0"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

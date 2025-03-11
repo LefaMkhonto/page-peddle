@@ -22,7 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const record = await getRecord(params.slug);
   return {
-    title: `${record?.name} - Wishlist`,
+    title: `${record?.name} - Uploaded books`,
     description: record?.description,
   };
 }
