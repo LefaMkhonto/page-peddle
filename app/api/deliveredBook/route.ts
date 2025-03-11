@@ -13,13 +13,13 @@ export async function POST(request: Request) {
       Isbn,
       school,
       sellerName,
-      sellerEmail,
       email,
+      bookID,
     } = await request.json();
     const data = await resend.emails.send({
       from: "Page Peddle <admin@pagepeddle.co.za>",
       to: [email],
-      subject: "Book order complete",
+      subject: "Recieved Book",
       react: deliveredBookEmail({
         buyerName,
         orderNumber,
@@ -27,8 +27,8 @@ export async function POST(request: Request) {
         title,
         Isbn,
         school,
-        sellerEmail,
         sellerName,
+        bookID,
       }),
     });
 

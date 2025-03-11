@@ -181,9 +181,17 @@ export default function SignInForm() {
                     </FormControl>
                     <div className="space-y-1 leading-none">
                       <FormLabel>
-                        Accept terms and conditions{" "}
+                        Accept our{" "}
                         <Link href="/terms-of-service" className="underline">
                           terms and conditions
+                        </Link>
+                        ,{" "}
+                        <Link href="/privacy-policy" className="underline">
+                          privacy policy
+                        </Link>{" "}
+                        and,{" "}
+                        <Link href="/cookie-policy" className="underline">
+                          cookie policy
                         </Link>
                       </FormLabel>
                     </div>

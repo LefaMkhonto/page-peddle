@@ -24,6 +24,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { deliveryCodeSchema } from "@/validation/deliveryCode";
+import { ChangePriceSchema } from "@/validation/changePrice";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 import CustomeAlertDialogFunction from "../custom/CustomAlertDialogFunction";
@@ -177,17 +178,38 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
 
   const router = useRouter();
 
-  const form = useForm<z.infer<typeof deliveryCodeSchema>>({
+  const deliveryCodeForm = useForm<z.infer<typeof deliveryCodeSchema>>({
     defaultValues: {
       Code: "",
     },
     resolver: zodResolver(deliveryCodeSchema),
   });
+  const changePriceForm = useForm<z.infer<typeof ChangePriceSchema>>({
+    defaultValues: {
+      Price: "",
+    },
+    resolver: zodResolver(ChangePriceSchema),
+  });
 
-  async function onSubmit(values: z.infer<typeof deliveryCodeSchema>) {
+  async function changePrice(values: z.infer<typeof ChangePriceSchema>) {
+    if (props.postId != undefined) {
+      const priceChange = await xata.db.Book.update(props.postId, {
+        price: parseFloat(values.Price),
+      });
+      window.location.reload();
+    }
+  }
+
+  async function submitCode(values: z.infer<typeof deliveryCodeSchema>) {
     const order = await xata.db.orders
       .filter({
         book_id: props.postId,
+      })
+      .getFirst();
+
+    const seller = await xata.db.nextauth_users
+      .filter({
+        email: props.sellerEmail,
       })
       .getFirst();
 
@@ -197,6 +219,11 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
         const update = await xata.db.Book.update(props.postId, {
           delivered: true,
         });
+        if (seller) {
+          const updateSales = await xata.db.nextauth_users.update(seller?.id, {
+            number_of_sales: seller?.number_of_sales + 1,
+          });
+        }
       }
       await fetch("/api/deliveredBook", {
         method: "POST",
@@ -204,17 +231,31 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
           buyerName: props.userName,
           orderNumber: order?.orderNumber,
           imagesrc: props.imageSrc,
-          email: [props.userEmail, props.sellerEmail], // need to test this out when I get time.
+          email: props.userEmail, // need to test this out when I get time.
           Isbn: props.isbn,
           school: props.school,
           sellerName: props.sellerName,
-          sellerEmail: props.sellerEmail,
           title: props.name,
+          bookID: props.postId,
+        }),
+      });
+      await fetch("/api/soldBook", {
+        method: "POST",
+        body: JSON.stringify({
+          buyerName: props.userName,
+          orderNumber: order?.orderNumber,
+          imagesrc: props.imageSrc,
+          email: props.sellerEmail, // need to test this out when I get time.
+          Isbn: props.isbn,
+          school: props.school,
+          sellerName: props.sellerName,
+          title: props.name,
+          bookID: props.postId,
         }),
       });
       setLoading(false);
     } else {
-      form.setError("Code", {
+      deliveryCodeForm.setError("Code", {
         type: "manual",
         message: "Incorrrect order number",
       });
@@ -224,7 +265,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
   return (
     <div className="my-6 sm:my-12 flex flex-col items-center bg-white">
       <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
-        <Link href={"/sellingBooks"}>
+        <Link href={"/uploaded-books"}>
           <div className="flex-shrink-0">
             <ChevronLeftCircle
               className="w-15 h-15"
@@ -302,14 +343,14 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
                 )}
               </PopoverTrigger>
               <PopoverContent className="w-80 gap-3">
-                <Form {...form}>
+                <Form {...deliveryCodeForm}>
                   <form
-                    onSubmit={form.handleSubmit(onSubmit)}
+                    onSubmit={deliveryCodeForm.handleSubmit(submitCode)}
                     className="space-y-4"
                   >
                     <FormLabel>Delivery code</FormLabel>
                     <FormField
-                      control={form.control}
+                      control={deliveryCodeForm.control}
                       name="Code"
                       render={({ field }) => (
                         <FormItem>
@@ -330,9 +371,50 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
                 </Form>
               </PopoverContent>
             </Popover>
+            <Popover>
+              <PopoverTrigger asChild>
+                {status === false && delivered === false && (
+                  <Button className="bg-green-600 hover:bg-green-400 text-base font-black mb-2">
+                    Change price
+                  </Button>
+                )}
+              </PopoverTrigger>
+              <PopoverContent className="w-80 gap-3">
+                <Form {...changePriceForm}>
+                  <form
+                    onSubmit={changePriceForm.handleSubmit(changePrice)}
+                    className="space-y-4"
+                  >
+                    <FormLabel>New Price</FormLabel>
+                    <FormField
+                      control={changePriceForm.control}
+                      name="Price"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <div className="flex space-x-2 items-center">
+                              <h1 className="text-bold text-md">R</h1>
+                              <Input placeholder="100" {...field} />
+                            </div>
+                          </FormControl>
+                          <FormDescription>
+                            Type in the new price you want to charge for your
+                            book.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button className="bg-green-600 hover:bg-green-400 ">
+                      Submit
+                    </Button>
+                  </form>
+                </Form>
+              </PopoverContent>
+            </Popover>
             {status === false && delivered === false && (
               <Button
-                className="bg-red-600 hover:bg-red-400 justify-items-start"
+                className="bg-red-600 hover:bg-red-400 justify-items-start mb-2"
                 onClick={handleClickRed}
               >
                 <p className="text-base font-black">{redMessage}</p>
@@ -374,8 +456,11 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
           <Separator className=" bg-black" />
           <h1 className="font-bold text-2xl">Just some safety</h1>
           <p className="font-bold text-md">
-            Pleade read our safety guidelines for your safety, before selling
-            the the book{" "}
+            Pleade read our{" "}
+            <Link href={"/safety-precautions"} className="underline">
+              safety guidelines
+            </Link>{" "}
+            for your safety, before selling the the book{" "}
           </p>
         </div>
       </div>

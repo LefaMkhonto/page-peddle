@@ -49,12 +49,13 @@ export const orderBookEmail = ({
   <Html>
     <Head />
     <Tailwind>
-      <Preview>Thank you for choosing PagePeddle.</Preview>
+      <Preview>Notice of book order</Preview>
       <Body style={main}>
         <Container style={container}>
           <Img
+            // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
             src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
-            width="160"
+            width="150"
             alt="PagePeddle Logo"
             style={logo}
           />
@@ -75,7 +76,7 @@ export const orderBookEmail = ({
             <Text style={communication}>From: {sellerName}</Text>
             <Text style={paragraph}>
               <Link
-                href="https://pagepeddle.co.za/chat/conversations"
+                href={`${process.env.NEXT_PUBLIC_BASE_URL}/chat/conversations`}
                 className="underline"
               >
                 chat
@@ -87,7 +88,7 @@ export const orderBookEmail = ({
           <Section style={btnContainer}>
             <Button
               style={button}
-              href={`https://pagepeddle.co.za/ordered-books/${bookID}`}
+              href={`${process.env.NEXT_PUBLIC_BASE_URL}/ordered-books/${bookID}`}
             >
               Transaction details
             </Button>

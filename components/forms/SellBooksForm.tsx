@@ -136,13 +136,14 @@ export default function SellBooksForm(props: SellBooksFormProps) {
     setError("");
     setSuccess("");
     try {
+      const user = await xata.db.nextauth_users.read(props.userId);
       const book = await getBook(values.Isbn);
       const uploadedBook = await xata.db.Book.filter({
         user_id: props.userId,
         name: book.items[0].volumeInfo.title,
       }).getFirst();
 
-      if (uploadedBook) {
+      if (uploadedBook && user?.second_hand_seller === false) {
         setError("You cannot upload a book you've already uploaded.");
       } else {
         setLoading(true);
@@ -235,10 +236,10 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                                 If you have typed in the correct ISBN and you
                                 still get an error; please email us at{" "}
                                 <a
-                                  href="mailto:support@pagepeddle.co.za"
+                                  href="mailto:admin@pagepeddle.co.za"
                                   className="hover:underline"
                                 >
-                                  support@pagepeddle.co.za
+                                  admin@pagepeddle.co.za
                                 </a>{" "}
                                 with the ISBN number and the title of the book
                                 you want to upload.

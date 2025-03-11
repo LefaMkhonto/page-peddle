@@ -120,7 +120,7 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
   return (
     <div className="my-6 sm:my-12 flex flex-col items-center bg-white">
       <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
-        <Link href={"/boughtBooks"}>
+        <Link href={"/ordered-books"}>
           <div className="flex-shrink-0">
             <ChevronLeftCircle
               className="w-15 h-15"
@@ -225,8 +225,11 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
           <Separator className="my-3 bg-black" />
           <h1 className="font-bold text-2xl">Just some safety</h1>
           <p className="font-bold text-md">
-            Pleade read our safety guidelines for your safety, before purchasing
-            the book{" "}
+            Pleade read our{" "}
+            <Link href={"/safety-precautions"} className="underline">
+              safety guidelines
+            </Link>{" "}
+            for your safety, before purchasing the book{" "}
           </p>
         </div>
       </div>

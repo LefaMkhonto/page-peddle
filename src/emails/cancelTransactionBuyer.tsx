@@ -46,15 +46,16 @@ export const cancelTransactionBuyerEmail = ({
       <Body style={main}>
         <Container style={container}>
           <Img
+            // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
             src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
-            width="160"
+            width="150"
             alt="PagePeddle Logo"
             style={logo}
           />
           <Hr style={hr} />
           <Text style={paragraph}>Hi, {buyerName}</Text>
           <Text style={paragraph}>
-            The transaction of the email below has been cancelled
+            The transaction of the book below has been cancelled
           </Text>
           <Text style={communication}>Order Number: {orderNumber}</Text>
           <Text className="text-[#525f7f] text-xl text-center">{title}</Text>
@@ -68,12 +69,15 @@ export const cancelTransactionBuyerEmail = ({
             ISBN: {Isbn}
           </Text>
           <Section>
-            <Text style={paragraph}>
+            {/* <Text style={paragraph}>
               You will be refunded the complete amount of the book that is due.
-            </Text>
+            </Text> */}
           </Section>
           <Section style={btnContainer}>
-            <Button style={button} href="https://google.com">
+            <Button
+              style={button}
+              href={`${process.env.NEXT_PUBLIC_BASE_URL}/`}
+            >
               Buy other books
             </Button>
           </Section>

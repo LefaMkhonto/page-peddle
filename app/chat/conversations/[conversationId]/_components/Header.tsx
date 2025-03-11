@@ -2,21 +2,16 @@ import { Card } from "@/components/ui/card";
 import Link from "next/link";
 import React from "react";
 import { Avatar, AvatarFallback } from "@radix-ui/react-avatar";
-import { ChevronLeftCircle, Settings, User } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { ChevronLeftCircle, Book, User } from "lucide-react";
 
 type Props = {
   name: string | null | undefined;
+  bookID: string | null | undefined;
+  sold: boolean | null | undefined;
+  owner: boolean | null | undefined;
 };
 
-const Header = ({ name }: Props) => {
+const Header = ({ name, bookID, sold, owner }: Props) => {
   return (
     <Card className="w-full flex rounded-lg items-center p-2 justify-between">
       <div className="flex items-center gap-4">
@@ -30,6 +25,28 @@ const Header = ({ name }: Props) => {
         </Avatar>
         <h2 className="font-semibold">{name}</h2>
       </div>
+      {sold === false && (
+        <div className="ml-auto">
+          <Link href={`/search/${bookID}`}>
+            <Book color="#22c55e" />
+          </Link>
+        </div>
+      )}
+      {sold === true ||
+        (sold === false && owner === true && (
+          <div className="object-right">
+            <Link href={`/uploaded-books/${bookID}`}>
+              <Book color="#22c55e" />
+            </Link>
+          </div>
+        ))}
+      {sold === true && owner === false && (
+        <div className="object-right">
+          <Link href={`/ordered-books/${bookID}`}>
+            <Book color="#22c55e" />
+          </Link>
+        </div>
+      )}
     </Card>
   );
 };
