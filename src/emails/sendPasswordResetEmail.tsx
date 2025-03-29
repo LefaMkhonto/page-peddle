@@ -52,7 +52,7 @@ export const sendPasswordResetEmail = ({
                 className=" text-[#16a34a] underline"
                 href={
                   process.env.NEXT_PUBLIC_BASE_URL +
-                  "/new-verification?token=" +
+                  "/new-password?token=" +
                   token
                 }
               >

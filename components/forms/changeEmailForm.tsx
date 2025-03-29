@@ -23,6 +23,7 @@ import { FormSuccess } from "../custom/customFormSuccess";
 import { useTransition, useState } from "react";
 import { signOut } from "next-auth/react";
 import { getXataClient } from "@/src/xata";
+import { generateVerificationToken } from "@/lib/tokens";
 const xata = getXataClient();
 
 interface ChangeEmailFormProps {
@@ -45,13 +46,24 @@ export default function ChangeEmailForm(props: ChangeEmailFormProps) {
     setError("");
     setSuccess("");
 
-    startTransition(() => {
+    startTransition(async () => {
       if (props.email != undefined)
-        changeEmail(values, props.email).then((data) => {
+        changeEmail(values, props.email).then(async (data) => {
           setError(data.error);
           setSuccess(data.success);
 
           if (data.success === "Confirmation email sent") {
+            const verificationToken = await generateVerificationToken(
+              values.Email
+            );
+            await fetch(`/api/sendVerificationEmail`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                token: verificationToken.token,
+                email: values.Email.toLowerCase(),
+              }),
+            });
             signOut();
           }
         });

@@ -2,7 +2,7 @@
 
 import * as z from "zod";
 import bcrypt from "bcryptjs";
-import { newPasswordSchema } from "@/validation/reset copy";
+import { newPasswordSchema } from "@/validation/reset-password";
 import { getPasswordResetTokenByToken } from "@/data/password-reset-token";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();

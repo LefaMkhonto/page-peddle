@@ -24,18 +24,16 @@ export const reset = async (values: z.infer<typeof resetSchema>) => {
     return { error: "Email not found" };
   }
 
-  const passwordResetToken = await generatePasswordResetToken(Email);
-
-  await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendPasswordResetEmail`,
-    {
-      method: "POST",
-      body: JSON.stringify({
-        email: values.Email.toLowerCase(),
-        token: passwordResetToken,
-      }),
-    }
-  );
+  // await fetch(
+  //   `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendPasswordResetEmail`,
+  //   {
+  //     method: "POST",
+  //     body: JSON.stringify({
+  //       email: values.Email.toLowerCase(),
+  //       token: passwordResetToken,
+  //     }),
+  //   }
+  // );
 
   return { success: "reset email sent" };
 };

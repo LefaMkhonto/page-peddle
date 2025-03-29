@@ -21,7 +21,7 @@ export default async function Home() {
   if (session) return redirect("/");
   return (
     <div className="mx-4">
-      <LoginForm firstName={dbUser?.name} />
+      <LoginForm />
     </div>
   );
 }
