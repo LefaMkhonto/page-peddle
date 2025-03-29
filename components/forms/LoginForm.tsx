@@ -28,13 +28,9 @@ import { generateVerificationToken } from "@/lib/tokens";
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
 
-interface LoginFormProps {
-  firstName: string | null | undefined;
-}
-
 const xata = getXataClient();
 
-export default function LoginForm(props: LoginFormProps) {
+export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();

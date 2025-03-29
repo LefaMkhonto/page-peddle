@@ -20,6 +20,7 @@ import { useTransition, useState } from "react";
 import { reset } from "@/actions/reset";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
+import { generatePasswordResetToken } from "@/lib/tokens";
 
 export default function ResetForm() {
   const [isPending, startTransition] = useTransition();
@@ -40,10 +41,23 @@ export default function ResetForm() {
     setError("");
     setSuccess("");
 
-    startTransition(() => {
-      reset(values).then((data) => {
+    startTransition(async () => {
+      reset(values).then(async (data) => {
         setError(data.error);
         setSuccess(data.success);
+
+        if (data.success === "reset email sent") {
+          const passwordResetToken = await generatePasswordResetToken(
+            values.Email
+          );
+          await fetch(`/api/sendPasswordResetEmail`, {
+            method: "POST",
+            body: JSON.stringify({
+              email: values.Email.toLowerCase(),
+              token: passwordResetToken,
+            }),
+          });
+        }
       });
     });
 

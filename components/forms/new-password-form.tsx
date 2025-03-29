@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { newPasswordSchema } from "@/validation/reset copy";
+import { newPasswordSchema } from "@/validation/reset-password";
 import { useTransition, useState } from "react";
 import { newPassword } from "@/actions/new-password";
 import { FormError } from "../custom/customFormError";

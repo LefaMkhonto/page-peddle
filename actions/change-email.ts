@@ -41,19 +41,17 @@ export const changeEmail = async (
       email: Email.toLowerCase(),
     });
 
-    const verificationToken = await generateVerificationToken(Email);
-
-    await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token: verificationToken.token,
-          email: Email.toLowerCase(),
-        }),
-      }
-    );
+    // await fetch(
+    //   `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
+    //   {
+    //     method: "POST",
+    //     headers: { "Content-Type": "application/json" },
+    //     body: JSON.stringify({
+    //       token: verificationToken.token,
+    //       email: Email.toLowerCase(),
+    //     }),
+    //   }
+    // );
 
     return { success: "Confirmation email sent" };
   } else {
