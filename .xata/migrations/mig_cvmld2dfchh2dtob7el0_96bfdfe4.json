@@ -1,0 +1,16 @@
+{
+  "id": "mig_cvmld2dfchh2dtob7el0",
+  "parentID": "mig_cvmlcvdfchh2dtob7ek0",
+  "checksum": "1:96bfdfe4f139bc82e6dd0d374950cde9477b6554dc8cf54613df4f2fe2bb681d",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "authors",
+          "type": "multiple"
+        },
+        "table": "book_search"
+      }
+    }
+  ]
+}
