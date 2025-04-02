@@ -210,6 +210,15 @@ const tables = [
       { name: "lastSeenMessage", type: "link", link: { table: "messages" } },
     ],
   },
+  {
+    name: "book_search",
+    columns: [
+      { name: "title", type: "text" },
+      { name: "description", type: "text" },
+      { name: "authors", type: "multiple" },
+      { name: "isbn", type: "int", unique: true },
+    ],
+  },
 ] as const;
 
 export type SchemaTables = typeof tables;
@@ -262,6 +271,9 @@ export type MessagesRecord = Messages & XataRecord;
 export type ConversationMembers = InferredTypes["conversationMembers"];
 export type ConversationMembersRecord = ConversationMembers & XataRecord;
 
+export type BookSearch = InferredTypes["book_search"];
+export type BookSearchRecord = BookSearch & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -278,6 +290,7 @@ export type DatabaseSchema = {
   conversations: ConversationsRecord;
   messages: MessagesRecord;
   conversationMembers: ConversationMembersRecord;
+  book_search: BookSearchRecord;
 };
 
 const DatabaseClient = buildClient();
