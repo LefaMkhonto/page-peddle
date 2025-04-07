@@ -99,8 +99,12 @@ export default function AccountDetails(props: AccountDetailsProps) {
             <Button
               asChild
               className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
+              onClick={() => {
+                signOut();
+                router.push("/new-password");
+              }}
             >
-              <Link href="new-password">Change</Link>
+              Change
             </Button>
           </div>
         </div>
