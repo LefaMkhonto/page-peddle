@@ -48,13 +48,13 @@ export default function ResetForm() {
 
         if (data.success === "reset email sent") {
           const passwordResetToken = await generatePasswordResetToken(
-            values.Email
+            values.Email.toLowerCase()
           );
           await fetch(`/api/sendPasswordResetEmail`, {
             method: "POST",
             body: JSON.stringify({
               email: values.Email.toLowerCase(),
-              token: passwordResetToken,
+              token: passwordResetToken.token,
             }),
           });
         }
