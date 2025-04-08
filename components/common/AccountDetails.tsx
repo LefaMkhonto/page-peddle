@@ -97,11 +97,10 @@ export default function AccountDetails(props: AccountDetailsProps) {
               disabled
             />
             <Button
-              asChild
               className="bg-green-600 hover:bg-green-400 w-full sm:w-auto"
-              onClick={() => {
-                signOut();
-                router.push("/new-password");
+              onClick={async () => {
+                await signOut({ redirect: false }); // prevent automatic redirect
+                router.push("/reset");
               }}
             >
               Change
