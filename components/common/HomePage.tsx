@@ -26,7 +26,7 @@ export default async function HomePage() {
     .getFirst();
   if (dbUser != null)
     return (
-      <div>
+      <div className="w-full max-w-[100vw] overflow-x-hidden">
         <Navbar session={session} />
         <MotionHome />
         <PopularBooks user={dbUser?.id} />
