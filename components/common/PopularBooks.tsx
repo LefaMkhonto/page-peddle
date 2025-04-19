@@ -47,7 +47,7 @@ export default function PopularBooks({ user }: SearchPageProps) {
     return (
       <PostCard
         key={record.id}
-        postId={record.id}
+        postId={`search/${record.id}`}
         title={record.name}
         condition={record.condition}
         school={record.schoolLabel}
