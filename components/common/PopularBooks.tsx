@@ -7,14 +7,15 @@ import Link from "next/link";
 import React from "react";
 import { PostCard } from "./PostCard";
 import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const xata = getXataClient();
 
-interface SearchPageProps {
+interface popularBookProps {
   user: string;
 }
 
-export default function PopularBooks({ user }: SearchPageProps) {
+export default function PopularBooks({ user }: popularBookProps) {
   const [popularBooks, setPopularBooks] = useState<any[]>([]);
   useEffect(() => {
     getBooks();
@@ -41,22 +42,6 @@ export default function PopularBooks({ user }: SearchPageProps) {
     );
 
     setPopularBooks(enrichedRecords);
-  }
-
-  function createCard(record: any) {
-    return (
-      <PostCard
-        key={record.id}
-        postId={`search/${record.id}`}
-        title={record.name}
-        condition={record.condition}
-        school={record.schoolLabel}
-        price={record.price}
-        url={record.picture[0].url}
-        bookID={record.id}
-        userID={user}
-      />
-    );
   }
 
   return (
@@ -88,7 +73,7 @@ export default function PopularBooks({ user }: SearchPageProps) {
             >
               <PostCard
                 key={book.id}
-                postId={book.id}
+                postId={`pagepeddle.co.za/search/${book.id}`}
                 title={book.name}
                 condition={book.condition}
                 school={book.schoolLabel}
