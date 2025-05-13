@@ -16,12 +16,7 @@ import React from "react";
 export default function MotionHome() {
   return (
     <div className="flex min-h-screen flex-col items-center bg-white w-full max-w-[100vw] overflow-x-hidden">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col bg-white w-full gap-4 justify-center items-center md:gap-8 mlg:flex-row px-2 sm:px-4"
-      >
+      <div className="flex flex-col bg-white w-full gap-4 justify-center items-center md:gap-8 mlg:flex-row px-2 sm:px-4">
         <motion.div
           whileHover={{ scale: 1.02 }}
           transition={{ type: "spring", stiffness: 300 }}
@@ -36,16 +31,11 @@ export default function MotionHome() {
         >
           <SellBooks />
         </motion.div>
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        className="flex items-center justify-center bg-black w-full px-2 sm:px-4"
-      >
+      <div className="flex items-center justify-center bg-black w-full px-2 sm:px-4">
         <WhyPPCarousel />
-      </motion.div>
+      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
