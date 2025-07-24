@@ -109,7 +109,7 @@ export default function BookInformation(props: BookInformationProps) {
     } else {
       setFill(false);
     }
-  }, [props.bookID, props.userID]);
+  }, [props.bookID, props.userID, props.sellerID]);
 
   useEffect(() => {
     initialConditions();

@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { getXataClient } from "@/src/xata";
-import { getUserByEmail } from "@/data/user";
-import { getVerificationTokenByEmail } from "@/data/verification-token";
 
 export async function GET(request: Request) {
   const xata = getXataClient();

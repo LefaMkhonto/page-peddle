@@ -110,7 +110,7 @@ export default function SearchPage(props: SearchPageProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [Isbn, School]);
+  }, [Isbn, School, baseUrl]);
 
   useEffect(() => {
     fetchFirstPage();

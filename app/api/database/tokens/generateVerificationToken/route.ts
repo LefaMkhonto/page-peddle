@@ -1,7 +1,4 @@
 import { NextResponse } from "next/server";
-import { getUserByEmail } from "@/data/user";
-import { generateVerificationToken } from "@/lib/tokens";
-import { getVerificationTokenByEmail } from "@/data/verification-token";
 import { v4 as uuidv4 } from "uuid";
 import { getXataClient } from "@/src/xata";
 
