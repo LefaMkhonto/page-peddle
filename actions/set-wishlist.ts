@@ -25,18 +25,6 @@ export const setWishlist = async (
       });
       return { fill: true };
     }
-
-    const books = await Promise.all(
-      data.map(async (order) => {
-        const book = order.book_id
-          ? await xata.db.Book.read(order.book_id.id)
-          : null;
-        return {
-          ...book,
-        };
-      })
-    );
-    const validBooks = books.filter((book) => book !== null);
   } catch (error) {
     console.error("Error deleting account:", error);
     return { error: "An error occurred while deleting the account" };
