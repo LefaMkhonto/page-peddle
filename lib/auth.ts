@@ -1,11 +1,9 @@
 import { NextAuthOptions, User } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { XataClient, getXataClient } from "@/src/xata";
-import { XataAdapter } from "@next-auth/xata-adapter";
+// import { XataClient, getXataClient } from "@/src/xata";
+// import { XataAdapter } from "@next-auth/xata-adapter";
 
-const xata = getXataClient();
-const client = new XataClient();
-
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const authConfig: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -22,11 +20,21 @@ export const authConfig: NextAuthOptions = {
         if (!credentials || !credentials.email || !credentials.password)
           return null;
 
-        const dbUser = await xata.db.nextauth_users
-          .filter({
-            email: credentials.email,
-          })
-          .getFirst();
+        // const dbUser = await xata.db.nextauth_users
+        //   .filter({
+        //     email: credentials.email,
+        //   })
+        //   .getFirst();
+
+        const res = await fetch(
+          `${baseUrl}/api/database/user/getUserByEmail?email=${credentials.email}`
+        );
+        const data = await res.json();
+        if (data.success !== true) {
+          throw new Error(data.error || "Failed to get user data");
+        }
+
+        const dbUser = data.data;
 
         if (dbUser && dbUser.password === credentials.password) {
           const { password, id, ...dbUserWithoutPassword } = dbUser;

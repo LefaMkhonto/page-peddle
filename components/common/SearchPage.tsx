@@ -4,7 +4,6 @@ import * as React from "react";
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { PostCard } from "@/components/common/PostCard";
-import { getXataClient } from "@/src/xata";
 import {
   Pagination,
   PaginationContent,
@@ -22,8 +21,6 @@ import { Button } from "../ui/button";
 import Link from "next/link";
 import NoResults from "./NoResults";
 
-const xata = getXataClient();
-
 interface SearchPageProps {
   user: string;
 }
@@ -40,7 +37,9 @@ export default function SearchPage(props: SearchPageProps) {
   const [cursors, setCursors] = useState<string[]>([]);
   const [isNavigating, setIsNavigating] = useState(false); // Track if navigation is in progress
   const [isLoading, setIsLoading] = useState(true); // Track loading state
+  const [schoolId, setSchoolId] = useState<string>();
 
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   function createCard(record: any) {
     return (
       <PostCard
@@ -57,38 +56,52 @@ export default function SearchPage(props: SearchPageProps) {
     );
   }
 
-  useEffect(() => {
-    fetchFirstPage();
-  });
-
   const fetchFirstPage = useCallback(async () => {
     try {
       if (Isbn === null || School === null || Isbn === undefined) return;
       const parsedIsbn = parseFloat(Isbn);
       if (isNaN(parsedIsbn)) return;
 
-      const school = await xata.db.Schools.filter({ value: School }).getFirst();
+      const schoolRes = await fetch(
+        `${baseUrl}/api/database/school/getSchoolByValue?School=${School}`
+      );
+      const schoolData = await schoolRes.json();
+      if (schoolData.success != true) {
+        console.error("Error:", schoolData.error);
+      }
+      const school = schoolData.data;
+      setSchoolId(school.id);
 
-      const firstPage = await xata.db.Book.filter({
-        isbn: parsedIsbn,
-        school_id: school?.id,
-        sold: false,
-        delivered: false,
-      }).getPaginated({ pagination: { size: 30 } });
+      const paginationRes = await fetch(
+        `${baseUrl}/api/database/book/getPagination?isbn=${Isbn}&schoolId=${school?.id}`
+      );
+      const paginationData = await paginationRes.json();
+      if (paginationData.success != true) {
+        console.error("Error:", paginationData.error);
+      }
+      const firstPage = paginationData.data;
 
       const enrichedRecords = await Promise.all(
-        (firstPage.records || []).map(async (record) => {
+        (firstPage.records || []).map(async (record: any) => {
           if (record.school_id != null) {
-            const schoolData = await xata.db.Schools.read(record.school_id);
+            const schoolRes = await fetch(
+              `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+            );
+            const schoolData = await schoolRes.json();
+            if (schoolData.success != true) {
+              console.error("Error:", schoolData.error);
+            }
+            const school = schoolData.data;
+
             return {
               ...record,
-              schoolLabel: schoolData?.label || "Unknown School",
+              schoolLabel: school?.label || "Unknown School",
             };
           }
         })
       );
 
-      setPage(firstPage);
+      setPage(firstPage || []);
       setRecords(enrichedRecords || []);
       setIndex(1); // Reset index
       setCursors([]); // Clear cursors
@@ -99,13 +112,47 @@ export default function SearchPage(props: SearchPageProps) {
     }
   }, [Isbn, School]);
 
+  useEffect(() => {
+    fetchFirstPage();
+  }, [fetchFirstPage]);
+
   async function nextPage() {
-    if (isNavigating || !currentPage?.hasNextPage()) return; // Prevent rapid clicks
+    if (isNavigating || !currentPage?.meta.page.more) return; // Prevent rapid clicks
     setIsNavigating(true); // Lock navigation
     try {
-      const nextPageData = await currentPage.nextPage();
+      const paginationRes = await fetch(
+        `${baseUrl}/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${
+          currentPage.meta.page.cursor
+        }&direction=${"next"}`
+      );
+      const paginationData = await paginationRes.json();
+      if (paginationData.success != true) {
+        console.error("Error:", paginationData.error);
+      }
+      const nextPageData = paginationData.data;
+
+      const enrichedRecords = await Promise.all(
+        (nextPageData.records || []).map(async (record: any) => {
+          if (record.school_id != null) {
+            const schoolRes = await fetch(
+              `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+            );
+            const schoolData = await schoolRes.json();
+            if (schoolData.success != true) {
+              console.error("Error:", schoolData.error);
+            }
+            const school = schoolData.data;
+
+            return {
+              ...record,
+              schoolLabel: school?.label || "Unknown School",
+            };
+          }
+        })
+      );
+
       setPage(nextPageData);
-      setRecords(nextPageData.records || []);
+      setRecords(enrichedRecords || []);
       setIndex((prevIndex) => prevIndex + 1);
       setCursors((prev) => [...prev, nextPageData.meta.page.cursor]);
     } finally {
@@ -120,10 +167,39 @@ export default function SearchPage(props: SearchPageProps) {
       if (index === 2) {
         fetchFirstPage(); // Reset to the first page
       } else {
-        const previousCursor = cursors[index - 2]; // Get the previous cursor
-        const previousPageData = await currentPage.previousPage();
+        const paginationRes = await fetch(
+          `${baseUrl}/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${
+            currentPage.meta.page.cursor
+          }&direction=${"previous"}`
+        );
+        const paginationData = await paginationRes.json();
+        if (paginationData.success != true) {
+          console.error("Error:", paginationData.error);
+        }
+        const previousPageData = paginationData.data;
+
+        const enrichedRecords = await Promise.all(
+          (previousPageData.records || []).map(async (record: any) => {
+            if (record.school_id != null) {
+              const schoolRes = await fetch(
+                `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+              );
+              const schoolData = await schoolRes.json();
+              if (schoolData.success != true) {
+                console.error("Error:", schoolData.error);
+              }
+              const school = schoolData.data;
+
+              return {
+                ...record,
+                schoolLabel: school?.label || "Unknown School",
+              };
+            }
+          })
+        );
+
         setPage(previousPageData);
-        setRecords(previousPageData.records || []);
+        setRecords(enrichedRecords || []);
       }
       setIndex((prevIndex) => prevIndex - 1);
     } finally {
@@ -183,7 +259,7 @@ export default function SearchPage(props: SearchPageProps) {
                 </PaginationLink>
               </PaginationItem>
 
-              {currentPage?.hasNextPage() && (
+              {currentPage?.meta.page.more && (
                 <PaginationItem>
                   <PaginationLink href="#">{index + 1}</PaginationLink>
                 </PaginationItem>
@@ -193,10 +269,10 @@ export default function SearchPage(props: SearchPageProps) {
                 <PaginationNext
                   onClick={(e) => {
                     e.preventDefault();
-                    if (currentPage?.hasNextPage()) nextPage();
+                    if (currentPage?.meta.page.more) nextPage();
                   }}
                   className={
-                    !currentPage?.hasNextPage()
+                    !currentPage?.meta.page.more
                       ? "opacity-50 pointer-events-none"
                       : ""
                   }

@@ -6,7 +6,6 @@ import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
 
 interface PostCardProps {
   postId: string;
@@ -19,6 +18,7 @@ interface PostCardProps {
   price: number;
 }
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export function PostCard(props: PostCardProps) {
   const [fill, setFill] = useState(false);
   const pathname = usePathname();
@@ -29,12 +29,15 @@ export function PostCard(props: PostCardProps) {
   };
 
   const wishlist = useCallback(async () => {
-    const wishlistEntry = await xata.db.wishlist
-      .filter({
-        book: props.bookID,
-        wishlister: props.userID,
-      })
-      .getFirst();
+    const wishlistEntryRes = await fetch(
+      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+    );
+
+    const wishlistEntryData = await wishlistEntryRes.json();
+    if (wishlistEntryData.success != true) {
+      console.error("Error:", wishlistEntryData.error);
+    }
+    const wishlistEntry = wishlistEntryData.data;
 
     if (wishlistEntry != null) {
       setFill(true);
@@ -48,22 +51,37 @@ export function PostCard(props: PostCardProps) {
   }, [wishlist]);
 
   async function setWishlist() {
-    const wishlist = await xata.db.wishlist
-      .filter({
-        book: props.bookID,
-        wishlister: props.userID,
-      })
-      .getFirst();
+    const wishlistEntryRes = await fetch(
+      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+    );
+    const wishlistEntryData = await wishlistEntryRes.json();
+    if (wishlistEntryData.success != true) {
+      console.error("Error:", wishlistEntryData.error);
+    }
+    const wishlist = wishlistEntryData.data;
 
-    if (wishlist != null) {
+    if (wishlist != null && props.userID != null) {
       setFill(false);
-      const remove = await xata.db.wishlist.delete(wishlist.id);
-    } else {
+      const removeRes = await fetch(
+        `${baseUrl}/api/database/wishlist/deleteWishlistItem?wishlistId=${wishlist.id}`
+      );
+      const removeData = await removeRes.json();
+      if (removeData.success != true) {
+        console.error("Error:", removeData.error);
+      }
+      const remove = removeData.success;
+    } else if (wishlist === null && props.userID != null) {
       setFill(true);
-      const add = await xata.db.wishlist.create({
-        book: props.bookID,
-        wishlister: props.userID,
-      });
+      const createWishlistItemRes = await fetch(
+        `${baseUrl}/api/database/wishlist/createWishlistItem?bookId=${props.bookID}&wishlister=${props.userID}`
+      );
+      const createWishlistItemData = await createWishlistItemRes.json();
+      if (createWishlistItemData.success != true) {
+        console.error("Error:", createWishlistItemData.error);
+      }
+      const createWishlistItem = createWishlistItemData.success;
+    } else {
+      router.push("/login");
     }
   }
   return (

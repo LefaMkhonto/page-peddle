@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "../ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
@@ -54,12 +54,12 @@ import { z } from "zod";
 
 import { getXataClient } from "@/src/xata";
 import { authConfig } from "@/lib/auth";
-const xata = getXataClient();
 import { XataFile } from "@xata.io/client";
 import { Label } from "@radix-ui/react-dropdown-menu";
 
 import { getStatus, getBook } from "@/data/book";
 import Image from "next/image";
+import { sellBookSubmit } from "@/actions/sellbook-submit";
 
 // const imageToBase64 = require("image-to-base64");
 
@@ -67,6 +67,7 @@ interface SellBooksFormProps {
   userId: string;
 }
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function SellBooksForm(props: SellBooksFormProps) {
   const conditions = [
     { value: "excellent", label: "Excellent" },
@@ -76,11 +77,11 @@ export default function SellBooksForm(props: SellBooksFormProps) {
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
   const [schools, setSchools] = useState<any>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [book, setBook] = useState<any>([]);
   const [databaseBook, setDatabaseBook] = useState(false);
-
+  const [isPending, startTransition] = useTransition();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const [uploadedImage, setUploadedImage] = useState(false);
@@ -102,11 +103,15 @@ export default function SellBooksForm(props: SellBooksFormProps) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const schoolsData = await xata.db.Schools.select([
-          "value",
-          "label",
-        ]).getAll();
-        setSchools(schoolsData);
+        const schoolsRes = await fetch(
+          `${baseUrl}/api/database/school/getSchoolsValueLabel`
+        );
+        const schoolsData = await schoolsRes.json();
+        if (schoolsData.success != true) {
+          console.error("Error:", schoolsData.error);
+        }
+        const schools = schoolsData.data;
+        setSchools(schools);
       } catch (error) {
         console.error("Error fetching records:", error);
       }
@@ -137,145 +142,44 @@ export default function SellBooksForm(props: SellBooksFormProps) {
   async function onSubmit(values: z.infer<typeof uploadBookSchema>) {
     setError("");
     setSuccess("");
-    try {
-      const user = await xata.db.nextauth_users.read(props.userId);
-      const databaseSearch = await xata.db.book_search
-        .filter({
-          isbn: parseFloat(values.Isbn),
-        })
-        .getFirst();
+    startTransition(() => {
+      // Create a new object excluding Image1 from values
+      const { Image1, ...submitValues } = values;
 
-      let foundBook = null;
-      if (databaseSearch) {
-        setBook(databaseSearch);
-        setDatabaseBook(true);
-        foundBook = databaseSearch;
-      } else {
-        try {
-          const status = await getStatus(values.Isbn);
-          const book = await getBook(values.Isbn);
-          if (!book || !book.items || book.items.length === 0) {
-            throw new Error("Book not found on Google API");
+      sellBookSubmit(
+        submitValues,
+        props.userId,
+        uploadedImage,
+        croppedImage,
+        conditions
+      ).then(async (data: any) => {
+        if (data) {
+          if (data.error === "error ISBN") {
+            form.setError("Isbn", {
+              type: "manual",
+              message: "Book not found. Please check the ISBN and try again.",
+            });
+          } else if (data.error === "error image") {
+            form.setError("Image1", {
+              type: "manual",
+              message: "Please crop the image to fit the required 1:1",
+            });
+          } else if (
+            data.error === "You cannot upload a book you've already uploaded."
+          ) {
+            setError(data.error);
+          } else if (data.success) {
+            setOpen(true);
+            setSuccess(data.success);
+            setLoading(false);
+          } else {
+            setOpen(false);
+            setError(data.error);
           }
-          setBook(book);
-          foundBook = book;
-        } catch (error) {
-          console.error(
-            "Book not found on google. Please check the ISBN and try again.",
-            error
-          );
         }
-      }
-      const uploadedBook = databaseSearch
-        ? await xata.db.Book.filter({
-            user_id: props.userId,
-            name: foundBook?.title,
-          }).getFirst()
-        : await xata.db.Book.filter({
-            user_id: props.userId,
-            name: foundBook.items[0].volumeInfo.title,
-          }).getFirst();
-
-      if (uploadedBook && user?.second_hand_seller === false) {
-        setError("You cannot upload a book you've already uploaded.");
-      } else {
-        setLoading(true);
-        // const status1 = await getStatus(values.Isbn);
-        // const book1 = await getBook(values.Isbn);
-
-        if (!databaseSearch && uploadedImage === true) {
-          console.log("this is the google api book");
-          setOpen(true);
-
-          const file = values.Image1[0];
-
-          // const base64 = await convertBase64(file);
-          const base64 = croppedImage?.split(",")[1];
-
-          const school = await xata.db.Schools.filter({
-            value: values.School,
-          }).getFirst();
-
-          // Get the label for the selected condition value
-          const conditionLabel =
-            conditions.find((condition) => condition.value === values.Condition)
-              ?.label || values.Condition; // Default to the value if not found
-
-          const record = await xata.db.Book.create({
-            name: foundBook.items[0].volumeInfo.title,
-            isbn: parseFloat(values.Isbn),
-            school_id: school?.id,
-            price: parseFloat(values.Price),
-            sold: false,
-            user_id: props.userId,
-            picture: [XataFile.fromBase64(base64 as string)],
-            description: foundBook.items[0].searchInfo.textSnippet,
-            authors: foundBook.items[0].volumeInfo.authors,
-            condition: conditionLabel,
-          });
-          setLoading(false);
-        } else if (
-          databaseBook === true &&
-          databaseSearch &&
-          uploadedImage === true
-        ) {
-          console.log("this is a database book");
-          setOpen(true);
-
-          const file = values.Image1[0];
-
-          // const base64 = await convertBase64(file);
-          const base64 = croppedImage?.split(",")[1];
-
-          const school = await xata.db.Schools.filter({
-            value: values.School,
-          }).getFirst();
-
-          // Get the label for the selected condition value
-          const conditionLabel =
-            conditions.find((condition) => condition.value === values.Condition)
-              ?.label || values.Condition; // Default to the value if not found
-
-          const record = await xata.db.Book.create({
-            name: foundBook.title,
-            isbn: parseFloat(values.Isbn),
-            school_id: school?.id,
-            price: parseFloat(values.Price),
-            sold: false,
-            user_id: props.userId,
-            picture: [XataFile.fromBase64(base64 as string)],
-            description: foundBook.description,
-            authors: foundBook.authors,
-            condition: conditionLabel,
-          });
-          setLoading(false);
-        } else if (!book && !databaseSearch) {
-          form.setError("Isbn", {
-            type: "manual",
-            message: "Book not found. Please check the ISBN and try again.",
-          });
-        } else if (uploadedImage != true) {
-          form.setError("Image1", {
-            type: "manual",
-            message: "Please crop the image to fit the required 1:1",
-          });
-        }
-      }
-    } catch (error) {
-      const status = await getStatus(values.Isbn);
-      console.error(
-        "Book not found on the google api dude. Please check the ISBN and try again.",
-        error
-      );
-      if (status.status != 200) {
-        form.setError("Isbn", {
-          type: "manual",
-          message: "Book not found. Please check the ISBN and try again.",
-        });
-      } else {
-        setError("Book not found. Please check the ISBN and try again."); // Need to add an icon that allows to see reason why betwen it not existing and or available on DB
-      }
-    }
+        setLoading(false);
+      });
+    });
   }
 
   return (
@@ -588,6 +492,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
           <Button
             className="bg-green-600 hover:bg-green-400 w-full font-bold"
             type="submit"
+            disabled={isPending}
           >
             Submit
           </Button>

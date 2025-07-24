@@ -17,100 +17,30 @@ const getMessageContent = (type: string, content: string) => {
       return "non-text";
   }
 };
-
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 const ConversationLayout = async ({ children }: Props) => {
-  const xata = getXataClient();
   const session = await getServerSession(authConfig);
-
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session?.user?.email,
-    })
-    .getFirst();
-
-  const conversationMembers = await xata.db.conversationMembers
-    .filter({
-      memberId: dbUser?.id,
-    })
-    .getAll();
-
-  const conversations = await Promise.all(
-    conversationMembers?.map(async (membership: any) => {
-      const conversation = await xata.db.conversations.read(
-        membership.conversationId?.id
-      );
-
-      if (!conversation) {
-        console.error("conversation could not be found");
-      }
-
-      return conversation;
-    })
+  const userRes = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
   );
+  const userData = await userRes.json();
+  if (userData.success != true) {
+    console.error("Error:", userData.error);
+  }
+  const dbUser = userData.data;
 
-  const conversationWithDetails = await Promise.all(
-    conversations?.map(async (conversation: any, index: any) => {
-      const allConversationMemberships = await xata.db.conversationMembers
-        .filter({
-          conversationId: conversation?.id,
-        })
-        .getAll();
-
-      const otherMembership = allConversationMemberships.filter(
-        (membership) => membership?.memberId?.id !== dbUser?.id
-      )[0];
-
-      if (!otherMembership || !otherMembership.memberId?.id) {
-        console.error("Other membership or member ID not found.");
-        return null;
-      }
-
-      // Ensure the ID is valid before making the read call
-      const otherMember = await xata.db.nextauth_users.read(
-        otherMembership.memberId.id
-      );
-
-      if (!conversation?.lastMessageId?.id) {
-        console.error("No lastMessageId found in the conversation");
-        return null; // Handle missing lastMessageId
-      }
-
-      const lastMessageId = conversation.lastMessageId.id;
-
-      // Ensure lastMessageId is a string
-      if (typeof lastMessageId !== "string") {
-        console.error("Invalid lastMessageId");
-        return null;
-      }
-
-      const message = await xata.db.messages.read(lastMessageId);
-      if (!message || message === undefined) {
-        console.error("Message could not be found");
-        return null; // Handle missing message
-      }
-
-      // Ensure lastMessageId is a string
-      if (typeof message?.senderId?.id !== "string") {
-        console.error("Invalid lastMessageId");
-        return null;
-      }
-
-      const sender = await xata.db.nextauth_users.read(message?.senderId?.id);
-      if (message.type != undefined) {
-        const content = getMessageContent(
-          message.type,
-          message.content as unknown as string
-        );
-      }
-
-      return {
-        ...conversation,
-        otherMember: otherMember,
-        lastMessageContent: message.content,
-        lastMessageSender: sender?.name,
-      };
-    })
+  const chatLayoutRes = await fetch(
+    `${baseUrl}/api/database/messages/getChatLayout?memberId=${dbUser?.id}`
   );
+  const chatLayoutData = await chatLayoutRes.json();
+  if (chatLayoutData.success != true) {
+    console.error("Error:", chatLayoutData.error);
+    return null;
+  }
+  const chatLayout = chatLayoutData.data;
+
+  const conversations = chatLayout?.conversations || [];
+  const conversationWithDetails = chatLayout?.conversationWithDetails || [];
 
   return (
     <>

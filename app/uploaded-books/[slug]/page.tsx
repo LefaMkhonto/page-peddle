@@ -8,11 +8,18 @@ import { signOut } from "next-auth/react";
 import Footer from "@/components/common/Footer";
 import { cache } from "react";
 import { Metadata } from "next";
-const xata = getXataClient();
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 const getRecord = cache(async (postId: string) => {
-  const record = await xata.db.Book.read(postId);
-  return record;
+  const userRes = await fetch(
+    `${baseUrl}/api/database/book/getBookById?bookId=${postId}`
+  );
+  const bookData = await userRes.json();
+  if (bookData.success != true) {
+    console.error("Error:", bookData.error);
+  }
+  const book = bookData.data;
+  return book;
 });
 
 export async function generateMetadata({
@@ -28,12 +35,16 @@ export async function generateMetadata({
 }
 
 export default async function Page({ params }: { params: { slug: string } }) {
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const session = await getServerSession(authConfig);
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session?.user?.email,
-    })
-    .getFirst();
+  const userRes = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+  );
+  const userData = await userRes.json();
+  if (userData.success != true) {
+    console.error("Error:", userData.error);
+  }
+  const dbUser = userData.data;
 
   // If there's no session or no user, redirect to login
   if (!session || !session.user) {
@@ -52,15 +63,36 @@ export default async function Page({ params }: { params: { slug: string } }) {
   }
 
   const imageSrc = record?.picture && record.picture[0]?.url;
-  const order = await xata.db.orders
-    .filter({
-      book_id: record?.id,
-    })
-    .getFirst();
-  const userid = order?.user_id;
-  const buyer = userid ? await xata.db.nextauth_users.read(userid) : null;
+
+  const orderRes = await fetch(
+    `${baseUrl}/api/database/orders/getOrderByBookId?bookId=${record?.id}`
+  );
+  const orderData = await orderRes.json();
+  if (orderData.success != true) {
+    console.error("Error:", orderData.error);
+  }
+  const order = orderData.data;
+
+  const userid = order?.user_id.id;
+
+  const buyerRes = await fetch(
+    `${baseUrl}/api/database/user/getUserById?userId=${userid}`
+  );
+  const buyerData = await buyerRes.json();
+  if (buyerData.success != true) {
+    console.error("Error:", buyerData.error);
+  }
+  const buyer = buyerData.data;
+
   const schoolid = record?.school_id;
-  const school = schoolid ? await xata.db.Schools.read(schoolid) : null;
+  const schoolRes = await fetch(
+    `${baseUrl}/api/database/school/getSchoolById?schoolId=${schoolid}`
+  );
+  const schoolData = await schoolRes.json();
+  if (schoolData.success != true) {
+    console.error("Error:", schoolData.error);
+  }
+  const school = schoolData.data;
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-white">

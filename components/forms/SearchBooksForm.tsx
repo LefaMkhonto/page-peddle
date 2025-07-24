@@ -36,8 +36,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getXataClient } from "@/src/xata";
 import { getStatus } from "@/data/book";
-const xata = getXataClient();
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function BuyBooks() {
   const [schools, setSchools] = useState<any>([]);
 
@@ -53,11 +53,15 @@ export default function BuyBooks() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const schoolsData = await xata.db.Schools.select([
-          "value",
-          "label",
-        ]).getAll();
-        setSchools(schoolsData);
+        const schoolsRes = await fetch(
+          `${baseUrl}/api/database/school/getSchoolsValueLabel`
+        );
+        const schoolsData = await schoolsRes.json();
+        if (schoolsData.success != true) {
+          console.error("Error:", schoolsData.error);
+        }
+        const schools = schoolsData.data;
+        setSchools(schools);
       } catch (error) {
         console.error("Error fetching records:", error);
       }

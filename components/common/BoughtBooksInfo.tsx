@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PostCard } from "@/components/common/PostCard";
-import { getXataClient } from "@/src/xata";
 import Navbar from "@/components/common/Navbar";
 import { record } from "zod";
 import BoughtBookCard from "./BoughtBookCard";
 import { SkeletonCard } from "../custom/CustomSkeleton";
 import NoResults from "./NoResults";
-const xata = getXataClient();
 
 function createCard(record: any) {
   return (
@@ -27,7 +25,7 @@ function createCard(record: any) {
 interface BoughtBooksInfoProps {
   email: string | null | undefined;
 }
-
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
   const [records, setRecords] = useState<any[]>([]);
   const [bookRecords, setBookRecords] = useState<any[]>([]);
@@ -39,25 +37,26 @@ export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
 
   async function fetchData() {
     try {
-      const dbUser = await xata.db.nextauth_users
-        .filter({
-          email: props.email,
-        })
-        .getFirst();
-      const data = await xata.db.orders // gets the books the user bought or ordered
-        .filter({
-          user_id: dbUser?.id,
-        })
-        .getMany();
+      const userRes = await fetch(
+        `${baseUrl}/api/database/user/getUserByEmail?email=${props.email}`
+      );
+      const userData = await userRes.json();
+      if (userData.success != true) {
+        console.error("Error:", userData.error);
+      }
+      const dbUser = userData.data;
+
+      const orderRes = await fetch(
+        `${baseUrl}/api/database/orders/getOrdersByUserId?userId=${dbUser?.id}`
+      );
+      const orderData = await orderRes.json();
+      if (orderData.success != true) {
+        console.error("Error:", orderData.error);
+      }
+      const data = orderData.data;
 
       setRecords(data);
-      const bookPromises = data.map(async (record: any) => {
-        const book = await xata.db.Book.read(record.book_id); // gets information on the book the user ordered
-        return book;
-      });
-      const books = await Promise.all(bookPromises);
-      const validBooks = books.filter((book) => book !== null);
-      setBookRecords(validBooks);
+      setBookRecords(data);
     } catch (error) {
       console.error("Error fetching records:", error);
     } finally {

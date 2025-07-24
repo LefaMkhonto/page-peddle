@@ -47,8 +47,8 @@ import { getXataClient } from "@/src/xata";
 import { getStatus } from "@/data/book";
 import { useSearchParams } from "next/navigation";
 import CustomAlertDialog from "./CustomAlertDialogue";
-const xata = getXataClient();
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function CustomSearchBar() {
   const searchParams = useSearchParams();
 
@@ -71,11 +71,15 @@ export default function CustomSearchBar() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const schoolsData = await xata.db.Schools.select([
-          "value",
-          "label",
-        ]).getAll();
-        setSchools(schoolsData);
+        const schoolsRes = await fetch(
+          `${baseUrl}/api/database/school/getSchoolsValueLabel`
+        );
+        const schoolsData = await schoolsRes.json();
+        if (schoolsData.success != true) {
+          console.error("Error:", schoolsData.error);
+        }
+        const schools = schoolsData.data;
+        setSchools(schools);
       } catch (error) {
         console.error("Error fetching records:", error);
       }

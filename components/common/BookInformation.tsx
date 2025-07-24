@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeftCircle, Heart } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useTransition } from "react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import Image from "next/image";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
@@ -18,8 +18,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Info } from "lucide-react";
+import { secondHandDiscuss } from "@/actions/second-hand-discuss";
 
-const xata = getXataClient();
+import { handleSubmitBookInformation } from "@/actions/handle-submit-bookinformation";
 
 interface BookInformationProps {
   bookID: string | undefined;
@@ -41,10 +42,12 @@ interface BookInformationProps {
   page: "wishlist" | "bookInfo";
 }
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function BookInformation(props: BookInformationProps) {
   const authors = props.authors;
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
   // add dynamic statements to show when the book has been sold or not based on whether someone hasw
   const [title, setTitle] = useState("Thank you for buying the book");
   const [description, setDescription] = useState(
@@ -55,29 +58,44 @@ export default function BookInformation(props: BookInformationProps) {
   const [fill, setFill] = useState(false);
 
   const initialConditions = useCallback(async () => {
-    const wishlistEntry = await xata.db.wishlist
-      .filter({
-        book: props.bookID,
-        wishlister: props.userID,
-      })
-      .getFirst();
+    const wishlistEntryRes = await fetch(
+      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+    );
+    const wishlistEntryData = await wishlistEntryRes.json();
+    if (wishlistEntryData.success != true) {
+      console.error("Error:", wishlistEntryData.error);
+    }
+    const wishlistEntry = wishlistEntryData.data;
+
     if (props.userID != null) {
-      const user = await xata.db.nextauth_users.read(props.userID);
+      const userRes = await fetch(
+        `${baseUrl}/api/database/user/getUserById?userId=${props.userID}`
+      );
+      const userData = await userRes.json();
+      if (userData.success != true) {
+        console.error("Error:", userData.error);
+      }
+      const user = userData.data;
+
       setSecondHandSeller(user?.second_hand_seller);
 
-      const friends1 = await xata.db.friends
-        .filter({
-          user1: props.userID,
-          user2: props.sellerID,
-        })
-        .getFirst();
+      const friends1Res = await fetch(
+        `${baseUrl}/api/database/chat/friends/getFriendsByIds?user1=${props.userID}&user2=${props.sellerID}`
+      );
+      const friends1Data = await friends1Res.json();
+      if (friends1Data.success != true) {
+        console.error("Error:", friends1Data.error);
+      }
+      const friends1 = friends1Data.data;
 
-      const friends2 = await xata.db.friends
-        .filter({
-          user1: props.sellerID,
-          user2: props.userID,
-        })
-        .getFirst();
+      const friends2Res = await fetch(
+        `${baseUrl}/api/database/chat/friends/getFriendsByIds?user1=${props.sellerID}&user2=${props.userID}`
+      );
+      const friends2Data = await friends2Res.json();
+      if (friends2Data.success != true) {
+        console.error("Error:", friends2Data.error);
+      }
+      const friends2 = friends2Data.data;
 
       if (friends1?.conversationId) {
         setConversationID(friends1?.conversationId?.id); // Ensure it's a string
@@ -98,242 +116,102 @@ export default function BookInformation(props: BookInformationProps) {
   }, [initialConditions]);
 
   async function setWishlist() {
-    const wishlist = await xata.db.wishlist
-      .filter({
-        book: props.bookID,
-        wishlister: props.userID,
-      })
-      .getFirst();
+    const wishlistEntryRes = await fetch(
+      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+    );
+    const wishlistEntryData = await wishlistEntryRes.json();
+    if (wishlistEntryData.success != true) {
+      console.error("Error:", wishlistEntryData.error);
+    }
+    const wishlist = wishlistEntryData.data;
 
     if (wishlist != null) {
       setFill(false);
-      const remove = await xata.db.wishlist.delete(wishlist.id);
+      const removeRes = await fetch(
+        `${baseUrl}/api/database/wishlist/deleteWishlistItem?wishlistId=${wishlist.id}`
+      );
+      const removeData = await removeRes.json();
+      if (removeData.success != true) {
+        console.error("Error:", removeData.error);
+      }
+      const remove = removeData.success;
     } else {
       setFill(true);
-      const add = await xata.db.wishlist.create({
-        book: props.bookID,
-        wishlister: props.userID,
-      });
+      const createWishlistItemRes = await fetch(
+        `${baseUrl}/api/database/wishlist/createWishlistItem?bookId=${props.bookID}&wishlister=${props.userID}`
+      );
+      const createWishlistItemData = await createWishlistItemRes.json();
+      if (createWishlistItemData.success != true) {
+        console.error("Error:", createWishlistItemData.error);
+      }
+      const createWishlistItem = createWishlistItemData.success;
     }
   }
 
-  async function secondHandDiscuss() {
+  async function secondHandDiscussSubmit() {
     setOpen(true);
-    if (conversationID != null) {
-      const existingConversation = await xata.db.conversations.read(
-        conversationID
-      );
+    setLoading(true);
 
-      if (!existingConversation) {
-        const conversationId = await xata.db.conversations.create({});
-
-        await xata.db.friends.create({
-          user1: props.userID,
-          user2: props.sellerID,
-          conversationId: conversationId.id,
-        });
-
-        await xata.db.conversationMembers.create({
-          memberId: props.userID,
-          conversationId: conversationId.id,
-        });
-        await xata.db.conversationMembers.create({
-          memberId: props.sellerID,
-          conversationId: conversationId.id,
-        });
-
-        const messages = await xata.db.messages.create({
-          type: "text",
-          content: [
-            "Hey I would like to negotiate the price of your book before I purchase it",
-          ],
-          image: null,
-          senderId: props.userID,
-          conversationId: conversationId.id,
-        });
-
-        await xata.db.conversations.update(conversationId.id, {
-          lastMessageId: messages.id,
-          bookId: props.bookID,
-        });
-
-        await fetch(`/api/chatEmail`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: props.sellerEmail,
-            firstName: props.sellerName,
-            senderFirstName: props.userName,
-            message:
-              "Hey I would like to negotiate the price of your book before I purchase it",
-            type: "text",
-          }),
-        });
-
-        setDescription(
-          "The seller of the book has been notified on your intention to negotiate the price of the book. You may begin conversing using our chat feature."
-        );
-        setTitle("Negotiation began");
-      } else if (existingConversation) {
-        const messages = await xata.db.messages.create({
-          type: "text",
-          content: [
-            "Hey I would like to negotiate the price of your book before I purchase it",
-          ], // add title of book here
-          image: null,
-          senderId: props.userID,
-          conversationId: existingConversation.id,
-        });
-
-        await xata.db.conversations.update(existingConversation.id, {
-          lastMessageId: messages.id,
-          bookId: props.bookID,
-        });
-
-        await fetch(`/api/chatEmail`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: props.sellerEmail,
-            firstName: props.sellerName,
-            senderFirstName: props.userName,
-            message:
-              "Hey I would like to negotiate the price of your book before I purchase it",
-            type: "text",
-          }),
-        });
-
-        setDescription(
-          "The seller of the book has been notified on your intention to negotiate the price of the book. You may begin conversing using our chat feature."
-        );
-        setTitle("Negotiation began");
-      }
-    }
+    startTransition(async () => {
+      secondHandDiscuss(
+        conversationID,
+        props.userID,
+        props.sellerID,
+        props.sellerEmail,
+        props.sellerName,
+        props.userName,
+        props.bookID
+      ).then(async (data) => {
+        if (data.success === true) {
+          setLoading(false);
+          setDescription(data.description ?? "");
+          setTitle(data.title);
+        } else {
+          setDescription(data.description ?? "");
+          setTitle(data.title);
+          setLoading(false);
+        }
+        setLoading(false);
+      });
+    });
 
     setLoading(false);
   }
 
   async function handleSubmit() {
     setOpen(true);
-
-    let date = new Date();
-    date.setDate(date.getDate() + 7);
-
-    const OrderNumber = gen();
-
-    const users = await xata.db.Book.filter({
-      user_id: props.userID,
-      id: props.bookID,
-    }).getMany();
-
-    if (users.length != 0) {
-      setDescription(
-        "Please order from a book that you did not upload onto PagePeddle"
-      );
-      setTitle("You cannot order a book you've uploaded.");
-    } else {
-      const createOrder = xata.db.orders.create({
-        user_id: props.userID,
-        book_id: props.bookID,
-        orderNumber: OrderNumber,
-        cancelDate: date,
-      });
-      await fetch("/api/orderBook", {
-        method: "POST",
-        body: JSON.stringify({
-          buyerName: props.userName,
-          orderNumber: OrderNumber,
-          imagesrc: props.imageSrc,
-          email: props.userEmail,
-          Isbn: props.isbn,
-          school: props.school,
-          sellerName: props.sellerName,
-          sellerEmail: props.sellerEmail,
-          title: props.name,
-          bookID: props.bookID,
-        }),
-      });
-      await fetch("/api/orderedBook", {
-        method: "POST",
-        body: JSON.stringify({
-          buyerName: props.userName, //use name of the seller
-          buyerEmail: props.userEmail, //use email of the seller
-          imagesrc: props.imageSrc,
-          email: props.sellerEmail,
-          Isbn: props.isbn,
-          school: props.school,
-          merchantName: props.sellerName,
-          title: props.name,
-          bookID: props.bookID,
-        }),
-      });
-      if (props.bookID != undefined) {
-        const update = xata.db.Book.update(props.bookID, {
-          sold: true,
-        });
-      }
-      const wishlistItems = await xata.db.wishlist
-        .filter({
-          book: props.bookID,
-        })
-        .getMany();
-
-      const wishlistIDs = wishlistItems.map((wishlist) => wishlist.id);
-      await xata.db.wishlist.delete(wishlistIDs);
-
-      if (conversationID != null) {
-        const existingConversation = await xata.db.conversations.read(
-          conversationID
-        );
-
-        if (!existingConversation) {
-          const conversationId = await xata.db.conversations.create({});
-
-          await xata.db.friends.create({
-            user1: props.userID,
-            user2: props.sellerID,
-            conversationId: conversationId.id,
-          });
-
-          await xata.db.conversationMembers.create({
-            memberId: props.userID,
-            conversationId: conversationId.id,
-          });
-          await xata.db.conversationMembers.create({
-            memberId: props.sellerID,
-            conversationId: conversationId.id,
-          });
-
-          const messages = await xata.db.messages.create({
-            type: "text",
-            content: ["Hey I have just ordered your book,"], // add title of book here
-            image: null,
-            senderId: props.userID,
-            conversationId: conversationId.id,
-          });
-
-          await xata.db.conversations.update(conversationId.id, {
-            lastMessageId: messages.id,
-            bookId: props.bookID,
-          });
-        } else if (existingConversation) {
-          const messages = await xata.db.messages.create({
-            type: "text",
-            content: ["Hey I have just ordered your book,"], // add title of book here
-            image: null,
-            senderId: props.userID,
-            conversationId: existingConversation.id,
-          });
-
-          await xata.db.conversations.update(existingConversation.id, {
-            lastMessageId: messages.id,
-            bookId: props.bookID,
-          });
+    setLoading(true);
+    startTransition(async () => {
+      handleSubmitBookInformation(
+        conversationID,
+        props.userID,
+        props.sellerID,
+        props.sellerEmail,
+        props.sellerName,
+        props.userName,
+        props.bookID,
+        props.imageSrc,
+        props.userEmail,
+        props.isbn,
+        props.school,
+        props.name
+      ).then(async (data) => {
+        if (data.submittedBooks === true) {
+          setLoading(false);
+          setDescription(
+            "Please order from a book that you did not upload onto PagePeddle"
+          );
+          setTitle("You cannot order a book you've uploaded.");
+        } else if (data.success === true) {
+          setLoading(false);
+        } else {
+          console.log("An error occured while trying to submit the book");
         }
-      }
-    }
+      });
+    });
     setLoading(false);
   }
+
   return (
     <div className="my-6 sm:my-12 flex flex-col items-center bg-white">
       <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
@@ -434,7 +312,8 @@ export default function BookInformation(props: BookInformationProps) {
             {secondHandSeller === true && (
               <Button
                 className="bg-green-600 hover:bg-green-400 justify-items-start mb-2"
-                onClick={secondHandDiscuss}
+                onClick={secondHandDiscussSubmit}
+                disabled={isPending}
               >
                 <p className="text-base font-black">Negotiate Price</p>
               </Button>
@@ -442,6 +321,7 @@ export default function BookInformation(props: BookInformationProps) {
             <Button
               className="bg-green-600 hover:bg-green-400 text-base font-black"
               onClick={handleSubmit}
+              disabled={isPending}
             >
               Order book
             </Button>

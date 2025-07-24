@@ -23,7 +23,7 @@ interface sendVerificationEmailProps {
 //   ? `https://${process.env.VERCEL_URL}`
 //   : "https://i.postimg.cc";
 
-const baseUrl = "https://i.postimg.cc";
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
 export const sendVerificationEmail = ({
   token,
@@ -36,7 +36,7 @@ export const sendVerificationEmail = ({
         <Container style={container}>
           <Img
             // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
-            src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
+            src={`${baseUrl}/PPLogo.png`}
             width="150"
             alt="PagePeddle Logo"
             style={logo}

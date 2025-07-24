@@ -296,7 +296,8 @@ export type DatabaseSchema = {
 const DatabaseClient = buildClient();
 
 const defaultOptions = {
-  databaseURL: process.env.NEXT_PUBLIC_XATA_DATABASE_URL,
+  databaseURL:
+    "https://LefaMkhonto-s-workspace-vsb3lq.us-east-1.xata.sh/db/page_peddle",
 };
 
 export class XataClient extends DatabaseClient<DatabaseSchema> {
@@ -305,7 +306,6 @@ export class XataClient extends DatabaseClient<DatabaseSchema> {
       {
         ...defaultOptions,
         ...options,
-        enableBrowser: true,
         apiKey: process.env.NEXT_PUBLIC_XATA_API_KEY,
         branch: process.env.NEXT_PUBLIC_XATA_BRANCH,
       },

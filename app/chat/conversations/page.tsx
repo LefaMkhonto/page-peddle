@@ -5,7 +5,6 @@ import { getXataClient } from "@/src/xata";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
-const xata = getXataClient();
 
 export const metadata: Metadata = {
   title: "Conversations",
@@ -14,11 +13,15 @@ export const metadata: Metadata = {
 type Props = {};
 const ConversationsPage = async (props: Props) => {
   const session = await getServerSession(authConfig);
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session?.user?.email,
-    })
-    .getFirst();
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const userRes = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+  );
+  const userData = await userRes.json();
+  if (userData.success != true) {
+    console.error("Error:", userData.error);
+  }
+  const dbUser = userData.data;
 
   // If there's no session or no user, redirect to login
   if (!session || !session.user) {

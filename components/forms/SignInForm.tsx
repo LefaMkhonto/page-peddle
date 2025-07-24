@@ -28,8 +28,6 @@ import { generateVerificationToken } from "@/lib/tokens";
 import Link from "next/link";
 import { Checkbox } from "../ui/checkbox";
 
-const xata = getXataClient();
-
 export default function SignInForm() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
@@ -55,24 +53,7 @@ export default function SignInForm() {
       signin(values).then(async (data) => {
         setError(data.error);
 
-        const user = await xata.db.nextauth_users
-          .filter({ email: values.Email.toLowerCase() })
-          .getFirst();
-
         if (data.success === "Confirmation email sent") {
-          if (user && !user?.emailVerified) {
-            const verificationToken = await generateVerificationToken(
-              values.Email
-            );
-            await fetch(`/api/sendVerificationEmail`, {
-              method: "POST",
-              // headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                token: verificationToken.token,
-                email: values.Email.toLowerCase(),
-              }),
-            });
-          }
           setSuccess(data.success);
         }
       });
