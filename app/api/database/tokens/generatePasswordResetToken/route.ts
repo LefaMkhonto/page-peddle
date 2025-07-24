@@ -1,7 +1,4 @@
 import { NextResponse } from "next/server";
-import { getUserByEmail } from "@/data/user";
-import { generateVerificationToken } from "@/lib/tokens";
-import { getVerificationTokenByEmail } from "@/data/verification-token";
 import { v4 as uuidv4 } from "uuid";
 import { getXataClient } from "@/src/xata";
 
@@ -34,10 +31,10 @@ export async function GET(request: Request) {
     const existingToken = info.data;
 
     if (existingToken) {
-      await xata.db.passwordResetToken.delete(existingToken.id);
+      await xata.db.PasswordResetToken.delete(existingToken.id);
     }
 
-    const resetToken = await xata.db.passwordResetToken.create({
+    const resetToken = await xata.db.PasswordResetToken.create({
       email: email,
       token: token,
       expires: expires,

@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { getXataClient } from "@/src/xata";
-import { getUserByEmail } from "@/data/user";
-import { getVerificationTokenByEmail } from "@/data/verification-token";
 
 export async function GET(request: Request) {
   const xata = getXataClient();
@@ -16,11 +14,9 @@ export async function GET(request: Request) {
       );
     }
 
-    const verificationToken = await xata.db.passwordResetToken
-      .filter({
-        email: email,
-      })
-      .getFirst();
+    const verificationToken = await xata.db.PasswordResetToken.filter({
+      email: email,
+    }).getFirst();
 
     return NextResponse.json({
       success: true,
