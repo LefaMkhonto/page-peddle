@@ -82,7 +82,6 @@ export default async function Page({ params }: { params: { slug: string } }) {
     console.error("Error:", sellerData.error);
   }
   const seller = sellerData.data;
-
   const imageSrc = record?.picture && record.picture[0]?.url;
 
   return (
