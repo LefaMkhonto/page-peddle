@@ -45,9 +45,6 @@ export default function NewPasswordForm() {
     setError("");
     setSuccess("");
 
-    setError("");
-    setSuccess("");
-
     startTransition(() => {
       newPassword(values, token).then((data) => {
         setError(data.error);

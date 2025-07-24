@@ -88,7 +88,7 @@ export const orderedBookEmail = ({
             <Section style={btnContainer}>
               <Button
                 style={button}
-                href={`${process.env.NEXT_PUBLIC_BASE_URL}uploaded-books/${bookID}`}
+                href={`${process.env.NEXT_PUBLIC_BASE_URL}/uploaded-books/${bookID}`}
               >
                 Transaction details
               </Button>

@@ -10,19 +10,23 @@ import { ChevronLeftCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/common/Footer";
-const xata = getXataClient();
 
 export const metadata: Metadata = {
   title: "Wishlist",
 };
 
 export default async function Page() {
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const session = await getServerSession(authConfig);
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session?.user?.email,
-    })
-    .getFirst();
+
+  const userRes = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+  );
+  const userData = await userRes.json();
+  if (userData.success != true) {
+    console.error("Error:", userData.error);
+  }
+  const dbUser = userData.data;
 
   // If there's no session or no user, redirect to login
   if (!session || !session.user) {
@@ -54,7 +58,7 @@ export default async function Page() {
         </p>
       </div>
       <div className="mb-6 md:mb-12">
-        <Wishlist email={session?.user?.email} user={dbUser.id} />
+        <Wishlist email={session?.user?.email} userID={dbUser.id} />
       </div>
       <div className="flex-grow"></div>
       <Footer />

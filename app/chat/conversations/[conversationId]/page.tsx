@@ -13,7 +13,6 @@ const ConversationPage = async ({
 }: {
   params: { conversationId: string };
 }) => {
-  const xata = getXataClient();
   const session = await getServerSession(authConfig);
 
   if (!session?.user?.email) {
@@ -21,17 +20,36 @@ const ConversationPage = async ({
     return null; // Handle unauthenticated users
   }
 
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session.user.email,
-    })
-    .getFirst();
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const userRes = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+  );
+  const userData = await userRes.json();
+  if (userData.success != true) {
+    console.error("Error:", userData.error);
+  }
+  const dbUser = userData.data;
 
-  const conversation = await xata.db.conversations.read(params.conversationId);
+  const conversationRes = await fetch(
+    `${baseUrl}/api/database/messages/getConversationByConversationId?conversationId=${params.conversationId}`
+  );
+  const conversationData = await conversationRes.json();
+  if (conversationData.success != true) {
+    console.error("Error:", conversationData.error);
+  }
+  const conversation = conversationData.data;
 
   const bookid = conversation?.bookId?.id;
 
-  const book = bookid ? await xata.db.Book.read(bookid) : null;
+  const bookRes = await fetch(
+    `${baseUrl}/api/database/book/getBookById?bookId=${bookid}`
+  );
+  const bookData = await bookRes.json();
+  if (bookData.success != true) {
+    console.error("Error:", bookData.error);
+    return null;
+  }
+  const book = bookData.data;
 
   const owner = book?.user_id?.id === dbUser?.id ? true : false;
 
@@ -40,25 +58,34 @@ const ConversationPage = async ({
     return null;
   }
 
-  const membership = await xata.db.conversationMembers
-    .filter({
-      memberId: dbUser?.id,
-      conversationId: conversation.id,
-    })
-    .getFirst();
+  const membershipRes = await fetch(
+    `${baseUrl}/api/database/messages/getConversationMember?conversationId=${conversation.id}&memberId=${dbUser?.id}`
+  );
+  const membershipData = await membershipRes.json();
+  if (membershipData.success != true) {
+    console.error("Error:", membershipData.error);
+    return null;
+  }
+  const membership = membershipData.data;
 
   if (!membership) {
     console.error("You arent a member of this conversation");
   }
 
-  const allConversationMemberships = await xata.db.conversationMembers
-    .filter({
-      conversationId: params.conversationId,
-    })
-    .getAll();
+  const allConversationMembershipsRes = await fetch(
+    `${baseUrl}/api/database/messages/getAllConversationMemberships?conversationId=${conversation.id}`
+  );
+  const allConversationMembershipsData =
+    await allConversationMembershipsRes.json();
+  if (allConversationMembershipsData.success != true) {
+    console.error("Error:", allConversationMembershipsData.error);
+    return null;
+  }
+  const allConversationMemberships = allConversationMembershipsData.data;
 
   const otherMembership = allConversationMemberships.filter(
-    (membership) => membership?.memberId?.id !== dbUser?.id
+    (membership: { memberId: { id: any } }) =>
+      membership?.memberId?.id !== dbUser?.id
   )[0];
 
   if (!otherMembership || !otherMembership.memberId?.id) {
@@ -66,9 +93,14 @@ const ConversationPage = async ({
     return null;
   }
 
-  const otherMemberDetails = await xata.db.nextauth_users.read(
-    otherMembership.memberId.id
+  const otherMemberDetailsRes = await fetch(
+    `${baseUrl}/api/database/user/getUserById?userId=${otherMembership.memberId.id}`
   );
+  const otherMemberDetailsData = await otherMemberDetailsRes.json();
+  if (otherMemberDetailsData.success != true) {
+    console.error("Error:", otherMemberDetailsData.error);
+  }
+  const otherMemberDetails = otherMemberDetailsData.data;
 
   ///////////mesages functionality
 
@@ -89,7 +121,7 @@ const ConversationPage = async ({
         sold={book?.sold}
         owner={owner}
       ></Header>
-      <Body conversationID={conversation.id} />
+      <Body conversationID={conversation.id} email={dbUser.email} />
       <ChatInput
         conversationId={conversation.id}
         senderId={dbUser?.id}

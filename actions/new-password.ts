@@ -14,7 +14,7 @@ export const newPassword = async (
   if (!token) {
     return { error: "Missing token!" };
   }
-
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const validatedFields = newPasswordSchema.safeParse(values);
 
   if (!validatedFields.success) {
@@ -23,7 +23,16 @@ export const newPassword = async (
 
   const { Password } = validatedFields.data;
 
-  const existingToken = await getPasswordResetTokenByToken(token);
+  const response = await fetch(
+    `${baseUrl}/api/database/tokens/getPasswordResetTokenByToken?token=${token}`
+  );
+  const info = await response.json();
+
+  if (info.success != true) {
+    console.error("Error:", info.error);
+  }
+
+  const existingToken = info.data;
 
   if (!existingToken) {
     return { error: "Invalid token!" };
@@ -39,11 +48,16 @@ export const newPassword = async (
     return { error: "Token has expired!" };
   }
 
-  const existingUser = await xata.db.nextauth_users
-    .filter({
-      email: existingToken.email?.toLowerCase(),
-    })
-    .getFirst();
+  const res = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${existingToken.email.toLowerCase()}`
+  );
+  const data = await res.json();
+
+  if (data.success != true) {
+    console.error("Error:", data.error);
+  }
+
+  const existingUser = data.data;
 
   if (!existingUser) {
     return { error: "Email does not exist" };

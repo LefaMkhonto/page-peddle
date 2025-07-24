@@ -7,6 +7,7 @@ import { generateVerificationToken } from "@/lib/tokens";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const signin = async (values: z.infer<typeof signinSchema>) => {
   const validatedFields = signinSchema.safeParse(values);
 
@@ -34,20 +35,25 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
       first_time: true,
     });
 
-    const verificationToken = await generateVerificationToken(Email);
+    const response = await fetch(
+      `${baseUrl}/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
+    );
+    const info = await response.json();
 
-    // await fetch(
-    //   `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
-    //   {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify({
-    //       token: verificationToken.token,
-    //       email: Email.toLowerCase(),
-    //     }),
-    //   }
-    // );
+    if (info.success != true) {
+      console.error("Error:", info.error);
+    }
 
+    const verificationToken = info.data.token;
+
+    await fetch(`${baseUrl}/api/emails/sendVerificationEmail`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: verificationToken,
+        email: Email.toLowerCase(),
+      }),
+    });
     return { success: "Confirmation email sent" };
   }
 };

@@ -3,7 +3,7 @@
 import { getXataClient } from "@/src/xata";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "../ui/button";
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import Image from "next/image";
@@ -15,8 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-
-const xata = getXataClient();
+import { cancelTransaction } from "@/actions/cancel-transaction";
 
 interface BoughtBookDetailsProps {
   userID: string | null;
@@ -75,41 +74,26 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
   const confirm = async () => {
     setLoading(true);
 
-    await fetch("/api/cancelTransactionBuyer", {
-      method: "POST",
-      body: JSON.stringify({
-        buyerName: props.userName,
-        orderNumber: props.orderNumber,
-        imagesrc: props.imageSrc,
-        email: props.userEmail,
-        Isbn: props.isbn,
-        school: props.school,
-        title: props.name,
-      }),
-    });
-
-    await fetch("/api/cancelTransactionSeller", {
-      method: "POST",
-      body: JSON.stringify({
-        sellerName: props.sellerName,
-        imagesrc: props.imageSrc,
-        email: props.sellerEmail,
-        Isbn: props.isbn,
-        school: props.school,
-        title: props.name,
-      }),
-    });
-
-    if (props.postId != undefined) {
-      const update = await xata.db.Book.update(props.postId, {
-        sold: false,
+    startTransition(async () => {
+      cancelTransaction(
+        props.orderNumber,
+        props.sellerEmail,
+        props.sellerName,
+        props.userName,
+        props.orderId,
+        props.postId,
+        props.imageSrc,
+        props.userEmail,
+        props.isbn,
+        props.school,
+        props.name
+      ).then(async (data) => {
+        if (data.success === true) {
+          setLoading(false);
+        }
+        router.push("/");
       });
-    }
-    if (props.orderId != undefined) {
-      const deleteOrder = await xata.db.orders.delete(props.orderId);
-    }
-
-    router.push("/");
+    });
   };
 
   const cancel = () => {

@@ -4,11 +4,10 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import * as React from "react";
-import { getXataClient } from "@/src/xata";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { deleteAccount } from "@/data/delete-account";
+import { deleteAccount } from "@/actions/delete-account";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogFunction from "@/components/custom/CustomAlertDialogFunction";
 
@@ -30,16 +29,15 @@ export default function AccountDetails(props: AccountDetailsProps) {
 
   const confirm = () => {
     setLoading(true);
-    try {
+    startTransition(async () => {
       if (props.email != undefined) {
-        deleteAccount(props.email);
-      } else {
-        setLoading(false);
+        deleteAccount(props.email).then(async (data) => {
+          signOut();
+          router.push("/login");
+          setLoading(false);
+        });
       }
-    } finally {
-      signOut();
-      router.push("/login");
-    }
+    });
   };
 
   const cancel = () => {

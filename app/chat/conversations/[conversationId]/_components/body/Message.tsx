@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { getXataClient } from "@/src/xata";
 import { format } from "date-fns";
@@ -16,7 +18,7 @@ type Props = {
   url: string;
 };
 
-const Message = async ({
+const Message = ({
   fromCurrentUser,
   lastByUser,
   content,

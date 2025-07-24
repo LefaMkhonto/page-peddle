@@ -22,9 +22,7 @@ import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
 import { useTransition, useState } from "react";
 import { signOut } from "next-auth/react";
-import { getXataClient } from "@/src/xata";
 import { generateVerificationToken } from "@/lib/tokens";
-const xata = getXataClient();
 
 interface ChangeEmailFormProps {
   email: string | undefined | null;
@@ -53,17 +51,17 @@ export default function ChangeEmailForm(props: ChangeEmailFormProps) {
           setSuccess(data.success);
 
           if (data.success === "Confirmation email sent") {
-            const verificationToken = await generateVerificationToken(
-              values.Email
-            );
-            await fetch(`/api/sendVerificationEmail`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                token: verificationToken.token,
-                email: values.Email.toLowerCase(),
-              }),
-            });
+            // const verificationToken = await generateVerificationToken(
+            //   values.Email
+            // );
+            // await fetch(`/api/emails/sendVerificationEmail`, {
+            //   method: "POST",
+            //   headers: { "Content-Type": "application/json" },
+            //   body: JSON.stringify({
+            //     token: verificationToken.token,
+            //     email: values.Email.toLowerCase(),
+            //   }),
+            // });
             signOut();
           }
         });

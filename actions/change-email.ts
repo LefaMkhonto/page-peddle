@@ -12,9 +12,7 @@ export const changeEmail = async (
 ) => {
   const validatedFields = changeEmailsSchema.safeParse(values);
 
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "";
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
   if (!validatedFields.success) {
     return { error: "Invalid fields!" };
@@ -41,17 +39,30 @@ export const changeEmail = async (
       email: Email.toLowerCase(),
     });
 
-    // await fetch(
-    //   `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
-    //   {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify({
-    //       token: verificationToken.token,
-    //       email: Email.toLowerCase(),
-    //     }),
-    //   }
-    // );
+    const response = await fetch(
+      `${baseUrl}/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
+    );
+    const info = await response.json();
+
+    if (info.success != true) {
+      console.error("Error:", info.error);
+    }
+
+    const verificationToken = info.data.token;
+
+    // const verificationToken = await generateVerificationToken(values.Email);
+
+    await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/emails/sendVerificationEmail`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: verificationToken.token,
+          email: Email.toLowerCase(),
+        }),
+      }
+    );
 
     return { success: "Confirmation email sent" };
   } else {

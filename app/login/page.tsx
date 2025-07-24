@@ -9,15 +9,8 @@ export const metadata: Metadata = {
   title: "Login",
 };
 
-const xata = getXataClient();
 export default async function Home() {
   const session = await getServerSession(authConfig);
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session?.user?.email,
-    })
-    .getFirst();
-
   if (session) return redirect("/");
   return (
     <div className="mx-4">

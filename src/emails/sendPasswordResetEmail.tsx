@@ -23,7 +23,7 @@ interface sendPasswordResetEmailProps {
 //   ? `https://${process.env.VERCEL_URL}`
 //   : "https://i.postimg.cc";
 
-const baseUrl = "https://i.postimg.cc";
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
 export const sendPasswordResetEmail = ({
   token,
@@ -36,7 +36,7 @@ export const sendPasswordResetEmail = ({
         <Container style={container}>
           <Img
             // src={`${baseUrl}/L8sKQHFj/Logo-Draft.png`}
-            src={`${process.env.NEXT_PUBLIC_BASE_URL}/PPLogo.png`}
+            src={`${baseUrl}/PPLogo.png`}
             width="150"
             alt="PagePeddle Logo"
             style={logo}
@@ -50,11 +50,7 @@ export const sendPasswordResetEmail = ({
               <Link
                 // style={link}
                 className=" text-[#16a34a] underline"
-                href={
-                  process.env.NEXT_PUBLIC_BASE_URL +
-                  "/new-password?token=" +
-                  token
-                }
+                href={baseUrl + "/new-password?token=" + token}
               >
                 Click here to reset your password
               </Link>

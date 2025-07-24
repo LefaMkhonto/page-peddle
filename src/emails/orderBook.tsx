@@ -75,6 +75,7 @@ export const orderBookEmail = ({
           <Section>
             <Text style={communication}>From: {sellerName}</Text>
             <Text style={paragraph}>
+              Use the
               <Link
                 href={`${process.env.NEXT_PUBLIC_BASE_URL}/chat/conversations`}
                 className="underline"

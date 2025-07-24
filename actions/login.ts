@@ -7,6 +7,7 @@ import { getXataClient } from "@/src/xata";
 import bcrypt from "bcryptjs";
 const xata = getXataClient();
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
   const validatedFields = loginSchema.safeParse(values);
 
@@ -17,37 +18,34 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
   if (validatedFields.success) {
     const { Email, Password } = validatedFields.data;
     if (user && !user?.emailVerified) {
-      // const verificationToken = await generateVerificationToken(Email);
-      // await fetch(
-      //   `${process.env.NEXT_PUBLIC_BASE_URL}/api/sendVerificationEmail`,
-      //   {
-      //     method: "POST",
-      //     headers: { "Content-Type": "application/json" },
-      //     body: JSON.stringify({
-      //       token: verificationToken.token,
-      //       email: Email.toLowerCase(),
-      //     }),
-      //   }
-      // );
+      const verificationToken = await generateVerificationToken(Email);
+      await fetch(`${baseUrl}/api/sendVerificationEmail`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: verificationToken.token,
+          email: Email.toLowerCase(),
+        }),
+      });
       return { success: "Confirmation email sent" };
     } else if (user && user.password) {
       const passwordsMatch = await bcrypt.compare(Password, user.password);
 
       if (passwordsMatch) {
-        // if (user?.first_time === true) {
-        //   await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/welcome`, {
-        //     method: "POST",
-        //     headers: { "Content-Type": "application/json" },
-        //     body: JSON.stringify({
-        //       email: Email.toLowerCase(),
-        //       firstName: user.name,
-        //     }),
-        //   });
+        if (user?.first_time === true) {
+          await fetch(`${baseUrl}/api/emails/welcome`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: Email.toLowerCase(),
+              firstName: user.name,
+            }),
+          });
 
-        //   await xata.db.nextauth_users.update(user.id, {
-        //     first_time: false,
-        //   });
-        // }
+          await xata.db.nextauth_users.update(user.id, {
+            first_time: false,
+          });
+        }
 
         return {
           success: true,

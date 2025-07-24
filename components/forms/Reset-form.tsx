@@ -45,46 +45,8 @@ export default function ResetForm() {
       reset(values).then(async (data) => {
         setError(data.error);
         setSuccess(data.success);
-
-        if (data.success === "reset email sent") {
-          const passwordResetToken = await generatePasswordResetToken(
-            values.Email.toLowerCase()
-          );
-          await fetch(`/api/sendPasswordResetEmail`, {
-            method: "POST",
-            body: JSON.stringify({
-              email: values.Email.toLowerCase(),
-              token: passwordResetToken.token,
-            }),
-          });
-        }
       });
     });
-
-    // startTransition(async () => {
-    //   const validationResponse = await validateLogin(values);
-    //   console.log(validationResponse);
-
-    //   if (validationResponse.success === "Confirmation email sent") {
-    //     setSuccess(validationResponse.success);
-    //   } else if (validationResponse.success) {
-    //     const signinResponse = await signIn("credentials", {
-    //       email: validationResponse.email,
-    //       password: validationResponse.password,
-    //       redirect: false,
-    //     });
-
-    //     setSuccess("Successfull login");
-
-    //     if (signinResponse && !signinResponse.error) {
-    //       window.location.href = "/";
-    //     } else {
-    //       setError("Invalid credentials");
-    //     }
-    //   } else {
-    //     setError(validationResponse.error || "Validation failed");
-    //   }
-    // });
   }
 
   return (

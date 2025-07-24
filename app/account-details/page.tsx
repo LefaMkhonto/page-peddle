@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
-import { getXataClient } from "@/src/xata";
+// import { getXataClient } from "@/src/xata";
 import AccountDetails from "@/components/common/AccountDetails";
 import { redirect } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -10,19 +10,22 @@ import Link from "next/link";
 import Footer from "@/components/common/Footer";
 import { ChevronLeftCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-const xata = getXataClient();
 
 export const metadata: Metadata = {
   title: "Account Details",
 };
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default async function Page() {
   const session = await getServerSession(authConfig);
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session?.user?.email,
-    })
-    .getFirst();
+  const userRes = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+  );
+  const userData = await userRes.json();
+  if (userData.success != true) {
+    console.error("Error:", userData.error);
+  }
+  const dbUser = userData.data;
 
   // If there's no session or no user, redirect to login
   if (!session || !session.user) {

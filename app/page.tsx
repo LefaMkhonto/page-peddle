@@ -15,8 +15,6 @@ import { motion } from "framer-motion";
 import React from "react";
 import HomePage from "@/components/common/HomePage";
 
-const xata = getXataClient();
-
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center bg-white">

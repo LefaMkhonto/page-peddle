@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useTransition, useEffect, useState } from "react";
 import {
   Form,
   FormControl,
@@ -32,9 +32,10 @@ import { useForm } from "react-hook-form";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeftCircle } from "lucide-react";
-
+import { changePrice } from "@/actions/change-price";
 import { Info } from "lucide-react";
-const xata = getXataClient();
+import { cancelRemoveBook } from "@/actions/cancel-or-remove-book";
+import { submitCode } from "@/actions/submit-code";
 
 interface SellBookDetailsProps {
   userID: string | null;
@@ -50,7 +51,7 @@ interface SellBookDetailsProps {
   authors: string[] | null | undefined;
   description: string | null | undefined;
   condition: string | null | undefined;
-  postId: string | undefined;
+  postId: string;
   sold: boolean | null | undefined;
   delivered: boolean | null | undefined;
   orderId: string | undefined;
@@ -74,6 +75,8 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
   const [open, setOpen] = useState(false);
   const [openCancel, setOpenCancel] = useState(false);
   const [loadingCancel, setLoadingCancel] = useState(true);
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   useEffect(() => {
     async function setInfo() {
@@ -116,58 +119,28 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
 
   const confirm = async () => {
     setLoadingCancel(true);
-
-    if (status === false && delivered === false) {
-      if (props.postId != undefined) {
-        const remove = await xata.db.Book.delete(props.postId);
-      }
-      await fetch("/api/removeBook", {
-        method: "POST",
-        body: JSON.stringify({
-          sellerName: props.sellerName,
-          imagesrc: props.imageSrc,
-          email: props.sellerEmail,
-          Isbn: props.isbn,
-          school: props.school,
-          title: props.name,
-        }),
+    startTransition(async () => {
+      cancelRemoveBook(
+        status,
+        delivered,
+        props.postId,
+        props.imageSrc,
+        props.isbn,
+        props.school,
+        props.userEmail,
+        props.sellerEmail,
+        props.sellerName,
+        props.userName,
+        props.orderNumber,
+        props.name,
+        props.orderId
+      ).then(async (data) => {
+        if (data.success === true) {
+          setLoading(false);
+        }
+        router.push("/");
       });
-    } else if (status === true && delivered === false) {
-      await fetch("/api/cancelTransactionBuyer", {
-        //update to right email
-        method: "POST",
-        body: JSON.stringify({
-          buyerName: props.userName,
-          orderNumber: props.orderNumber,
-          imagesrc: props.imageSrc,
-          email: props.userEmail,
-          Isbn: props.isbn,
-          school: props.school,
-          title: props.name,
-        }),
-      });
-
-      await fetch("/api/cancelTransactionSeller", {
-        //update to right email
-        method: "POST",
-        body: JSON.stringify({
-          sellerName: props.sellerName,
-          imagesrc: props.imageSrc,
-          email: props.sellerEmail,
-          Isbn: props.isbn,
-          school: props.school,
-          title: props.name,
-        }),
-      });
-      if (props.postId != undefined) {
-        const update = await xata.db.Book.update(props.postId, {
-          sold: false,
-        });
-      }
-      if (props.orderId != undefined) {
-        const deleteOrder = await xata.db.orders.delete(props.orderId);
-      }
-    }
+    });
     router.push("/");
     setLoadingCancel(false);
   };
@@ -175,8 +148,6 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
   const cancel = () => {
     setOpenCancel(false);
   };
-
-  const router = useRouter();
 
   const deliveryCodeForm = useForm<z.infer<typeof deliveryCodeSchema>>({
     defaultValues: {
@@ -191,75 +162,44 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
     resolver: zodResolver(ChangePriceSchema),
   });
 
-  async function changePrice(values: z.infer<typeof ChangePriceSchema>) {
+  async function changePriceSubmit(values: z.infer<typeof ChangePriceSchema>) {
     if (props.postId != undefined) {
-      const priceChange = await xata.db.Book.update(props.postId, {
-        price: parseFloat(values.Price),
+      startTransition(async () => {
+        changePrice(values.Price, props.postId).then(async (data) => {
+          if (data.success === true) {
+            window.location.reload();
+          }
+        });
       });
-      window.location.reload();
     }
   }
 
-  async function submitCode(values: z.infer<typeof deliveryCodeSchema>) {
-    const order = await xata.db.orders
-      .filter({
-        book_id: props.postId,
-      })
-      .getFirst();
+  async function submitCodeSubmit(values: z.infer<typeof deliveryCodeSchema>) {
+    setOpen(true);
 
-    const seller = await xata.db.nextauth_users
-      .filter({
-        email: props.sellerEmail,
-      })
-      .getFirst();
-
-    if (order?.orderNumber === values.Code) {
-      setOpen(true);
-      if (props.postId != undefined) {
-        const update = await xata.db.Book.update(props.postId, {
-          delivered: true,
-        });
-        if (seller) {
-          const updateSales = await xata.db.nextauth_users.update(seller?.id, {
-            number_of_sales: seller?.number_of_sales + 1,
+    startTransition(async () => {
+      submitCode(
+        values.Code,
+        props.postId,
+        props.imageSrc,
+        props.isbn,
+        props.school,
+        props.userEmail,
+        props.sellerEmail,
+        props.sellerName,
+        props.userName,
+        props.name
+      ).then(async (data) => {
+        if (data.success === true) {
+          setLoading(false);
+        } else if (data.error === true) {
+          deliveryCodeForm.setError("Code", {
+            type: "manual",
+            message: "Incorrrect order number",
           });
         }
-      }
-      await fetch("/api/deliveredBook", {
-        method: "POST",
-        body: JSON.stringify({
-          buyerName: props.userName,
-          orderNumber: order?.orderNumber,
-          imagesrc: props.imageSrc,
-          email: props.userEmail, // need to test this out when I get time.
-          Isbn: props.isbn,
-          school: props.school,
-          sellerName: props.sellerName,
-          title: props.name,
-          bookID: props.postId,
-        }),
       });
-      await fetch("/api/soldBook", {
-        method: "POST",
-        body: JSON.stringify({
-          buyerName: props.userName,
-          orderNumber: order?.orderNumber,
-          imagesrc: props.imageSrc,
-          email: props.sellerEmail, // need to test this out when I get time.
-          Isbn: props.isbn,
-          school: props.school,
-          sellerName: props.sellerName,
-          title: props.name,
-          bookID: props.postId,
-        }),
-      });
-      setLoading(false);
-    } else {
-      deliveryCodeForm.setError("Code", {
-        type: "manual",
-        message: "Incorrrect order number",
-      });
-    }
+    });
   }
 
   return (
@@ -345,7 +285,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
               <PopoverContent className="w-80 gap-3">
                 <Form {...deliveryCodeForm}>
                   <form
-                    onSubmit={deliveryCodeForm.handleSubmit(submitCode)}
+                    onSubmit={deliveryCodeForm.handleSubmit(submitCodeSubmit)}
                     className="space-y-4"
                   >
                     <FormLabel>Delivery code</FormLabel>
@@ -374,7 +314,10 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
             <Popover>
               <PopoverTrigger asChild>
                 {status === false && delivered === false && (
-                  <Button className="bg-green-600 hover:bg-green-400 text-base font-black mb-2">
+                  <Button
+                    className="bg-green-600 hover:bg-green-400 text-base font-black mb-2"
+                    disabled={isPending}
+                  >
                     Change price
                   </Button>
                 )}
@@ -382,7 +325,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
               <PopoverContent className="w-80 gap-3">
                 <Form {...changePriceForm}>
                   <form
-                    onSubmit={changePriceForm.handleSubmit(changePrice)}
+                    onSubmit={changePriceForm.handleSubmit(changePriceSubmit)}
                     className="space-y-4"
                   >
                     <FormLabel>New Price</FormLabel>
@@ -405,7 +348,10 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
                         </FormItem>
                       )}
                     />
-                    <Button className="bg-green-600 hover:bg-green-400 ">
+                    <Button
+                      className="bg-green-600 hover:bg-green-400 "
+                      disabled={isPending}
+                    >
                       Submit
                     </Button>
                   </form>
@@ -476,7 +422,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
           description={redDescription}
           confirm={confirm}
           cancel={cancel}
-          green="Confirm cancellation"
+          green="Confirm"
           red="Cancel"
         />
       </AlertDialogue>

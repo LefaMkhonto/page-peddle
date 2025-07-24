@@ -28,8 +28,6 @@ import { generateVerificationToken } from "@/lib/tokens";
 import { Eye } from "lucide-react";
 import { EyeOff } from "lucide-react";
 
-const xata = getXataClient();
-
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -52,26 +50,13 @@ export default function LoginForm() {
 
     startTransition(async () => {
       const validationResponse = await validateLogin(values);
-      const user = await xata.db.nextauth_users
-        .filter({ email: values.Email.toLowerCase() })
-        .getFirst();
 
       if (validationResponse.success === "Confirmation email sent") {
-        if (user && !user?.emailVerified) {
-          const verificationToken = await generateVerificationToken(
-            values.Email
-          );
-          await fetch(`/api/sendVerificationEmail`, {
-            method: "POST",
-            // headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              token: verificationToken.token,
-              email: values.Email.toLowerCase(),
-            }),
-          });
-        }
-
-        setSuccess(validationResponse.success);
+        setSuccess(
+          typeof validationResponse.success === "string"
+            ? validationResponse.success
+            : undefined
+        );
       } else if (validationResponse.success) {
         const signinResponse = await signIn("credentials", {
           email: validationResponse.email,
@@ -80,20 +65,6 @@ export default function LoginForm() {
         });
 
         if (signinResponse && !signinResponse.error) {
-          if (user?.first_time === true) {
-            await fetch(`/api/welcome`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                email: values.Email.toLowerCase(),
-                firstName: user.name,
-              }),
-            });
-
-            await xata.db.nextauth_users.update(user.id, {
-              first_time: false,
-            });
-          }
           setSuccess("Successful login");
           router.push("/");
         } else {

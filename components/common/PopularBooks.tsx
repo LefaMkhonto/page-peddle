@@ -9,12 +9,11 @@ import { PostCard } from "./PostCard";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-const xata = getXataClient();
-
 interface popularBookProps {
   user: string;
 }
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function PopularBooks({ user }: popularBookProps) {
   const [popularBooks, setPopularBooks] = useState<any[]>([]);
   useEffect(() => {
@@ -23,19 +22,28 @@ export default function PopularBooks({ user }: popularBookProps) {
   // Get popular books (you might want to adjust the sorting criteria based on your needs)
 
   async function getBooks() {
-    const popularBooks = await xata.db.Book.sort(
-      "xata.createdAt",
-      "desc"
-    ).getPaginated({
-      pagination: { size: 8 },
-    });
+    const userRes = await fetch(`${baseUrl}/api/database/book/getPopularBooks`);
+    const bookData = await userRes.json();
+    if (bookData.success != true) {
+      console.error("Error:", bookData.error);
+    }
+
+    const popularBooks = bookData.data;
+
     const enrichedRecords = await Promise.all(
-      (popularBooks.records || []).map(async (record) => {
+      (popularBooks.records || []).map(async (record: any) => {
         if (record.school_id != null) {
-          const schoolData = await xata.db.Schools.read(record.school_id);
+          const schoolRes = await fetch(
+            `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+          );
+          const schoolData = await schoolRes.json();
+          if (schoolData.success != true) {
+            console.error("Error:", schoolData.error);
+          }
+          const schoolInfo = schoolData.data;
           return {
             ...record,
-            schoolLabel: schoolData?.label || "Unknown School",
+            schoolLabel: schoolInfo?.label || "Unknown School",
           };
         }
       })

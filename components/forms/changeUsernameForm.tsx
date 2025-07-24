@@ -22,7 +22,7 @@ import { FormSuccess } from "../custom/customFormSuccess";
 import { useTransition, useState } from "react";
 import { signOut } from "next-auth/react";
 import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
+import { changeUserName } from "@/actions/change-username";
 
 interface ChangeUsernameFormProps {
   name: string;
@@ -30,7 +30,7 @@ interface ChangeUsernameFormProps {
   id: string;
 }
 
-export default function ChangeUsernameForm(props: any) {
+export default function ChangeUsernameForm(props: ChangeUsernameFormProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
@@ -46,14 +46,16 @@ export default function ChangeUsernameForm(props: any) {
   async function onSubmit(values: z.infer<typeof changeUserNameSchema>) {
     setError("");
     setSuccess("");
-
     startTransition(async () => {
-      const update = await xata.db.nextauth_users.update(props.id, {
-        name: values.Name,
-        surname: values.Surname,
-      });
-
-      setSuccess("Name successfully changed");
+      changeUserName(values.Name, props.surname, props.id).then(
+        async (data) => {
+          if (data.success === true) {
+            setSuccess("Name successfully changed");
+          } else {
+            setError("Failed attempting to change userName");
+          }
+        }
+      );
     });
   }
   return (

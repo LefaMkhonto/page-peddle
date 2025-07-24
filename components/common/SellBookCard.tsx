@@ -5,7 +5,6 @@ import Image from "next/image";
 import { getXataClient } from "@/src/xata";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-const xata = getXataClient();
 
 interface SellBookCardProps {
   postId: string;
@@ -15,6 +14,7 @@ interface SellBookCardProps {
   school: string;
 }
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function SellBookCard(props: SellBookCardProps) {
   const router = useRouter();
 
@@ -25,7 +25,15 @@ export default function SellBookCard(props: SellBookCardProps) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const bookInfo = await xata.db.Book.read(props.postId);
+        const userRes = await fetch(
+          `${baseUrl}/api/database/book/getBookById?bookId=${props.postId}`
+        );
+        const bookData = await userRes.json();
+        if (bookData.success != true) {
+          console.error("Error:", bookData.error);
+        }
+        const bookInfo = bookData.data;
+
         setStatus(bookInfo?.sold);
         setDelivered(bookInfo?.delivered);
 

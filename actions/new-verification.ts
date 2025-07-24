@@ -1,12 +1,20 @@
 "use server";
 
-import { getVerificationTokenByEmail } from "@/data/verification-token";
-import { getVerificationTokenByToken } from "@/data/verification-token";
 import { getXataClient } from "@/src/xata";
 const xata = getXataClient();
 
 export const newVerification = async (token: any) => {
-  const existingToken = await getVerificationTokenByToken(token);
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const response = await fetch(
+    `${baseUrl}/api/database/tokens/getVerificationTokenByToken?token=${token}`
+  );
+  const info = await response.json();
+
+  if (info.success != true) {
+    console.error("Error:", info.error);
+  }
+
+  const existingToken = info.data;
 
   if (!existingToken) {
     return { error: "Token does not exist!" };
@@ -21,11 +29,16 @@ export const newVerification = async (token: any) => {
     }
   }
 
-  const existingUser = await xata.db.nextauth_users
-    .filter({
-      email: existingToken.identifier?.toLowerCase(),
-    })
-    .getFirst();
+  const res = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${existingToken.identifier.toLowerCase()}`
+  );
+  const data = await res.json();
+
+  if (data.success != true) {
+    console.error("Error:", data.error);
+  }
+
+  const existingUser = data.data;
 
   if (!existingUser) {
     return { error: "Email does not exist" };

@@ -1,73 +1,95 @@
-import React from "react";
-import { getXataClient } from "@/src/xata";
+"use client";
 
-import { getServerSession } from "next-auth";
-import { authConfig } from "@/lib/auth";
+import React, { useEffect, useState, useCallback } from "react";
 import Message from "./Message";
+import { format } from "date-fns";
 
 type Props = {
   conversationID: string;
+  email: string;
 };
 
-const Body = async ({ conversationID }: Props) => {
-  const xata = getXataClient();
-  const session = await getServerSession(authConfig);
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
-  if (!session?.user?.email) {
-    console.error("No session found");
-    return null; // Handle unauthenticated users
-  }
+export default function Body({ conversationID, email }: Props) {
+  const [messagesWithUsers, setMessagesWithUsers] = useState<any[]>([]);
 
-  const dbUser = await xata.db.nextauth_users
-    .filter({
-      email: session.user.email,
-    })
-    .getFirst();
+  const fetchMessages = useCallback(async () => {
+    try {
+      // Get current user
+      const userRes = await fetch(
+        `${baseUrl}/api/database/user/getUserByEmail?email=${email}`
+      );
+      const userData = await userRes.json();
+      if (!userData.success) throw new Error(userData.error);
+      const dbUser = userData.data;
 
-  const conversation = await xata.db.conversations.read(conversationID);
+      // Get conversation
+      const conversationRes = await fetch(
+        `${baseUrl}/api/database/messages/getConversationByConversationId?conversationId=${conversationID}`
+      );
+      const conversationData = await conversationRes.json();
+      if (!conversationData.success) throw new Error(conversationData.error);
+      const conversation = conversationData.data;
 
-  if (!conversation) {
-    console.error("Conversation could not be found");
-    return null;
-  }
+      // Get messages
+      const messagesRes = await fetch(
+        `${baseUrl}/api/database/messages/getMessagesByConversationId?conversationId=${conversation.id}`
+      );
+      const messagesData = await messagesRes.json();
+      if (!messagesData.success) throw new Error(messagesData.error);
+      const messages = messagesData.data;
 
-  const messages = await xata.db.messages
-    .filter({
-      conversationId: conversation?.id,
-    })
-    .getAll();
+      // Resolve users
+      const resolved = await Promise.all(
+        messages.map(async (message: any) => {
+          const userRes = await fetch(
+            `${baseUrl}/api/database/user/getUserById?userId=${message.senderId.id}`
+          );
+          const userData = await userRes.json();
+          if (!userData.success) throw new Error(userData.error);
+          const sender = userData.data;
 
-  // Resolve messagesWithUsers
-  const resolvedMessagesWithUsers = await Promise.all(
-    messages
-      .map(async (message: any) => {
-        const messageSender = await xata.db.nextauth_users.read(
-          message?.senderId.id
-        );
-        if (!messageSender) {
-          console.error("Could not find sender of message");
-        }
+          return {
+            message,
+            messageSender: sender,
+            isCurrentUser: sender?.id === dbUser?.id,
+          };
+        })
+      );
 
-        return {
-          message,
-          messageSender: messageSender,
-          isCurrentUser: messageSender?.id === dbUser?.id,
-        };
-      })
-      .reverse()
-  );
+      setMessagesWithUsers(resolved.reverse()); // newest at bottom
+    } catch (error) {
+      console.error("Error loading messages:", error);
+    }
+  }, [email, conversationID]);
+
+  useEffect(() => {
+    fetchMessages(); // Initial fetch
+    const interval = setInterval(fetchMessages, 5000);
+    return () => clearInterval(interval);
+  }, [fetchMessages]);
+
+  const formatDate = (dateStr: string) => {
+    return format(new Date(dateStr), "eeee, MMMM do yyyy");
+  };
+
+  let lastDate = "";
 
   return (
     <div className="flex-1 w-full flex overflow-y-scroll flex-col-reverse gap-2 p-3 no-scrollbar">
-      {resolvedMessagesWithUsers.map(
+      {messagesWithUsers.map(
         ({ message, messageSender, isCurrentUser }, index) => {
+          const currentDate = formatDate(message.xata.createdAt);
+          const showDateSeparator = currentDate !== lastDate;
           const lastByUser =
             index > 0 &&
-            resolvedMessagesWithUsers[index - 1]?.message.senderId.id ===
-              resolvedMessagesWithUsers[index].message.senderId.id;
-          return (
+            messagesWithUsers[index - 1]?.message.senderId.id ===
+              message.senderId.id;
+
+          const messageBlock = (
             <Message
-              key={message.id} // Ensure a unique key
+              key={message.id}
               fromCurrentUser={isCurrentUser}
               lastByUser={lastByUser}
               content={message.content}
@@ -76,10 +98,29 @@ const Body = async ({ conversationID }: Props) => {
               url={message.image?.url}
             />
           );
+
+          const dateSeparator = (
+            <div
+              key={`date-${currentDate}-${message.id}`}
+              className="text-center my-2 text-sm text-gray-500"
+            >
+              {currentDate}
+            </div>
+          );
+
+          if (showDateSeparator) {
+            lastDate = currentDate;
+            return (
+              <React.Fragment key={`group-${message.id}`}>
+                {dateSeparator}
+                {messageBlock}
+              </React.Fragment>
+            );
+          } else {
+            return messageBlock;
+          }
         }
       )}
     </div>
   );
-};
-
-export default Body;
+}

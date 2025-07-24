@@ -11,11 +11,15 @@ type Props = {
   owner: boolean | null | undefined;
 };
 
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 const Header = ({ name, bookID, sold, owner }: Props) => {
   return (
     <Card className="w-full flex rounded-lg items-center p-2 justify-between">
       <div className="flex items-center gap-4">
-        <Link href={"/chat/conversations"} className="block lg:hidden">
+        <Link
+          href={`${baseUrl}/chat/conversations`}
+          className="block lg:hidden"
+        >
           <ChevronLeftCircle />
         </Link>
         <Avatar>
@@ -27,7 +31,7 @@ const Header = ({ name, bookID, sold, owner }: Props) => {
       </div>
       {sold === false && (
         <div className="ml-auto">
-          <Link href={`/search/${bookID}`}>
+          <Link href={`${baseUrl}/search/${bookID}`}>
             <Book color="#22c55e" />
           </Link>
         </div>
@@ -35,14 +39,14 @@ const Header = ({ name, bookID, sold, owner }: Props) => {
       {sold === true ||
         (sold === false && owner === true && (
           <div className="object-right">
-            <Link href={`/uploaded-books/${bookID}`}>
+            <Link href={`${baseUrl}/uploaded-books/${bookID}`}>
               <Book color="#22c55e" />
             </Link>
           </div>
         ))}
       {sold === true && owner === false && (
         <div className="object-right">
-          <Link href={`/ordered-books/${bookID}`}>
+          <Link href={`${baseUrl}/ordered-books/${bookID}`}>
             <Book color="#22c55e" />
           </Link>
         </div>

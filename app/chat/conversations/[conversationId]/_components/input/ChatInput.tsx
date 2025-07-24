@@ -35,14 +35,15 @@ import Image from "next/image";
 import { XataFile } from "@xata.io/client";
 
 import { Input } from "@/components/ui/input";
-const xata = getXataClient();
+import { submitText } from "@/actions/handle-submit-text";
+import { submitImage } from "@/actions/handle-send-image";
 
 type ChatInputProps = {
   senderId: string | undefined;
   conversationId: string;
-  senderFirstName: string | undefined | null;
-  recieverEmail: string | undefined | null;
-  recieverFirstName: string | undefined | null;
+  senderFirstName: string;
+  recieverEmail: string;
+  recieverFirstName: string;
 };
 const convertToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -120,29 +121,21 @@ const ChatInput = ({
   const handleSubmitText = (values: z.infer<typeof textMessageSchema>) => {
     if (!values.Content.trim()) return; // Prevent empty text submissions
     startTransition(async () => {
-      const message = await xata.db.messages.create({
-        senderId: senderId,
-        conversationId: conversationId,
-        type: "text",
-        content: [values.Content],
+      submitText(
+        values,
+        senderId,
+        conversationId,
+        recieverEmail,
+        recieverFirstName,
+        senderFirstName
+      ).then(async (data) => {
+        if (data.error) {
+          textForm.setError("Content", { message: data.error });
+          return;
+        } else {
+          textForm.reset();
+        }
       });
-
-      await xata.db.conversations.update(conversationId, {
-        lastMessageId: message.id,
-      });
-      await fetch(`/api/chatEmail`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: recieverEmail,
-          firstName: recieverFirstName,
-          senderFirstName: senderFirstName,
-          message: values.Content,
-          type: "text",
-        }),
-      });
-
-      textForm.reset();
     });
   };
 
@@ -159,38 +152,24 @@ const ChatInput = ({
     const picture = base64File.split(",")[1];
 
     startTransition(async () => {
-      const message = await xata.db.messages.create({
-        senderId: senderId,
-        conversationId: conversationId,
-        type: "image",
-        image: XataFile.fromBase64(picture),
-      });
-
-      await xata.db.conversations
-        .update(conversationId, {
-          lastMessageId: message.id,
-        })
-        .then(() => {
+      submitImage(
+        senderId,
+        conversationId,
+        recieverEmail,
+        recieverFirstName,
+        senderFirstName,
+        picture
+      ).then(async (data) => {
+        if (data.error) {
+          textForm.setError("Content", { message: data.error });
+          return;
+        } else {
           imageForm.reset();
           setIsDialogOpen(false);
-        })
-        .catch((error) => {
-          console.error(error, "Unexpected error occured");
-        });
-      await fetch(`/api/chatEmail`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: recieverEmail,
-          firstName: recieverFirstName,
-          senderFirstName: senderFirstName,
-          message: `data:image/jpeg;base64,${Picture}`,
-          type: "image",
-        }),
+          setSelectedFile(null);
+          textForm.reset();
+        }
       });
-
-      setSelectedFile(null);
-      textForm.reset();
     });
   };
 
