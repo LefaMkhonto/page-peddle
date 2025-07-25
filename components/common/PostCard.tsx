@@ -18,7 +18,6 @@ interface PostCardProps {
   price: number;
 }
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export function PostCard(props: PostCardProps) {
   const [fill, setFill] = useState(false);
   const pathname = usePathname();
@@ -30,7 +29,7 @@ export function PostCard(props: PostCardProps) {
 
   const wishlist = useCallback(async () => {
     const wishlistEntryRes = await fetch(
-      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+      `/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
     );
 
     const wishlistEntryData = await wishlistEntryRes.json();
@@ -52,7 +51,7 @@ export function PostCard(props: PostCardProps) {
 
   async function setWishlist() {
     const wishlistEntryRes = await fetch(
-      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+      `/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
     );
     const wishlistEntryData = await wishlistEntryRes.json();
     if (wishlistEntryData.success != true) {
@@ -63,7 +62,7 @@ export function PostCard(props: PostCardProps) {
     if (wishlist != null && props.userID != null) {
       setFill(false);
       const removeRes = await fetch(
-        `${baseUrl}/api/database/wishlist/deleteWishlistItem?wishlistId=${wishlist.id}`
+        `/api/database/wishlist/deleteWishlistItem?wishlistId=${wishlist.id}`
       );
       const removeData = await removeRes.json();
       if (removeData.success != true) {
@@ -73,7 +72,7 @@ export function PostCard(props: PostCardProps) {
     } else if (wishlist === null && props.userID != null) {
       setFill(true);
       const createWishlistItemRes = await fetch(
-        `${baseUrl}/api/database/wishlist/createWishlistItem?bookId=${props.bookID}&wishlister=${props.userID}`
+        `/api/database/wishlist/createWishlistItem?bookId=${props.bookID}&wishlister=${props.userID}`
       );
       const createWishlistItemData = await createWishlistItemRes.json();
       if (createWishlistItemData.success != true) {
