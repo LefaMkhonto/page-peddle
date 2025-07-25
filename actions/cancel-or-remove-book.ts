@@ -23,7 +23,7 @@ export const cancelRemoveBook = async (
     if (postId != undefined) {
       const remove = await xata.db.Book.delete(postId);
     }
-    await fetch(`${baseUrl}/api/emails/removeBook`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/removeBook`, {
       method: "POST",
       body: JSON.stringify({
         sellerName: sellerName,
@@ -35,7 +35,7 @@ export const cancelRemoveBook = async (
       }),
     });
   } else if (status === true && delivered === false) {
-    await fetch(`${baseUrl}/api/emails/cancelTransactionBuyer`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionBuyer`, {
       //update to right email
       method: "POST",
       body: JSON.stringify({
@@ -49,7 +49,7 @@ export const cancelRemoveBook = async (
       }),
     });
 
-    await fetch(`${baseUrl}/api/emails/cancelTransactionSeller`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionSeller`, {
       //update to right email
       method: "POST",
       body: JSON.stringify({

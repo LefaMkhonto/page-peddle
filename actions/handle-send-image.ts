@@ -38,7 +38,7 @@ export const submitImage = async (
       .catch((error) => {
         console.error(error, "Unexpected error occured");
       });
-    await fetch(`${baseUrl}/api/emails/chatEmail`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

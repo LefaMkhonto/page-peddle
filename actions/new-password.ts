@@ -24,7 +24,7 @@ export const newPassword = async (
   const { Password } = validatedFields.data;
 
   const response = await fetch(
-    `${baseUrl}/api/database/tokens/getPasswordResetTokenByToken?token=${token}`
+    `https://pagepeddle.co.za/api/database/tokens/getPasswordResetTokenByToken?token=${token}`
   );
   const info = await response.json();
 
@@ -49,7 +49,7 @@ export const newPassword = async (
   }
 
   const res = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${existingToken.email.toLowerCase()}`
+    `https://pagepeddle.co.za/api/database/user/getUserByEmail?email=${existingToken.email.toLowerCase()}`
   );
   const data = await res.json();
 

@@ -19,7 +19,7 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
     const { Email, Password } = validatedFields.data;
     if (user && !user?.emailVerified) {
       const verificationToken = await generateVerificationToken(Email);
-      await fetch(`${baseUrl}/api/sendVerificationEmail`, {
+      await fetch(`https://pagepeddle.co.za/api/sendVerificationEmail`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -33,7 +33,7 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
 
       if (passwordsMatch) {
         if (user?.first_time === true) {
-          await fetch(`${baseUrl}/api/emails/welcome`, {
+          await fetch(`https://pagepeddle.co.za/api/emails/welcome`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

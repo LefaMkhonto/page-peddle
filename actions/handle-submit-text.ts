@@ -39,7 +39,6 @@ export const submitText = async (
       lastMessageId: message.id,
     });
 
-    console.log(`https://pagepeddle.co.za/api/emails/chatEmail`);
     const sendEmail = await fetch(
       `https://pagepeddle.co.za/api/emails/chatEmail`,
       {

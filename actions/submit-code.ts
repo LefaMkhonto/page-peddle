@@ -39,24 +39,21 @@ export const submitCode = async (
         });
       }
     }
-    await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/emails/deliveredBook`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          buyerName: userName,
-          orderNumber: order?.orderNumber,
-          imagesrc: imageSrc,
-          email: userEmail, // need to test this out when I get time.
-          Isbn: isbn,
-          school: school,
-          sellerName: sellerName,
-          title: name,
-          bookID: postId,
-        }),
-      }
-    );
-    await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/emails/soldBook`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/deliveredBook`, {
+      method: "POST",
+      body: JSON.stringify({
+        buyerName: userName,
+        orderNumber: order?.orderNumber,
+        imagesrc: imageSrc,
+        email: userEmail, // need to test this out when I get time.
+        Isbn: isbn,
+        school: school,
+        sellerName: sellerName,
+        title: name,
+        bookID: postId,
+      }),
+    });
+    await fetch(`https://pagepeddle.co.za/api/emails/soldBook`, {
       method: "POST",
       body: JSON.stringify({
         buyerName: userName,

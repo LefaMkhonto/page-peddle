@@ -17,7 +17,7 @@ export const cancelTransaction = async (
   school: string | null | undefined,
   name: string | null | undefined
 ) => {
-  await fetch(`${baseUrl}/api/emails/cancelTransactionBuyer`, {
+  await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionBuyer`, {
     method: "POST",
     body: JSON.stringify({
       buyerName: userName,
@@ -30,7 +30,7 @@ export const cancelTransaction = async (
     }),
   });
 
-  await fetch(`${baseUrl}/api/emails/cancelTransactionSeller`, {
+  await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionSeller`, {
     method: "POST",
     body: JSON.stringify({
       sellerName: sellerName,

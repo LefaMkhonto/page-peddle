@@ -36,7 +36,7 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
     });
 
     const response = await fetch(
-      `${baseUrl}/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
+      `https://pagepeddle.co.za/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
     );
     const info = await response.json();
 
@@ -46,7 +46,7 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
 
     const verificationToken = info.data.token;
 
-    await fetch(`${baseUrl}/api/emails/sendVerificationEmail`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/sendVerificationEmail`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
