@@ -9,6 +9,8 @@ import { XataFile } from "@xata.io/client";
 import { textMessageSchema } from "@/validation/chatInput";
 const xata = getXataClient();
 
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://pagepeddle.co.za";
+
 export const submitText = async (
   values: z.infer<typeof textMessageSchema>,
   senderId: string | undefined,
@@ -18,8 +20,6 @@ export const submitText = async (
   senderFirstName: string
 ) => {
   const validatedFields = textMessageSchema.safeParse(values);
-
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
   if (!validatedFields.success) {
     return { error: "Invalid fields!" };
@@ -38,6 +38,8 @@ export const submitText = async (
     await xata.db.conversations.update(conversationId, {
       lastMessageId: message.id,
     });
+
+    console.log(`${baseUrl}/api/emails/chatEmail`);
     const sendEmail = await fetch(`${baseUrl}/api/emails/chatEmail`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
