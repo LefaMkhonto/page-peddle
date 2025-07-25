@@ -37,7 +37,7 @@ export const handleSubmitBookInformation = async (
       orderNumber: OrderNumber,
       cancelDate: date,
     });
-    await fetch(`${baseUrl}/api/emails/orderBook`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/orderBook`, {
       method: "POST",
       body: JSON.stringify({
         buyerName: userName,
@@ -52,7 +52,7 @@ export const handleSubmitBookInformation = async (
         bookID: bookID,
       }),
     });
-    await fetch(`${baseUrl}/api/emails/orderedBook`, {
+    await fetch(`https://pagepeddle.co.za/api/emails/orderedBook`, {
       method: "POST",
       body: JSON.stringify({
         buyerName: userName, //use name of the seller
@@ -116,7 +116,7 @@ export const handleSubmitBookInformation = async (
         lastMessageId: messages.id,
         bookId: bookID,
       });
-      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/emails/chatEmail`, {
+      await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -141,7 +141,7 @@ export const handleSubmitBookInformation = async (
         bookId: bookID,
       });
 
-      await fetch(`${baseUrl}/api/emails/chatEmail`, {
+      await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

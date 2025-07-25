@@ -40,7 +40,7 @@ export default async function ResetPage() {
       <Navbar session={session} />
       <div className="flex flex-col justify-center gap-y-5 mt-6 md:mt-12 mb-6 max-w-[700px]">
         <div className="flex items-center gap-4 max-w-[700px] w-full px-4  justify-between">
-          <Link href={"/accountDetails"}>
+          <Link href={"/account-details"}>
             <div className="flex-shrink-0">
               <ChevronLeftCircle
                 className="w-15 h-15"

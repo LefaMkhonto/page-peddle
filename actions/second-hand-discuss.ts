@@ -13,9 +13,8 @@ export const secondHandDiscuss = async (
   bookID: string | undefined
 ) => {
   if (conversationID != null) {
-    const existingConversation = await xata.db.conversations.read(
-      conversationID
-    );
+    const existingConversation =
+      await xata.db.conversations.read(conversationID);
 
     if (!existingConversation) {
       const conversationId = await xata.db.conversations.create({});
@@ -50,7 +49,7 @@ export const secondHandDiscuss = async (
         bookId: bookID,
       });
 
-      await fetch(`${baseUrl}/api/emails/chatEmail`, {
+      await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -78,7 +77,7 @@ export const secondHandDiscuss = async (
         bookId: bookID,
       });
 
-      await fetch(`${baseUrl}/api/emails/chatEmail`, {
+      await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

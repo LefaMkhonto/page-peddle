@@ -40,7 +40,7 @@ export const changeEmail = async (
     });
 
     const response = await fetch(
-      `${baseUrl}/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
+      `https://pagepeddle.co.za/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
     );
     const info = await response.json();
 
@@ -52,17 +52,14 @@ export const changeEmail = async (
 
     // const verificationToken = await generateVerificationToken(values.Email);
 
-    await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/emails/sendVerificationEmail`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token: verificationToken.token,
-          email: Email.toLowerCase(),
-        }),
-      }
-    );
+    await fetch(`https://pagepeddle.co.za/api/emails/sendVerificationEmail`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: verificationToken.token,
+        email: Email.toLowerCase(),
+      }),
+    });
 
     return { success: "Confirmation email sent" };
   } else {

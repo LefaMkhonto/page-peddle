@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import Message from "./Message";
 import { format } from "date-fns";
+import { BeatLoader } from "react-spinners";
 
 type Props = {
   conversationID: string;
@@ -77,50 +78,68 @@ export default function Body({ conversationID, email }: Props) {
   let lastDate = "";
 
   return (
-    <div className="flex-1 w-full flex overflow-y-scroll flex-col-reverse gap-2 p-3 no-scrollbar">
-      {messagesWithUsers.map(
-        ({ message, messageSender, isCurrentUser }, index) => {
-          const currentDate = formatDate(message.xata.createdAt);
-          const showDateSeparator = currentDate !== lastDate;
-          const lastByUser =
-            index > 0 &&
-            messagesWithUsers[index - 1]?.message.senderId.id ===
-              message.senderId.id;
-
-          const messageBlock = (
-            <Message
-              key={message.id}
-              fromCurrentUser={isCurrentUser}
-              lastByUser={lastByUser}
-              content={message.content}
-              createdAt={message.xata.createdAt}
-              type={message.type}
-              url={message.image?.url}
-            />
-          );
-
-          const dateSeparator = (
-            <div
-              key={`date-${currentDate}-${message.id}`}
-              className="text-center my-2 text-sm text-gray-500"
-            >
-              {currentDate}
-            </div>
-          );
-
-          if (showDateSeparator) {
-            lastDate = currentDate;
-            return (
-              <React.Fragment key={`group-${message.id}`}>
-                {dateSeparator}
-                {messageBlock}
-              </React.Fragment>
-            );
-          } else {
-            return messageBlock;
-          }
-        }
+    <>
+      {messagesWithUsers.length === 0 && (
+        <div className="flex justify-center items-center h-full">
+          <BeatLoader />
+        </div>
       )}
-    </div>
+      <div className="flex-1 w-full flex overflow-y-scroll flex-col-reverse gap-2 p-3 no-scrollbar">
+        {messagesWithUsers.map(
+          (
+            {
+              message,
+              messageSender,
+              isCurrentUser,
+            }: {
+              message: any;
+              messageSender: any;
+              isCurrentUser: boolean;
+            },
+            index: number
+          ) => {
+            const currentDate = formatDate(message.xata.createdAt);
+            const showDateSeparator = currentDate !== lastDate;
+            const lastByUser =
+              index > 0 &&
+              messagesWithUsers[index - 1]?.message.senderId.id ===
+                message.senderId.id;
+
+            const messageBlock = (
+              <Message
+                key={message.id}
+                fromCurrentUser={isCurrentUser}
+                lastByUser={lastByUser}
+                content={message.content}
+                createdAt={message.xata.createdAt}
+                type={message.type}
+                url={message.image?.url}
+              />
+            );
+
+            const dateSeparator = (
+              <div
+                key={`date-${currentDate}-${message.id}`}
+                className="text-center my-2 text-sm text-gray-500"
+              >
+                {currentDate}
+              </div>
+            );
+
+            if (showDateSeparator) {
+              lastDate = currentDate;
+              return (
+                <React.Fragment key={`group-${message.id}`}>
+                  {dateSeparator}
+                  {messageBlock}
+                </React.Fragment>
+              );
+            } else {
+              return messageBlock;
+            }
+          }
+        )}
+      </div>
+    </>
   );
 }

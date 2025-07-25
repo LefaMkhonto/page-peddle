@@ -6,7 +6,7 @@ const xata = getXataClient();
 export const newVerification = async (token: any) => {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const response = await fetch(
-    `${baseUrl}/api/database/tokens/getVerificationTokenByToken?token=${token}`
+    `https://pagepeddle.co.za/api/database/tokens/getVerificationTokenByToken?token=${token}`
   );
   const info = await response.json();
 
@@ -30,7 +30,7 @@ export const newVerification = async (token: any) => {
   }
 
   const res = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${existingToken.identifier.toLowerCase()}`
+    `https://pagepeddle.co.za/api/database/user/getUserByEmail?email=${existingToken.identifier.toLowerCase()}`
   );
   const data = await res.json();
 
