@@ -38,7 +38,7 @@ export const submitText = async (
     await xata.db.conversations.update(conversationId, {
       lastMessageId: message.id,
     });
-    await fetch(`${baseUrl}/api/emails/chatEmail`, {
+    const sendEmail = await fetch(`${baseUrl}/api/emails/chatEmail`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -49,6 +49,9 @@ export const submitText = async (
         type: "text",
       }),
     });
+    const messageData = await sendEmail.json();
+    if (!messageData.success) throw new Error(messageData.error);
+
     return { success: true };
   } catch (error) {
     console.error("error sending message", error);

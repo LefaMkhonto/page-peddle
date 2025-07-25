@@ -18,7 +18,7 @@ export default function Body({ conversationID, email }: Props) {
     try {
       // Get current user
       const userRes = await fetch(
-        `${baseUrl}/api/database/user/getUserByEmail?email=${email}`
+        `/api/database/user/getUserByEmail?email=${email}`
       );
       const userData = await userRes.json();
       if (!userData.success) throw new Error(userData.error);
@@ -26,7 +26,7 @@ export default function Body({ conversationID, email }: Props) {
 
       // Get conversation
       const conversationRes = await fetch(
-        `${baseUrl}/api/database/messages/getConversationByConversationId?conversationId=${conversationID}`
+        `/api/database/messages/getConversationByConversationId?conversationId=${conversationID}`
       );
       const conversationData = await conversationRes.json();
       if (!conversationData.success) throw new Error(conversationData.error);
@@ -34,7 +34,7 @@ export default function Body({ conversationID, email }: Props) {
 
       // Get messages
       const messagesRes = await fetch(
-        `${baseUrl}/api/database/messages/getMessagesByConversationId?conversationId=${conversation.id}`
+        `/api/database/messages/getMessagesByConversationId?conversationId=${conversation.id}`
       );
       const messagesData = await messagesRes.json();
       if (!messagesData.success) throw new Error(messagesData.error);
@@ -44,7 +44,7 @@ export default function Body({ conversationID, email }: Props) {
       const resolved = await Promise.all(
         messages.map(async (message: any) => {
           const userRes = await fetch(
-            `${baseUrl}/api/database/user/getUserById?userId=${message.senderId.id}`
+            `/api/database/user/getUserById?userId=${message.senderId.id}`
           );
           const userData = await userRes.json();
           if (!userData.success) throw new Error(userData.error);

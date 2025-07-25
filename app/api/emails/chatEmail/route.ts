@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import ChatEmail from "@/src/emails/chatEmail";
+import { NextResponse } from "next/server";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -7,6 +8,14 @@ export async function POST(request: Request) {
   try {
     const { firstName, email, senderFirstName, message, type } =
       await request.json();
+
+    if (!resend) {
+      return Response.json(
+        { success: false, error: "Resend API key is not configured" },
+        { status: 500 }
+      );
+    }
+
     const data = await resend.emails.send({
       from: "Page Peddle <admin@pagepeddle.co.za>",
       to: [email],
@@ -19,8 +28,11 @@ export async function POST(request: Request) {
       }),
     });
 
-    return Response.json(data);
-  } catch (error) {
-    return Response.json({ error });
+    return NextResponse.json({ success: true, data: data });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error.message },
+      { status: 500 }
+    );
   }
 }
