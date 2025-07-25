@@ -39,18 +39,21 @@ export const submitText = async (
       lastMessageId: message.id,
     });
 
-    console.log(`${baseUrl}/api/emails/chatEmail`);
-    const sendEmail = await fetch(`${baseUrl}/api/emails/chatEmail`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: recieverEmail,
-        firstName: recieverFirstName,
-        senderFirstName: senderFirstName,
-        message: values.Content,
-        type: "text",
-      }),
-    });
+    console.log(`https://pagepeddle.co.za/api/emails/chatEmail`);
+    const sendEmail = await fetch(
+      `https://pagepeddle.co.za/api/emails/chatEmail`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: recieverEmail,
+          firstName: recieverFirstName,
+          senderFirstName: senderFirstName,
+          message: values.Content,
+          type: "text",
+        }),
+      }
+    );
 
     // ✅ Safely parse JSON only if response has body
     let messageData: any = {};
