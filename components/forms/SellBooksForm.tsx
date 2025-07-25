@@ -67,7 +67,6 @@ interface SellBooksFormProps {
   userId: string;
 }
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function SellBooksForm(props: SellBooksFormProps) {
   const conditions = [
     { value: "excellent", label: "Excellent" },
@@ -104,7 +103,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
     async function fetchData() {
       try {
         const schoolsRes = await fetch(
-          `${baseUrl}/api/database/school/getSchoolsValueLabel`
+          `/api/database/school/getSchoolsValueLabel`
         );
         const schoolsData = await schoolsRes.json();
         if (schoolsData.success != true) {

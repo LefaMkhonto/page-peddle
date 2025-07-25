@@ -25,7 +25,7 @@ function createCard(record: any) {
 interface BoughtBooksInfoProps {
   email: string | null | undefined;
 }
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+
 export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
   const [records, setRecords] = useState<any[]>([]);
   const [bookRecords, setBookRecords] = useState<any[]>([]);
@@ -38,7 +38,7 @@ export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
   async function fetchData() {
     try {
       const userRes = await fetch(
-        `${baseUrl}/api/database/user/getUserByEmail?email=${props.email}`
+        `/api/database/user/getUserByEmail?email=${props.email}`
       );
       const userData = await userRes.json();
       if (userData.success != true) {
@@ -47,7 +47,7 @@ export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
       const dbUser = userData.data;
 
       const orderRes = await fetch(
-        `${baseUrl}/api/database/orders/getOrdersByUserId?userId=${dbUser?.id}`
+        `/api/database/orders/getOrdersByUserId?userId=${dbUser?.id}`
       );
       const orderData = await orderRes.json();
       if (orderData.success != true) {

@@ -15,7 +15,6 @@ interface WishlistProps {
   email: string | null | undefined;
 }
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function Wishlist(props: WishlistProps) {
   function createCard(record: any) {
     return (
@@ -44,7 +43,7 @@ export default function Wishlist(props: WishlistProps) {
   async function fetchData() {
     try {
       const wishlistRes = await fetch(
-        `${baseUrl}/api/database/wishlist/getWishlist?userID=${props.userID}` // gets the wishlist entry for the user
+        `/api/database/wishlist/getWishlist?userID=${props.userID}` // gets the wishlist entry for the user
       );
       const wishlistData = await wishlistRes.json();
       if (wishlistData.success != true) {

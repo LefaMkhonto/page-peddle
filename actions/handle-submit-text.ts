@@ -49,7 +49,16 @@ export const submitText = async (
         type: "text",
       }),
     });
-    const messageData = await sendEmail.json();
+
+    // ✅ Safely parse JSON only if response has body
+    let messageData: any = {};
+    try {
+      messageData = await sendEmail.json();
+    } catch (err) {
+      console.error("Failed to parse JSON from email API response", err);
+      return { error: "Invalid response from email API" };
+    }
+
     if (!messageData.success) throw new Error(messageData.error);
 
     return { success: true };

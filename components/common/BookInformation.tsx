@@ -42,7 +42,6 @@ interface BookInformationProps {
   page: "wishlist" | "bookInfo";
 }
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function BookInformation(props: BookInformationProps) {
   const authors = props.authors;
   const [loading, setLoading] = useState(true);
@@ -59,7 +58,7 @@ export default function BookInformation(props: BookInformationProps) {
 
   const initialConditions = useCallback(async () => {
     const wishlistEntryRes = await fetch(
-      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+      `/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
     );
     const wishlistEntryData = await wishlistEntryRes.json();
     if (wishlistEntryData.success != true) {
@@ -69,7 +68,7 @@ export default function BookInformation(props: BookInformationProps) {
 
     if (props.userID != null) {
       const userRes = await fetch(
-        `${baseUrl}/api/database/user/getUserById?userId=${props.userID}`
+        `/api/database/user/getUserById?userId=${props.userID}`
       );
       const userData = await userRes.json();
       if (userData.success != true) {
@@ -80,7 +79,7 @@ export default function BookInformation(props: BookInformationProps) {
       setSecondHandSeller(user?.second_hand_seller);
 
       const friends1Res = await fetch(
-        `${baseUrl}/api/database/chat/friends/getFriendsByIds?user1=${props.userID}&user2=${props.sellerID}`
+        `/api/database/chat/friends/getFriendsByIds?user1=${props.userID}&user2=${props.sellerID}`
       );
       const friends1Data = await friends1Res.json();
       if (friends1Data.success != true) {
@@ -89,7 +88,7 @@ export default function BookInformation(props: BookInformationProps) {
       const friends1 = friends1Data.data;
 
       const friends2Res = await fetch(
-        `${baseUrl}/api/database/chat/friends/getFriendsByIds?user1=${props.sellerID}&user2=${props.userID}`
+        `/api/database/chat/friends/getFriendsByIds?user1=${props.sellerID}&user2=${props.userID}`
       );
       const friends2Data = await friends2Res.json();
       if (friends2Data.success != true) {
@@ -117,7 +116,7 @@ export default function BookInformation(props: BookInformationProps) {
 
   async function setWishlist() {
     const wishlistEntryRes = await fetch(
-      `${baseUrl}/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
+      `/api/database/wishlist/getWishlistEntry?bookId=${props.bookID}&wishlister=${props.userID}`
     );
     const wishlistEntryData = await wishlistEntryRes.json();
     if (wishlistEntryData.success != true) {
@@ -128,7 +127,7 @@ export default function BookInformation(props: BookInformationProps) {
     if (wishlist != null) {
       setFill(false);
       const removeRes = await fetch(
-        `${baseUrl}/api/database/wishlist/deleteWishlistItem?wishlistId=${wishlist.id}`
+        `/api/database/wishlist/deleteWishlistItem?wishlistId=${wishlist.id}`
       );
       const removeData = await removeRes.json();
       if (removeData.success != true) {
@@ -138,7 +137,7 @@ export default function BookInformation(props: BookInformationProps) {
     } else {
       setFill(true);
       const createWishlistItemRes = await fetch(
-        `${baseUrl}/api/database/wishlist/createWishlistItem?bookId=${props.bookID}&wishlister=${props.userID}`
+        `/api/database/wishlist/createWishlistItem?bookId=${props.bookID}&wishlister=${props.userID}`
       );
       const createWishlistItemData = await createWishlistItemRes.json();
       if (createWishlistItemData.success != true) {

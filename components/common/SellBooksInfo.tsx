@@ -25,7 +25,7 @@ function createCard(record: any) {
 interface SellBooksInfoProps {
   userID: string | null | undefined;
 }
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+
 export default function SellBooksInfo(props: SellBooksInfoProps) {
   const [records, setRecords] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,14 +37,13 @@ export default function SellBooksInfo(props: SellBooksInfoProps) {
   async function fetchData() {
     try {
       const userRes = await fetch(
-        `${baseUrl}/api/database/book/getBooksByUserId?userId=${props.userID}`
+        `/api/database/book/getBooksByUserId?userId=${props.userID}`
       );
       const bookData = await userRes.json();
       if (bookData.success != true) {
         console.error("Error:", bookData.error);
       }
       const data = bookData.data;
-
       setRecords(data);
     } catch (error) {
       console.error("Error fetching records:", error);
