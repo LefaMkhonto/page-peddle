@@ -39,7 +39,6 @@ export default function SearchPage(props: SearchPageProps) {
   const [isLoading, setIsLoading] = useState(true); // Track loading state
   const [schoolId, setSchoolId] = useState<string>();
 
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   function createCard(record: any) {
     return (
       <PostCard
@@ -63,7 +62,7 @@ export default function SearchPage(props: SearchPageProps) {
       if (isNaN(parsedIsbn)) return;
 
       const schoolRes = await fetch(
-        `${baseUrl}/api/database/school/getSchoolByValue?School=${School}`
+        `/api/database/school/getSchoolByValue?School=${School}`
       );
       const schoolData = await schoolRes.json();
       if (schoolData.success != true) {
@@ -73,7 +72,7 @@ export default function SearchPage(props: SearchPageProps) {
       setSchoolId(school.id);
 
       const paginationRes = await fetch(
-        `${baseUrl}/api/database/book/getPagination?isbn=${Isbn}&schoolId=${school?.id}`
+        `/api/database/book/getPagination?isbn=${Isbn}&schoolId=${school?.id}`
       );
       const paginationData = await paginationRes.json();
       if (paginationData.success != true) {
@@ -85,7 +84,7 @@ export default function SearchPage(props: SearchPageProps) {
         (firstPage.records || []).map(async (record: any) => {
           if (record.school_id != null) {
             const schoolRes = await fetch(
-              `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+              `/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
             );
             const schoolData = await schoolRes.json();
             if (schoolData.success != true) {
@@ -110,7 +109,7 @@ export default function SearchPage(props: SearchPageProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [Isbn, School, baseUrl]);
+  }, [Isbn, School]);
 
   useEffect(() => {
     fetchFirstPage();
@@ -121,7 +120,7 @@ export default function SearchPage(props: SearchPageProps) {
     setIsNavigating(true); // Lock navigation
     try {
       const paginationRes = await fetch(
-        `${baseUrl}/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${
+        `/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${
           currentPage.meta.page.cursor
         }&direction=${"next"}`
       );
@@ -135,7 +134,7 @@ export default function SearchPage(props: SearchPageProps) {
         (nextPageData.records || []).map(async (record: any) => {
           if (record.school_id != null) {
             const schoolRes = await fetch(
-              `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+              `/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
             );
             const schoolData = await schoolRes.json();
             if (schoolData.success != true) {
@@ -168,7 +167,7 @@ export default function SearchPage(props: SearchPageProps) {
         fetchFirstPage(); // Reset to the first page
       } else {
         const paginationRes = await fetch(
-          `${baseUrl}/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${
+          `/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${
             currentPage.meta.page.cursor
           }&direction=${"previous"}`
         );
@@ -182,7 +181,7 @@ export default function SearchPage(props: SearchPageProps) {
           (previousPageData.records || []).map(async (record: any) => {
             if (record.school_id != null) {
               const schoolRes = await fetch(
-                `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+                `/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
               );
               const schoolData = await schoolRes.json();
               if (schoolData.success != true) {

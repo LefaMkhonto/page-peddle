@@ -13,7 +13,6 @@ interface popularBookProps {
   user: string;
 }
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function PopularBooks({ user }: popularBookProps) {
   const [popularBooks, setPopularBooks] = useState<any[]>([]);
 
@@ -21,9 +20,7 @@ export default function PopularBooks({ user }: popularBookProps) {
 
   useEffect(() => {
     async function getBooks() {
-      const userRes = await fetch(
-        `${baseUrl}/api/database/book/getPopularBooks`
-      );
+      const userRes = await fetch(`/api/database/book/getPopularBooks`);
       const bookData = await userRes.json();
 
       if (bookData.success !== true) {
@@ -37,7 +34,7 @@ export default function PopularBooks({ user }: popularBookProps) {
         (popularBooks.records || []).map(async (record: any) => {
           if (record.school_id != null) {
             const schoolRes = await fetch(
-              `${baseUrl}/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+              `/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
             );
             const schoolData = await schoolRes.json();
 

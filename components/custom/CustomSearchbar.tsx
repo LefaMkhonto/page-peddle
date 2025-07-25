@@ -48,7 +48,6 @@ import { getStatus } from "@/data/book";
 import { useSearchParams } from "next/navigation";
 import CustomAlertDialog from "./CustomAlertDialogue";
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export default function CustomSearchBar() {
   const searchParams = useSearchParams();
 
@@ -72,7 +71,7 @@ export default function CustomSearchBar() {
     async function fetchData() {
       try {
         const schoolsRes = await fetch(
-          `${baseUrl}/api/database/school/getSchoolsValueLabel`
+          `/api/database/school/getSchoolsValueLabel`
         );
         const schoolsData = await schoolsRes.json();
         if (schoolsData.success != true) {

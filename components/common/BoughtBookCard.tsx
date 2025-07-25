@@ -13,7 +13,7 @@ interface BoughtBookCardProps {
   condition: string;
   school: string;
 }
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+
 export default function BoughtBookCard(props: BoughtBookCardProps) {
   const router = useRouter();
 
@@ -25,7 +25,7 @@ export default function BoughtBookCard(props: BoughtBookCardProps) {
     async function fetchData() {
       try {
         const userRes = await fetch(
-          `${baseUrl}/api/database/book/getBookById?bookId=${props.postId}`
+          `/api/database/book/getBookById?bookId=${props.postId}`
         );
         const bookData = await userRes.json();
         if (bookData.success != true) {

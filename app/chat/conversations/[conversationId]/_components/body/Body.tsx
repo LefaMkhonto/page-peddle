@@ -66,7 +66,7 @@ export default function Body({ conversationID, email }: Props) {
 
   useEffect(() => {
     fetchMessages(); // Initial fetch
-    const interval = setInterval(fetchMessages, 5000);
+    const interval = setInterval(fetchMessages, 500);
     return () => clearInterval(interval);
   }, [fetchMessages]);
 

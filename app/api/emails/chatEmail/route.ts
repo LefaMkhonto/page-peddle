@@ -30,8 +30,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, data: data });
   } catch (error: any) {
+    console.error("Email sending failed", error); // ✅ log more detail
     return NextResponse.json(
-      { success: false, error: error.message },
+      { success: false, error: error.message || "Unknown error" },
       { status: 500 }
     );
   }

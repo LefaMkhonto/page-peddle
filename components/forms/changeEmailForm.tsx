@@ -51,17 +51,6 @@ export default function ChangeEmailForm(props: ChangeEmailFormProps) {
           setSuccess(data.success);
 
           if (data.success === "Confirmation email sent") {
-            // const verificationToken = await generateVerificationToken(
-            //   values.Email
-            // );
-            // await fetch(`/api/emails/sendVerificationEmail`, {
-            //   method: "POST",
-            //   headers: { "Content-Type": "application/json" },
-            //   body: JSON.stringify({
-            //     token: verificationToken.token,
-            //     email: values.Email.toLowerCase(),
-            //   }),
-            // });
             signOut();
           }
         });
