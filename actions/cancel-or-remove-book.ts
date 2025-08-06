@@ -1,10 +1,12 @@
 "use server";
 
 import { getXataClient } from "@/src/xata";
+import { cancelTransaction } from "@/src/graphql/mutations/cancel-or-refund-transaction";
 const xata = getXataClient();
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const cancelRemoveBook = async (
+  transactionId: string | null | undefined,
   status: boolean,
   delivered: boolean,
   postId: string | null | undefined,
@@ -35,6 +37,20 @@ export const cancelRemoveBook = async (
       }),
     });
   } else if (status === true && delivered === false) {
+    const order = orderId ? await xata.db.orders.read(orderId) : null;
+    let cancelTransactionResult;
+    try {
+      cancelTransactionResult = (await cancelTransaction({
+        id: order?.tradesafe_transaction_token,
+        comment: "Order canceled by seller",
+      })) as {
+        cancelTransaction: { id: string };
+      };
+      console.log("Transaction canceled:", cancelTransactionResult);
+    } catch (error) {
+      console.error("Error creating transaction:", error);
+      return { error: true };
+    }
     await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionBuyer`, {
       //update to right email
       method: "POST",

@@ -1,21 +1,9 @@
-import Navbar from "@/components/common/Navbar";
-import BuyBooks from "@/components/forms/SearchBooksForm";
-import SellBooks from "@/components/common/SellBooks";
-import WhyPPCarousel from "@/components/common/Carousel";
-import HowToSell from "@/components/common/HowToSell";
-import HowToBuy from "@/components/common/HowToBuy";
-import { getXataClient } from "@/src/xata";
-import { authConfig } from "@/lib/auth";
-import { getServerSession } from "next-auth";
-import Footer from "@/components/common/Footer";
-import { CustomCarousalHeading } from "@/components/custom/CustomHeadingCarousal";
-import { Metadata } from "next";
-import PopularBooks from "@/components/common/PopularBooks";
-import { motion } from "framer-motion";
+export const dynamic = "force-dynamic";
+
 import React from "react";
 import HomePage from "@/components/common/HomePage";
 
-export default function Home() {
+export default async function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center bg-white">
       <HomePage />

@@ -1,0 +1,16 @@
+{
+  "id": "mig_d26blo8bs5avv4bj5pcg",
+  "parentID": "mig_cvmlkitfchh2dtob7epg",
+  "checksum": "1:7fc500a145c02bdf466488a3771e880fde30a0bc20e44f666030b35fc3f4f66f",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "tradesafe_token",
+          "type": "text"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

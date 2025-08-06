@@ -1,0 +1,16 @@
+{
+  "id": "mig_d26bmagbs5avv4bj5pdg",
+  "parentID": "mig_d26blo8bs5avv4bj5pcg",
+  "checksum": "1:6a2406a5d7f095d39b164172d8598f069197e51ff32c3c2b13f3196833c39c82",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "tradesafe_transaction_token",
+          "type": "text"
+        },
+        "table": "orders"
+      }
+    }
+  ]
+}
