@@ -15,7 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cancelTransaction } from "@/actions/cancel-transaction";
+import { cancelTransactionBook } from "@/actions/cancel-transaction";
 
 interface BoughtBookDetailsProps {
   userID: string | null;
@@ -75,7 +75,7 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
     setLoading(true);
 
     startTransition(async () => {
-      cancelTransaction(
+      cancelTransactionBook(
         props.orderNumber,
         props.sellerEmail,
         props.sellerName,

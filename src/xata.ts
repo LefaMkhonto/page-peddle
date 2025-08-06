@@ -29,6 +29,7 @@ const tables = [
         notNull: true,
         defaultValue: "false",
       },
+      { name: "tradesafe_token", type: "text" },
     ],
     revLinks: [
       { column: "user", table: "nextauth_accounts" },
@@ -130,6 +131,7 @@ const tables = [
         notNull: true,
         defaultValue: "now",
       },
+      { name: "tradesafe_transaction_token", type: "text" },
     ],
   },
   {

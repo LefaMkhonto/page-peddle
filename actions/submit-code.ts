@@ -1,7 +1,7 @@
 "use server";
 
 import { getXataClient } from "@/src/xata";
-import gen from "@codedipper/random-code";
+import { allocationAcceptDelivery } from "@/src/graphql/mutations/allocation-accept-delivery";
 const xata = getXataClient();
 
 export const submitCode = async (
@@ -39,6 +39,16 @@ export const submitCode = async (
         });
       }
     }
+    // confirm that transaction is completed here after checking the things have been sent
+    try {
+      await allocationAcceptDelivery({
+        id: order?.tradesafe_transaction_token,
+      });
+    } catch (error) {
+      console.error("Error starting delivery:", error);
+      return { error: true };
+    }
+
     await fetch(`https://pagepeddle.co.za/api/emails/deliveredBook`, {
       method: "POST",
       body: JSON.stringify({
@@ -67,6 +77,7 @@ export const submitCode = async (
         bookID: postId,
       }),
     });
+
     return {
       success: true,
     };

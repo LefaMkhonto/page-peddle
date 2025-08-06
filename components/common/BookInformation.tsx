@@ -8,9 +8,8 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect, useCallback, useTransition } from "react";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import Image from "next/image";
-import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
-import gen from "@codedipper/random-code";
-import Footer from "@/components/common/Footer";
+import CustomAlertDialogNoButton from "@/components/custom/customAlertDialogNoButton";
+
 import Link from "next/link";
 import {
   Popover,
@@ -20,7 +19,7 @@ import {
 import { Info } from "lucide-react";
 import { secondHandDiscuss } from "@/actions/second-hand-discuss";
 
-import { handleSubmitBookInformation } from "@/actions/handle-submit-bookinformation";
+import { checkout } from "@/actions/checkout";
 
 interface BookInformationProps {
   bookID: string | undefined;
@@ -43,18 +42,21 @@ interface BookInformationProps {
 }
 
 export default function BookInformation(props: BookInformationProps) {
+  const router = useRouter();
   const authors = props.authors;
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   // add dynamic statements to show when the book has been sold or not based on whether someone hasw
-  const [title, setTitle] = useState("Thank you for buying the book");
-  const [description, setDescription] = useState(
-    "Please discuss delivery with the seller via our messenger feature and the transaction will be completed."
-  );
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [secondHandSeller, setSecondHandSeller] = useState<any>(false);
   const [conversationID, setConversationID] = useState<string | null>(null);
   const [fill, setFill] = useState(false);
+
+  const total = props.price ? Math.ceil(props.price * 1.1) : null;
+
+  const serviceFee = props.price ? Math.ceil(props.price * 0.1) : null;
 
   const initialConditions = useCallback(async () => {
     const wishlistEntryRes = await fetch(
@@ -151,7 +153,7 @@ export default function BookInformation(props: BookInformationProps) {
     setOpen(true);
     setLoading(true);
 
-    startTransition(async () => {
+    startTransition(() => {
       secondHandDiscuss(
         conversationID,
         props.userID,
@@ -160,55 +162,54 @@ export default function BookInformation(props: BookInformationProps) {
         props.sellerName,
         props.userName,
         props.bookID
-      ).then(async (data) => {
-        if (data.success === true) {
+      )
+        .then((data) => {
+          setTitle(data.title ?? "No title");
+          setDescription(data.description ?? "No description available.");
           setLoading(false);
-          setDescription(data.description ?? "");
-          setTitle(data.title);
-        } else {
-          setDescription(data.description ?? "");
-          setTitle(data.title);
+        })
+        .catch((err) => {
+          console.error("Discuss error:", err);
+          setTitle("An error occurred");
+          setDescription("Please try again later.");
           setLoading(false);
-        }
-        setLoading(false);
-      });
+        });
     });
-
-    setLoading(false);
   }
 
   async function handleSubmit() {
     setOpen(true);
     setLoading(true);
-    startTransition(async () => {
-      handleSubmitBookInformation(
-        conversationID,
-        props.userID,
-        props.sellerID,
-        props.sellerEmail,
-        props.sellerName,
-        props.userName,
-        props.bookID,
-        props.imageSrc,
-        props.userEmail,
-        props.isbn,
-        props.school,
-        props.name
-      ).then(async (data) => {
-        if (data.submittedBooks === true) {
+
+    startTransition(() => {
+      checkout(total, props.userID, props.sellerID, props.bookID)
+        .then((data) => {
+          if (data.submittedBooks === true) {
+            setTitle("You cannot order a book you've uploaded.");
+            setDescription(
+              "Please order from a book that you did not upload onto PagePeddle"
+            );
+          } else if (data.success === true) {
+            setTitle("Redirecting to payment page...");
+            setDescription(
+              "You will be redirected to the payment page. Please complete the payment to finalize your order."
+            );
+            router.push(data.checkoutLink);
+          } else {
+            setTitle("An error occurred while trying to submit the book");
+            setDescription(
+              "Please try again later or contact support if the problem persists."
+            );
+          }
           setLoading(false);
-          setDescription(
-            "Please order from a book that you did not upload onto PagePeddle"
-          );
-          setTitle("You cannot order a book you've uploaded.");
-        } else if (data.success === true) {
+        })
+        .catch((err) => {
+          console.error("Checkout error:", err);
+          setTitle("An unexpected error occurred");
+          setDescription("Please try again later.");
           setLoading(false);
-        } else {
-          console.log("An error occured while trying to submit the book");
-        }
-      });
+        });
     });
-    setLoading(false);
   }
 
   return (
@@ -307,7 +308,30 @@ export default function BookInformation(props: BookInformationProps) {
               </Popover>
             </div>
             <Separator className="my-3 bg-black" />
-            <p className="font-bold text-lg mb-2">R{props.price}.00</p>
+            <p className="font-bold text-lg mb-2">R{total}</p>
+            <Popover>
+              <PopoverTrigger className="underline font-black">
+                Price breakdown
+              </PopoverTrigger>
+              <PopoverContent className="ring-1 ring-black w-64">
+                <div className="space-y-2">
+                  <h2 className="font-bold text-lg mb-2">Price breakdown</h2>
+                  <div className="flex justify-between">
+                    <span>Book price</span>
+                    <span>R{props.price?.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Service fee (10%)</span>
+                    <span>R{serviceFee}</span>
+                  </div>
+                  <Separator className="my-2" />
+                  <div className="flex justify-between font-bold">
+                    <span>Total</span>
+                    <span>R{total}</span>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
             {secondHandSeller === true && (
               <Button
                 className="bg-green-600 hover:bg-green-400 justify-items-start mb-2"
@@ -361,7 +385,7 @@ export default function BookInformation(props: BookInformationProps) {
         </div>
       </div>
       <AlertDialogue open={open} loading={loading}>
-        <CustomeAlertDialogContent
+        <CustomAlertDialogNoButton
           title={title} //information of the user sent via email and also pops up in the orders page.
           description={description}
         />
