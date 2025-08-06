@@ -10,9 +10,6 @@ export const metadata: Metadata = {
   title: { default: "PagePeddle", template: "%s - PagePeddle" },
   description:
     "PagePeddle is the ultimate platform for students to buy, sell, and trade books and textbooks seamlessly. Connect with peers, find affordable books, and save money on your studies. Join today to simplify your textbook experience!",
-  twitter: {
-    card: "summary_large_image",
-  },
 };
 
 export default function RootLayout({

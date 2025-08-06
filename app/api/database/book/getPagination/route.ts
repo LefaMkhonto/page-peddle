@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getXataClient } from "@/src/xata";
-import { after } from "node:test";
 
 const xata = getXataClient();
 
