@@ -6,7 +6,6 @@ const xata = getXataClient();
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const cancelRemoveBook = async (
-  transactionId: string | null | undefined,
   status: boolean,
   delivered: boolean,
   postId: string | null | undefined,
