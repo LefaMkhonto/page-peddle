@@ -12,10 +12,6 @@ import { Suspense } from "react";
 import { createOrder } from "@/actions/create-order";
 import { deleteTransaction } from "@/actions/delete-transaction";
 
-export const metadata: Metadata = {
-  title: "Payment Success",
-};
-
 export default async function Page() {
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");

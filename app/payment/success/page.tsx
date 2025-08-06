@@ -11,10 +11,6 @@ import { FormError } from "@/components/custom/customFormError";
 import { Suspense } from "react";
 import { createOrder } from "@/actions/create-order";
 
-export const metadata: Metadata = {
-  title: "Payment Success",
-};
-
 export default async function Page() {
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
