@@ -1,13 +1,12 @@
 "use client";
+export const dynamic = "force-dynamic";
 
 import { getXataClient } from "@/src/xata";
 import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
+
 import React from "react";
 import { PostCard } from "./PostCard";
-import { useCallback, useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface popularBookProps {
   user: string;
