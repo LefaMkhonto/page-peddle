@@ -3,18 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json(); // Or .text() if it's not JSON
+    console.log("Headers:", Object.fromEntries(req.headers.entries()));
 
-    // Log or handle the callback payload
+    const body = await req.json(); // Could throw if body is not valid JSON
     console.log("TradeSafe callback received:", body);
 
-    // TODO: Validate and process the payload (e.g., update DB, confirm payment, etc.)
-
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Error handling TradeSafe callback:", error);
+  } catch (error: any) {
+    console.error("❌ Error handling TradeSafe callback:", error.message);
     return NextResponse.json(
-      { success: false, error: "Internal Server Error" },
+      { success: false, error: error.message || "Internal Server Error" },
       { status: 500 }
     );
   }
