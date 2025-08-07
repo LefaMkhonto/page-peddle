@@ -50,7 +50,7 @@ export const checkout = async (
   try {
     checkoutLinkResult = (await checkoutLink({
       transactionId: transactionResult.transactionCreate.id,
-    })) as { checkoutLink: { checkoutLink: string } };
+    })) as { checkoutLink: string };
     console.log("Checkout link created:", checkoutLinkResult);
   } catch (error) {
     console.error("Error creating checkout link:", error);
@@ -59,6 +59,6 @@ export const checkout = async (
 
   return {
     success: true,
-    checkoutLink: checkoutLinkResult.checkoutLink.checkoutLink,
+    checkoutLink: checkoutLinkResult.checkoutLink,
   };
 };

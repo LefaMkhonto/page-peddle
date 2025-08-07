@@ -29,7 +29,7 @@ export default function PaymentFailure() {
     deleteTransaction(transactionId)
       .then((data) => {
         if (data.error) {
-          setError("error creating an order for your book");
+          setError("error deleting the transaction");
         } else {
           setError("successfully deleted the transaction");
         }
