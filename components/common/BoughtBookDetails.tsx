@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cancelTransactionBook } from "@/actions/cancel-transaction";
+import CustomAlertDialogNoButton from "../custom/customAlertDialogNoButton";
 
 interface BoughtBookDetailsProps {
   userID: string | null;
@@ -43,13 +44,18 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [loadingDone, setLoadingDone] = useState(true);
+  const [openDone, setOpenDone] = useState(false);
 
   const [status, setStatus] = useState<any>({ sold: false });
   const [delivered, setDelivered] = useState<any>({ delivered: false });
 
-  const title = "Are you sure you want to cancel your order";
-  const description =
-    "If you cancel your order, the book you ordered will be returned on the market.";
+  const [title, setTitle] = useState(
+    "Are you sure you want to cancel your order"
+  );
+  const [description, setDescription] = useState(
+    "If you cancel your order, the book you ordered will be returned on the market."
+  );
 
   useEffect(() => {
     async function fetchData() {
@@ -72,7 +78,9 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
   };
 
   const confirm = async () => {
-    setLoading(true);
+    setOpenDone(true);
+    setTitle("Order successfully cancelled.");
+    setDescription("You will be refunded of the amount you paid for the book.");
 
     startTransition(async () => {
       cancelTransactionBook(
@@ -89,9 +97,18 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
         props.name
       ).then(async (data) => {
         if (data.success === true) {
-          setLoading(false);
+          setLoadingDone(false);
+          setTimeout(() => {
+            router.push("/");
+          }, 5000);
+        } else {
+          setTitle("Error");
+          setDescription("An error occurred while cancelling the order.");
+          setLoadingDone(false);
+          setTimeout(() => {
+            setOpenDone(false);
+          }, 5000);
         }
-        router.push("/");
       });
     });
   };
@@ -225,6 +242,12 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
           cancel={cancel}
           green="Confirm cancellation"
           red="Cancel"
+        />
+      </AlertDialogue>
+      <AlertDialogue open={openDone} loading={loadingDone}>
+        <CustomAlertDialogNoButton
+          title={title} //information of the user sent via email and also pops up in the orders page.
+          description={description}
         />
       </AlertDialogue>
     </div>

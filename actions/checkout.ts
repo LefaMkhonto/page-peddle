@@ -40,7 +40,6 @@ export const checkout = async (
       agentToken: "309ldc1xB6wEME03eNKxT",
       agentFee: agentFee, // Assuming agent fee is calculated as total - book price
     })) as { transactionCreate: { id: string } };
-    console.log("Transaction created:", transactionResult);
   } catch (error) {
     console.error("Error creating transaction:", error);
     return { error: true };
@@ -51,7 +50,6 @@ export const checkout = async (
     checkoutLinkResult = (await checkoutLink({
       transactionId: transactionResult.transactionCreate.id,
     })) as { checkoutLink: string };
-    console.log("Checkout link created:", checkoutLinkResult);
   } catch (error) {
     console.error("Error creating checkout link:", error);
     return { error: true };

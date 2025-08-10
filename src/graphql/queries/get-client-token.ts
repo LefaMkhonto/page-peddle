@@ -15,6 +15,14 @@ const getTokenQuery = gql`
       organization {
         name
       }
+      bankAccount {
+        accountNumber
+        accountType
+        bank
+        bankName
+        branchCode
+      }
+      balance
     }
   }
 `;

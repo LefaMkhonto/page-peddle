@@ -1,0 +1,16 @@
+{
+  "id": "mig_d2ashovct945lraribu0",
+  "parentID": "mig_d2ashkfct945lraribt0",
+  "checksum": "1:84a814cbd88f3bcfdc401973484c703050ebb1c18065fc8ea7f36cf0d553ea0c",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "label",
+          "type": "text"
+        },
+        "table": "banks"
+      }
+    }
+  ]
+}

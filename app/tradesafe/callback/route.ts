@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
-    console.error("❌ Error handling TradeSafe callback:", error.message);
+    console.log("❌ Error handling TradeSafe callback:", error.message);
     return NextResponse.json(
       { success: false, error: error.message || "Internal Server Error" },
       { status: 500 }

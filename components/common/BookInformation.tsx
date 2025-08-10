@@ -20,6 +20,7 @@ import { Info } from "lucide-react";
 import { secondHandDiscuss } from "@/actions/second-hand-discuss";
 
 import { checkout } from "@/actions/checkout";
+import { FormSuccess } from "../custom/customFormSuccess";
 
 interface BookInformationProps {
   bookID: string | undefined;
@@ -189,6 +190,9 @@ export default function BookInformation(props: BookInformationProps) {
             setDescription(
               "Please order from a book that you did not upload onto PagePeddle"
             );
+            setTimeout(() => {
+              router.push("/");
+            }, 5000);
           } else if (data.success === true) {
             setTitle("Redirecting to payment page...");
             setDescription(
@@ -242,7 +246,12 @@ export default function BookInformation(props: BookInformationProps) {
         <h1 className="text-3xl flex-grow font-extrabold">{props.name}</h1>
       </div>
 
-      <div className="flex flex-col max-w-[800px]">
+      <div className="flex flex-col max-w-[800px] mt-2">
+        <FormSuccess
+          message={
+            "Please ensure your banking details are in order to recieve payment, in the event of a refund"
+          }
+        />
         <div className="flex flex-col sm:flex-row p-4 mlg:px-10 my-4 ring-1 ring-black rounded-lg mx-4 space-y-2 justify-between">
           <div className="flex flex-col justify-items-center items-center">
             {props.imageSrc != undefined && (

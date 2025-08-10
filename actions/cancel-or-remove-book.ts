@@ -45,7 +45,6 @@ export const cancelRemoveBook = async (
       })) as {
         cancelTransaction: { id: string };
       };
-      console.log("Transaction canceled:", cancelTransactionResult);
     } catch (error) {
       console.error("Error creating transaction:", error);
       return { error: true };

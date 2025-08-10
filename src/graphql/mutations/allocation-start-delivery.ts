@@ -2,7 +2,7 @@ import { gql } from "graphql-request";
 import { getTradeSafeClient } from "@/src/lib/tradesafe-client";
 
 const mutation = gql`
-  mutation allocationStartDelivery($id: ID!) {
+  mutation AllocationStartDelivery($id: ID!) {
     allocationStartDelivery(id: $id) {
       id
       state

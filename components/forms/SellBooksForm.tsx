@@ -158,11 +158,13 @@ export default function SellBooksForm(props: SellBooksFormProps) {
               type: "manual",
               message: "Book not found. Please check the ISBN and try again.",
             });
+            window.scrollTo({ top: 0, behavior: "smooth" });
           } else if (data.error === "error image") {
             form.setError("Image1", {
               type: "manual",
               message: "Please crop the image to fit the required 1:1",
             });
+            window.scrollTo({ top: 0, behavior: "smooth" });
           } else if (
             data.error === "You cannot upload a book you've already uploaded."
           ) {
@@ -184,6 +186,11 @@ export default function SellBooksForm(props: SellBooksFormProps) {
   return (
     <Form {...form}>
       <div className="flex flex-col justify-center items-center rounded-xl p-4 md:p-6 mx-6 md:mx-12 ring-1 ring-black max-w-[800px] justify-items-center">
+        <FormSuccess
+          message={
+            "Please ensure your banking details are in order to recieve payment upon the selling of your book in finances"
+          }
+        />
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="w-full">
             <FormField

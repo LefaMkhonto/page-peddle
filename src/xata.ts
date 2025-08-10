@@ -30,6 +30,12 @@ const tables = [
         defaultValue: "false",
       },
       { name: "tradesafe_token", type: "text" },
+      {
+        name: "account_details",
+        type: "bool",
+        notNull: true,
+        defaultValue: "false",
+      },
     ],
     revLinks: [
       { column: "user", table: "nextauth_accounts" },
@@ -221,6 +227,13 @@ const tables = [
       { name: "isbn", type: "int", unique: true },
     ],
   },
+  {
+    name: "banks",
+    columns: [
+      { name: "value", type: "text" },
+      { name: "label", type: "text" },
+    ],
+  },
 ] as const;
 
 export type SchemaTables = typeof tables;
@@ -276,6 +289,9 @@ export type ConversationMembersRecord = ConversationMembers & XataRecord;
 export type BookSearch = InferredTypes["book_search"];
 export type BookSearchRecord = BookSearch & XataRecord;
 
+export type Banks = InferredTypes["banks"];
+export type BanksRecord = Banks & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -293,6 +309,7 @@ export type DatabaseSchema = {
   messages: MessagesRecord;
   conversationMembers: ConversationMembersRecord;
   book_search: BookSearchRecord;
+  banks: BanksRecord;
 };
 
 const DatabaseClient = buildClient();

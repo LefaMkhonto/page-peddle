@@ -17,9 +17,11 @@ const getTransactionQuery = gql`
             familyName
             email
           }
+          tokenId
         }
       }
       allocations {
+        id
         value
       }
     }
