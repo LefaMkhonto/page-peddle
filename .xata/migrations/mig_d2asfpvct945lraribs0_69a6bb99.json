@@ -1,0 +1,12 @@
+{
+  "id": "mig_d2asfpvct945lraribs0",
+  "parentID": "mig_d2asev7ct945lraribqg",
+  "checksum": "1:69a6bb99f69efeef514c966e86a64b0579b32ccd8f5977ec206bbd1c7cdc3231",
+  "operations": [
+    {
+      "addTable": {
+        "table": "banks"
+      }
+    }
+  ]
+}

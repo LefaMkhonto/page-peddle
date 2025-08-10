@@ -16,7 +16,7 @@ export const deleteTransaction = async (id: string) => {
     };
     console.log("Transaction deleted:", deleteTransactionResult);
   } catch (error) {
-    console.error("Error creating transaction:", error);
+    console.error("Error deleting transaction:", error);
     return { error: true };
   }
 

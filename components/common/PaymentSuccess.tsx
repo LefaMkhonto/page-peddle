@@ -24,6 +24,8 @@ export default function PaymentSuccess() {
       setError("Missing transactionId!");
     }
 
+    console.log(transactionId);
+
     createOrder(transactionId)
       .then((data) => {
         if (data.error) {

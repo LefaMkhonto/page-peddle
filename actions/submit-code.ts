@@ -1,6 +1,7 @@
 "use server";
 
 import { getXataClient } from "@/src/xata";
+import { getTransaction } from "@/src/graphql/queries/get-transaction";
 import { allocationAcceptDelivery } from "@/src/graphql/mutations/allocation-accept-delivery";
 const xata = getXataClient();
 
@@ -40,9 +41,29 @@ export const submitCode = async (
       }
     }
     // confirm that transaction is completed here after checking the things have been sent
+    let TransactionResults;
     try {
+      try {
+        if (!order?.tradesafe_transaction_token) {
+          throw new Error("transactionID is required and must be a string.");
+        }
+        TransactionResults = (await getTransaction({
+          id: order?.tradesafe_transaction_token,
+        })) as {
+          transaction: {
+            id: string;
+            parties: Array<any>;
+            title: string;
+            description: string;
+            allocations: Array<any>;
+          };
+        };
+      } catch (error) {
+        console.error("Error creating transaction:", error);
+        return { error: true };
+      }
       await allocationAcceptDelivery({
-        id: order?.tradesafe_transaction_token,
+        id: TransactionResults?.transaction?.allocations[0].id,
       });
     } catch (error) {
       console.error("Error starting delivery:", error);

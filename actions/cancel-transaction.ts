@@ -18,6 +18,20 @@ export const cancelTransactionBook = async (
   school: string | null | undefined,
   name: string | null | undefined
 ) => {
+  const order = orderId ? await xata.db.orders.read(orderId) : null;
+  let cancelTransactionResult;
+  try {
+    cancelTransactionResult = (await cancelTransaction({
+      id: order?.tradesafe_transaction_token,
+      comment: "Order canceled by buyer",
+    })) as {
+      cancelTransaction: { id: string };
+    };
+  } catch (error) {
+    console.error("Error creating transaction:", error);
+    return { error: true };
+  }
+
   await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionBuyer`, {
     method: "POST",
     body: JSON.stringify({
@@ -50,21 +64,6 @@ export const cancelTransactionBook = async (
   }
   if (orderId != undefined) {
     const deleteOrder = await xata.db.orders.delete(orderId);
-  }
-
-  const order = orderId ? await xata.db.orders.read(orderId) : null;
-  let cancelTransactionResult;
-  try {
-    cancelTransactionResult = (await cancelTransaction({
-      id: order?.tradesafe_transaction_token,
-      comment: "Order canceled by buyer",
-    })) as {
-      cancelTransaction: { id: string };
-    };
-    console.log("Transaction canceled:", cancelTransactionResult);
-  } catch (error) {
-    console.error("Error creating transaction:", error);
-    return { error: true };
   }
 
   return {

@@ -18,7 +18,7 @@ export const uploadBookSchema = z.object({
     }),
   School: z
     .string({
-      required_error: "Please select a language.",
+      required_error: "Please select a school.",
     })
     .min(1, { message: "Please select a school." }),
   Price: z
@@ -27,8 +27,8 @@ export const uploadBookSchema = z.object({
     .refine((price) => !isNaN(parseFloat(price)), {
       message: "A number is required",
     })
-    .refine((price) => parseFloat(price) > 0, {
-      message: "Value must be a positive number",
+    .refine((price) => parseFloat(price) > 50, {
+      message: "Price must be greater than R50",
     }),
   Image1: z
     .any()
@@ -43,7 +43,7 @@ export const uploadBookSchema = z.object({
     ),
   Condition: z
     .string({
-      required_error: "Please select a language.",
+      required_error: "Please select a condition.",
     })
-    .min(1, { message: "Please select a school." }),
+    .min(1, { message: "Please select a condition." }),
 });

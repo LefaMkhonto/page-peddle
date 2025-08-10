@@ -1,0 +1,18 @@
+{
+  "id": "mig_d2asev7ct945lraribqg",
+  "parentID": "mig_d26bmagbs5avv4bj5pdg",
+  "checksum": "1:875021c76ba707c00b389c986a6f690bf67ff77f3453c6d9496c454f46b8abad",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "account_details",
+          "type": "bool",
+          "notNull": true,
+          "defaultValue": "false"
+        },
+        "table": "nextauth_users"
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { loginSchema } from "@/validation/login";
 import { generateVerificationToken } from "@/lib/tokens";
 import { getXataClient } from "@/src/xata";
 import bcrypt from "bcryptjs";
-import { createToken } from "@/src/graphql/mutations/create-client-token";
+
 import { getClientTokens } from "@/src/graphql/queries/get-client-tokens";
 const xata = getXataClient();
 
@@ -48,14 +48,6 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
             first_time: false,
           });
         }
-
-        const createdToken = await createToken({
-          givenName: user.name,
-          familyName: user.surname,
-          email: Email.toLowerCase(),
-        });
-
-        console.log("createdToken", createdToken);
 
         return {
           success: true,

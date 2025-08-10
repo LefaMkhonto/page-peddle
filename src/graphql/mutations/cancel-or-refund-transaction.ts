@@ -2,7 +2,7 @@ import { gql } from "graphql-request";
 import { getTradeSafeClient } from "@/src/lib/tradesafe-client";
 
 const mutation = gql`
-  mutation transactionCancel($id: String, $comment: String) {
+  mutation transactionCancel($id: ID!, $comment: String) {
     transactionCancel(id: $id, comment: $comment) {
       state
     }

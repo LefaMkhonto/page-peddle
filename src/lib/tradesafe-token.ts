@@ -1,3 +1,6 @@
+const clientId = process.env.TRADESAFE_CLIENT_ID;
+const clientSecret = process.env.TRADESAFE_SECRET;
+
 export async function getTradeSafeAccessToken(): Promise<string> {
   const res = await fetch("https://auth.tradesafe.co.za/oauth/token", {
     method: "POST",
@@ -6,8 +9,8 @@ export async function getTradeSafeAccessToken(): Promise<string> {
     },
     body: new URLSearchParams({
       grant_type: "client_credentials",
-      client_id: "9f1e94e4-fbbf-467a-afde-fcbb706742a3",
-      client_secret: "l2V4g9lyg4ccZTPUt2hSCvjwe3hBJxuMU0U6PlGu",
+      client_id: clientId ?? "",
+      client_secret: clientSecret ?? "",
     }),
     cache: "no-store",
   });

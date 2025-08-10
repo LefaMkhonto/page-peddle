@@ -15,14 +15,12 @@ export const createOrder = async (transactionID: string | null | undefined) => {
       throw new Error("transactionID is required and must be a string.");
     }
     TransactionResults = (await getTransaction({ id: transactionID })) as {
-      getTransaction: {
-        transaction: {
-          id: string;
-          parties: Array<any>;
-          title: string;
-          description: string;
-          allocations: Array<any>;
-        };
+      transaction: {
+        id: string;
+        parties: Array<any>;
+        title: string;
+        description: string;
+        allocations: Array<any>;
       };
     };
     console.log("Transaction details", TransactionResults);
@@ -32,20 +30,38 @@ export const createOrder = async (transactionID: string | null | undefined) => {
   }
 
   // get the buyer and seller ids from the transaction details
-  const parties =
-    TransactionResults?.getTransaction?.transaction?.parties ?? [];
+  const parties = TransactionResults?.transaction?.parties ?? [];
   const buyer = parties.find((party: any) => party.role === "BUYER");
   const seller = parties.find((party: any) => party.role === "SELLER");
 
-  const userId = buyer?.id;
-  const sellerId = seller?.id;
+  console.log("Buyer and Seller details", buyer, seller);
+
+  const buyerTransactionId = buyer?.details.tokenId;
+  const sellerTransactionId = seller?.details.tokenId;
+
+  console.log("Buyer and Seller IDs", buyerTransactionId, sellerTransactionId);
+
+  const user = await xata.db.nextauth_users
+    .filter({ tradesafe_token: buyerTransactionId })
+    .getFirst();
+
+  const sellerUser = await xata.db.nextauth_users
+    .filter({ tradesafe_token: sellerTransactionId })
+    .getFirst();
+
+  console.log("User details", user, sellerUser);
+
+  const userId = user?.id;
+  const sellerId = sellerUser?.id;
 
   // get the book from the database
   const book = await xata.db.Book.filter({
     user_id: sellerId,
-    name: TransactionResults?.getTransaction?.transaction?.title,
-    description: TransactionResults?.getTransaction?.transaction?.description,
+    name: TransactionResults?.transaction?.title,
+    description: TransactionResults?.transaction?.description,
   }).getFirst();
+
+  console.log("Book details", book);
 
   if (!book) {
     throw new Error(
@@ -73,8 +89,7 @@ export const createOrder = async (transactionID: string | null | undefined) => {
     // get user and seller details
     const user = userId && (await xata.db.nextauth_users.read(userId));
     const seller = sellerId && (await xata.db.nextauth_users.read(sellerId));
-    const total =
-      TransactionResults?.getTransaction?.transaction?.allocations[0].value;
+    const total = TransactionResults?.transaction?.allocations[0].value;
     const agentFee = total && bookPrice ? total - bookPrice : 0;
 
     if (!user || !seller || agentFee < 0) {
@@ -91,15 +106,14 @@ export const createOrder = async (transactionID: string | null | undefined) => {
       book_id: book.id,
       orderNumber: OrderNumber,
       cancelDate: date,
-      tradesafe_transaction_token:
-        TransactionResults.getTransaction.transaction.id,
+      tradesafe_transaction_token: transactionID,
     });
 
     // start the delivery for the allocation in tradesafe
     let allocationStartDeliveryResult;
     try {
       allocationStartDeliveryResult = await allocationStartDelivery({
-        id: transactionID,
+        id: TransactionResults?.transaction?.allocations[0].id,
       });
       console.log("Delivery started:", allocationStartDeliveryResult);
     } catch (error) {
