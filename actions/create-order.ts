@@ -9,6 +9,16 @@ const xata = getXataClient();
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const createOrder = async (transactionID: string | null | undefined) => {
   // get transaction details from tradesafe
+
+  const existingOrder = await xata.db.orders
+    .filter({
+      tradesafe_transaction_token: transactionID,
+    })
+    .getFirst();
+  if (existingOrder) {
+    return { error: "Order already exists for this transaction." };
+  }
+
   let TransactionResults;
   try {
     if (!transactionID) {
@@ -26,7 +36,7 @@ export const createOrder = async (transactionID: string | null | undefined) => {
     console.log("Transaction details", TransactionResults);
   } catch (error) {
     console.error("Error creating transaction:", error);
-    return { error: true };
+    return { error: "Error getting the transaction details" };
   }
 
   // get the buyer and seller ids from the transaction details
@@ -118,7 +128,7 @@ export const createOrder = async (transactionID: string | null | undefined) => {
       console.log("Delivery started:", allocationStartDeliveryResult);
     } catch (error) {
       console.error("Error starting delivery:", error);
-      return { error: true };
+      return { error: "Error starting the delivery of the transaction" };
     }
     // send out emails to the buyer and seller
     await fetch(`https://pagepeddle.co.za/api/emails/orderBook`, {
