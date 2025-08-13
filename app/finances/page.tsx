@@ -50,7 +50,6 @@ export default async function Page() {
   let clientInfo: ClientInfo | null = null;
   try {
     clientInfo = (await getClientToken(dbUser?.tradesafe_token)) as ClientInfo;
-    console.log("Delivery started:", clientInfo);
   } catch (error) {
     console.error("Error starting delivery:", error);
     return { error: true };

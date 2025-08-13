@@ -1,0 +1,16 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(req: NextRequest) {
+  try {
+    console.log("Headers:", Object.fromEntries(req.headers.entries()));
+
+    const body = await req.json(); // Could throw if body is not valid JSON
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error.message || "Internal Server Error" },
+      { status: 500 }
+    );
+  }
+}
