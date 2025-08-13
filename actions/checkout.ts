@@ -37,7 +37,7 @@ export const checkout = async (
       value: total, // Assuming price is stored in the book object
       buyerToken: user.tradesafe_token,
       sellerToken: seller.tradesafe_token,
-      agentToken: "309ldc1xB6wEME03eNKxT",
+      agentToken: "309Gk9fApEUGp0xi5x3ou",
       agentFee: agentFee, // Assuming agent fee is calculated as total - book price
     })) as { transactionCreate: { id: string } };
   } catch (error) {
