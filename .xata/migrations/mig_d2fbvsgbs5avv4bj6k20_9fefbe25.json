@@ -1,0 +1,13 @@
+{
+  "id": "mig_d2fbvsgbs5avv4bj6k20",
+  "parentID": "mig_d2fbra8bs5avv4bj6k00",
+  "checksum": "1:9fefbe2531e958ed7cda7b24cd27bd4d0b06d54048e65ff4a0ac7ddc167f0bc1",
+  "operations": [
+    {
+      "renameTable": {
+        "newName": "book_not_found",
+        "oldName": "book_not_forget"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "mig_d2fbo4gbs5avv4bj6jt0",
+  "parentID": "mig_d2dpq5fct945lrarik80",
+  "checksum": "1:8c2ab204f3bd7ca981541d4d392638ba20dc64aea26573694b8ceb84f30291c6",
+  "operations": [
+    {
+      "addTable": {
+        "table": "book_not_forget"
+      }
+    }
+  ]
+}
