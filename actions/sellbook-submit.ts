@@ -48,12 +48,7 @@ export const sellBookSubmit = async (
         }
         uploadBook = book;
         foundBook = book;
-      } catch (error) {
-        console.error(
-          "Book not found on google. Please check the ISBN and try again.",
-          error
-        );
-      }
+      } catch (error) {}
     }
     const uploadedBook = databaseSearch
       ? await xata.db.Book.filter({
@@ -132,10 +127,6 @@ export const sellBookSubmit = async (
     }
   } catch (error) {
     const status = await getStatus(Isbn);
-    console.error(
-      "Book not found on the google api dude. Please check the ISBN and try again.",
-      error
-    );
     if (status.status != 200) {
       return { error: "error ISBN" };
     } else {

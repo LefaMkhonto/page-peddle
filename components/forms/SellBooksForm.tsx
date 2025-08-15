@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/select";
 
 import { Input } from "@/components/ui/input";
-import { Textarea } from "../ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import * as React from "react";
 import { useState, useEffect, useRef, useTransition } from "react";
@@ -28,7 +27,7 @@ import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomeAlertDialogContent from "@/components/custom/CustomAlertDialogContent";
 import { FormError } from "../custom/customFormError";
 import { FormSuccess } from "../custom/customFormSuccess";
-
+import { FormBookError } from "../custom/CustomBookError";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -51,13 +50,6 @@ import {
 } from "@/components/ui/popover";
 import { uploadBookSchema } from "@/validation/uploadBooks";
 import { z } from "zod";
-
-import { getXataClient } from "@/src/xata";
-import { authConfig } from "@/lib/auth";
-import { XataFile } from "@xata.io/client";
-import { Label } from "@radix-ui/react-dropdown-menu";
-
-import { getStatus, getBook } from "@/data/book";
 import Image from "next/image";
 import { sellBookSubmit } from "@/actions/sellbook-submit";
 
@@ -74,6 +66,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
     { value: "acceptable", label: "Acceptable" },
   ];
   const [error, setError] = useState<string | undefined>("");
+  const [bookError, setBookError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
   const [schools, setSchools] = useState<any>([]);
   const [loading, setLoading] = useState(true);
@@ -158,6 +151,9 @@ export default function SellBooksForm(props: SellBooksFormProps) {
               type: "manual",
               message: "Book not found. Please check the ISBN and try again.",
             });
+            setBookError(
+              "If you typed in your correnctly. Upload the ISBN to our database"
+            );
             window.scrollTo({ top: 0, behavior: "smooth" });
           } else if (data.error === "error image") {
             form.setError("Image1", {
@@ -186,12 +182,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
   return (
     <Form {...form}>
       <div className="flex flex-col justify-center items-center rounded-xl p-4 md:p-6 mx-6 md:mx-12 ring-1 ring-black max-w-[800px] justify-items-center">
-        <FormSuccess
-          message={
-            "Please ensure your banking details are in order to recieve payment upon the selling of your book in finances"
-          }
-        />
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-2">
           <div className="w-full">
             <FormField
               control={form.control}
@@ -229,7 +220,6 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                       </Popover>
                     </div>
                   </FormControl>
-
                   <FormDescription>
                     Type in the 13 or 10 digit ISBN number found at the back of
                     the book. No spaces or dashes.
@@ -238,6 +228,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                 </FormItem>
               )}
             />
+            <FormBookError message={bookError} />
           </div>
           <div className="w-full">
             <FormField

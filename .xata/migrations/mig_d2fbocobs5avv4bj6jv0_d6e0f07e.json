@@ -1,0 +1,16 @@
+{
+  "id": "mig_d2fbocobs5avv4bj6jv0",
+  "parentID": "mig_d2fbo9obs5avv4bj6ju0",
+  "checksum": "1:d6e0f07e7902bc993f204802e2ab8d3e64581213061c824f3f04f05a7880634e",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "title",
+          "type": "text"
+        },
+        "table": "book_not_forget"
+      }
+    }
+  ]
+}

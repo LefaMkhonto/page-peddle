@@ -22,10 +22,25 @@ export default function Page() {
         2. Transaction Method
       </h3>
       <p className="text-gray-700 mb-4">
-        - The payment method (e.g., cash, EFT) must be agreed upon by the buyer
-        and the seller.
-        <br />- PagePeddle is not responsible for the processing, verification,
-        or disputes arising from the transaction.
+        - All transactions on PagePeddle are securely processed through{" "}
+        <strong>TradeSafe</strong>, an escrow payment service that ensures
+        payment is only released once the buyer confirms successful delivery.
+        <br />- Buyers may request a full refund at any time{" "}
+        <strong>before</strong> confirming delivery of the book.
+        <br />- It is the buyer’s responsibility to inspect the book and ensure
+        it matches the listing description <strong>before</strong> confirming
+        delivery.
+        <br />- Sellers must upload their banking details on the{" "}
+        <a href="/finances" className="text-blue-600 underline">
+          /finances
+        </a>{" "}
+        page in order to receive payment for a completed sale.
+        <br />- Refunds (if applicable) will also be processed to the account
+        uploaded on the{" "}
+        <a href="/finances" className="text-blue-600 underline">
+          /finances
+        </a>{" "}
+        page.
       </p>
 
       <h3 className="text-xl font-semibold mt-4 mb-2 text-gray-900">
