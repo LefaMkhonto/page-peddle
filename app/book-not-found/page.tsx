@@ -40,7 +40,7 @@ export default async function Page() {
       <Navbar session={session} />
       <div className="flex flex-col justify-center gap-y-5 mt-6 md:mt-12 mb-6 max-w-[700px]">
         <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
-          <Link href={"/"}>
+          <Link href={"/upload-books"}>
             <div className="flex-shrink-0">
               <ChevronLeftCircle
                 className="w-15 h-15"

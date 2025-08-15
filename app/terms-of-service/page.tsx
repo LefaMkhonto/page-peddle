@@ -6,7 +6,7 @@ export default function TermsOfUse() {
           TERMS OF SERVICE
         </h1>
         <p className="text-sm text-gray-500 text-center">
-          Last updated February 07, 2025
+          Last updated August 15, 2025
         </p>
 
         <h2 className="text-2xl font-semibold mt-8">
@@ -103,9 +103,9 @@ export default function TermsOfUse() {
             className="text-blue-500 hover:underline"
           >
             {" "}
-            admin@pagepeddle.co.za
+            admin@pagepeddle.co.za{" "}
           </a>
-          If we ever grant you the permission to post, reproduce, or publicly
+          .If we ever grant you the permission to post, reproduce, or publicly
           display any part of our Services or Content, you must identify us as
           the owners or licensors of the Services, Content, or Marks and ensure
           that any copyright or proprietary notice appears or is visible on
