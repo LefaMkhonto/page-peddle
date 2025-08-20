@@ -1,0 +1,16 @@
+{
+  "id": "mig_d2j0tf8bs5avv4bj72m0",
+  "parentID": "mig_d2fbvsgbs5avv4bj6k20",
+  "checksum": "1:56bd7abaa092318be7eee770e431a465588615b49a4b6f4464ee9bf5e0dae8c4",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "userEmail",
+          "type": "text"
+        },
+        "table": "book_not_found"
+      }
+    }
+  ]
+}

@@ -58,7 +58,7 @@ export default async function Page() {
         </p>
       </div>
       <div>
-        <BookNotFoundForm />
+        <BookNotFoundForm userEmail={dbUser.email} />
       </div>
       <div className="flex-grow"></div>
       <Footer />

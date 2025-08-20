@@ -234,6 +234,7 @@ const tables = [
       { name: "isbn", type: "int" },
       { name: "title", type: "text" },
       { name: "added", type: "bool", notNull: true, defaultValue: "false" },
+      { name: "userEmail", type: "text" },
     ],
   },
 ] as const;
