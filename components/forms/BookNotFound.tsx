@@ -21,7 +21,11 @@ import { FormSuccess } from "../custom/customFormSuccess";
 import { bookNotFoundSchema } from "@/validation/bookNotFound";
 import { bookNotFound } from "@/actions/book-not-found";
 
-export default function BookNotFoundForm() {
+interface bookNotFoundFormProps {
+  userEmail: string;
+}
+
+export default function BookNotFoundForm(props: bookNotFoundFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -41,7 +45,7 @@ export default function BookNotFoundForm() {
     setSuccess("");
 
     startTransition(() => {
-      bookNotFound(values).then((data: any) => {
+      bookNotFound(values, props.userEmail).then((data: any) => {
         if (data.success) {
           setSuccess("Book entry created successfully.");
           setTimeout(() => {

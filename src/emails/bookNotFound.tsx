@@ -20,6 +20,7 @@ import * as React from "react";
 interface BookNotFoundEmailProps {
   isbn: string;
   title: string;
+  userEmail: string;
 }
 
 // const baseUrl = process.env.VERCEL_URL
@@ -28,7 +29,11 @@ interface BookNotFoundEmailProps {
 
 const baseUrl = "https://i.postimg.cc";
 
-export const BookNotFoundEmail = ({ isbn, title }: BookNotFoundEmailProps) => (
+export const BookNotFoundEmail = ({
+  isbn,
+  title,
+  userEmail,
+}: BookNotFoundEmailProps) => (
   <Html>
     <Head />
     <Preview>Book not on Google API</Preview>
@@ -45,6 +50,7 @@ export const BookNotFoundEmail = ({ isbn, title }: BookNotFoundEmailProps) => (
           <Hr style={hr} />
           <Text style={paragraph}>ISBN: {isbn}</Text>
           <Text style={paragraph}>Title: {title}</Text>
+          <Text style={paragraph}>User Email: {userEmail}</Text>
           <Hr style={hr} />
           <EmailFooter />
         </Container>

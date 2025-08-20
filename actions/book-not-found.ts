@@ -11,7 +11,8 @@ const xata = getXataClient();
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const bookNotFound = async (
-  values: z.infer<typeof bookNotFoundSchema>
+  values: z.infer<typeof bookNotFoundSchema>,
+  userEmail: string
 ) => {
   const validatedFields = bookNotFoundSchema.safeParse(values);
 
@@ -25,6 +26,7 @@ export const bookNotFound = async (
     const uploadBook = await xata.db.book_not_found.create({
       isbn: Number(Isbn),
       title: Title,
+      userEmail: userEmail,
     });
     await fetch("https://pagepeddle.co.za/api/emails/bookNotFound", {
       method: "POST",
@@ -32,6 +34,7 @@ export const bookNotFound = async (
       body: JSON.stringify({
         isbn: Isbn,
         title: Title,
+        userEmail: userEmail,
         email: "notifications@pagepeddle.co.za",
       }),
     });

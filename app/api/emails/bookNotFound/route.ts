@@ -6,7 +6,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request: Request) {
   try {
-    const { isbn, title, email } = await request.json();
+    const { isbn, title, userEmail, email } = await request.json();
     const data = await resend.emails.send({
       from: "Page Peddle <admin@pagepeddle.co.za>",
       to: [email],
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
       react: BookNotFoundEmail({
         isbn,
         title,
+        userEmail,
       }),
     });
 
