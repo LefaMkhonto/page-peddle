@@ -31,6 +31,7 @@ import { Checkbox } from "../ui/checkbox";
 export default function SignInForm() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
+  const [checkSpam, setCheckSpam] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -48,6 +49,7 @@ export default function SignInForm() {
   async function onSubmit(values: z.infer<typeof signinSchema>) {
     setError("");
     setSuccess("");
+    setCheckSpam("");
 
     startTransition(async () => {
       signin(values).then(async (data) => {
@@ -55,6 +57,9 @@ export default function SignInForm() {
 
         if (data.success === "Confirmation email sent") {
           setSuccess(data.success);
+          setCheckSpam(
+            "Please check your email inbox and spam folder for the confirmation email."
+          );
         }
       });
     });
@@ -181,6 +186,7 @@ export default function SignInForm() {
               />
             </div>
             <FormError message={error} />
+            <FormError message={checkSpam} />
             <FormSuccess message={success} />
             <Button
               className="bg-green-600 hover:bg-green-400 w-full"
