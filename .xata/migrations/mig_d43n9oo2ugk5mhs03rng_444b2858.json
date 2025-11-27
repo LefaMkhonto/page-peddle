@@ -1,0 +1,16 @@
+{
+  "id": "mig_d43n9oo2ugk5mhs03rng",
+  "parentID": "mig_d43n9c82ugk5mhs03rmg",
+  "checksum": "1:444b28587836c5f64176da664ad5078d52a38e3775257c449083cc19856e7a5e",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "title",
+          "type": "text"
+        },
+        "table": "image_not_found"
+      }
+    }
+  ]
+}

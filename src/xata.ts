@@ -237,6 +237,21 @@ const tables = [
       { name: "userEmail", type: "text" },
     ],
   },
+  {
+    name: "textbook_list",
+    columns: [
+      { name: "isbn", type: "int", unique: true },
+      { name: "title", type: "text" },
+      { name: "image", type: "file", file: { defaultPublicAccess: true } },
+    ],
+  },
+  {
+    name: "image_not_found",
+    columns: [
+      { name: "isbn", type: "int", unique: true },
+      { name: "title", type: "text" },
+    ],
+  },
 ] as const;
 
 export type SchemaTables = typeof tables;
@@ -298,6 +313,12 @@ export type BanksRecord = Banks & XataRecord;
 export type BookNotFound = InferredTypes["book_not_found"];
 export type BookNotFoundRecord = BookNotFound & XataRecord;
 
+export type TextbookList = InferredTypes["textbook_list"];
+export type TextbookListRecord = TextbookList & XataRecord;
+
+export type ImageNotFound = InferredTypes["image_not_found"];
+export type ImageNotFoundRecord = ImageNotFound & XataRecord;
+
 export type DatabaseSchema = {
   nextauth_users: NextauthUsersRecord;
   nextauth_accounts: NextauthAccountsRecord;
@@ -317,6 +338,8 @@ export type DatabaseSchema = {
   book_search: BookSearchRecord;
   banks: BanksRecord;
   book_not_found: BookNotFoundRecord;
+  textbook_list: TextbookListRecord;
+  image_not_found: ImageNotFoundRecord;
 };
 
 const DatabaseClient = buildClient();

@@ -1,0 +1,12 @@
+{
+  "id": "mig_d43mq7kljcpf66qiadhg",
+  "parentID": "mig_d2j0tf8bs5avv4bj72m0",
+  "checksum": "1:6732c204639b6523e518a3438a8899089cf6c4e61d47381d985a84514678e931",
+  "operations": [
+    {
+      "addTable": {
+        "table": "textbook_list"
+      }
+    }
+  ]
+}

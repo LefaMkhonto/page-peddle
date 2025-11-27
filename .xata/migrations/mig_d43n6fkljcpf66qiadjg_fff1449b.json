@@ -1,0 +1,16 @@
+{
+  "id": "mig_d43n6fkljcpf66qiadjg",
+  "parentID": "mig_d43n69kljcpf66qiadig",
+  "checksum": "1:fff1449ba6890b1c2d917052296be753bcbdbd2cf343dc91ff70f08cebf99531",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "title",
+          "type": "text"
+        },
+        "table": "textbook_list"
+      }
+    }
+  ]
+}

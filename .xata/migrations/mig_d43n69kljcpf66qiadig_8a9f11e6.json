@@ -1,0 +1,17 @@
+{
+  "id": "mig_d43n69kljcpf66qiadig",
+  "parentID": "mig_d43mq7kljcpf66qiadhg",
+  "checksum": "1:8a9f11e651d614d068ee8f8d0c6880f77fcfdda0fd022274a42234d380e8d8b5",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "isbn",
+          "type": "int",
+          "unique": true
+        },
+        "table": "textbook_list"
+      }
+    }
+  ]
+}

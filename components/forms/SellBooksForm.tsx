@@ -206,10 +206,10 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                                 If you have typed in the correct ISBN and you
                                 still get an error; please email us at{" "}
                                 <a
-                                  href="mailto:admin@pagepeddle.co.za"
+                                  href="mailto:notifications@pagepeddle.co.za"
                                   className="hover:underline"
                                 >
-                                  admin@pagepeddle.co.za
+                                  notifications@pagepeddle.co.za
                                 </a>{" "}
                                 with the ISBN number and the title of the book
                                 you want to upload.

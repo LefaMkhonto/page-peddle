@@ -1,0 +1,17 @@
+{
+  "id": "mig_d43n9c82ugk5mhs03rmg",
+  "parentID": "mig_d43n96cljcpf66qiadng",
+  "checksum": "1:0525fc3cff15779e231e95df9071c79499fededbf2ca8e88a3aea3ce91fb7e80",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "isbn",
+          "type": "int",
+          "unique": true
+        },
+        "table": "image_not_found"
+      }
+    }
+  ]
+}

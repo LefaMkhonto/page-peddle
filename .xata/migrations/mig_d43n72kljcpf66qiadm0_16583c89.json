@@ -1,0 +1,19 @@
+{
+  "id": "mig_d43n72kljcpf66qiadm0",
+  "parentID": "mig_d43n6fkljcpf66qiadjg",
+  "checksum": "1:16583c897cf756d58527ae0f0fc402a205fadcd9677061d0196cdbfcebde6fb4",
+  "operations": [
+    {
+      "addColumn": {
+        "column": {
+          "name": "image",
+          "type": "file",
+          "file": {
+            "defaultPublicAccess": true
+          }
+        },
+        "table": "textbook_list"
+      }
+    }
+  ]
+}
