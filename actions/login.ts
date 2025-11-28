@@ -20,15 +20,26 @@ export const validateLogin = async (values: z.infer<typeof loginSchema>) => {
   if (validatedFields.success) {
     const { Email, Password } = validatedFields.data;
     if (user && !user?.emailVerified) {
-      const verificationToken = await generateVerificationToken(Email);
-      await fetch(`https://pagepeddle.co.za/api/sendVerificationEmail`, {
+      const response = await fetch(
+        `https://pagepeddle.co.za/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
+      );
+      const info = await response.json();
+
+      if (info.success != true) {
+        console.error("Error:", info.error);
+      }
+
+      const verificationToken = info.data.token;
+
+      await fetch(`https://pagepeddle.co.za/api/emails/sendVerificationEmail`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          token: verificationToken.token,
+          token: verificationToken,
           email: Email.toLowerCase(),
         }),
       });
+
       return { success: "Confirmation email sent" };
     } else if (user && user.password) {
       const passwordsMatch = await bcrypt.compare(Password, user.password);
