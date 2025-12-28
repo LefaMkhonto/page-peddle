@@ -326,7 +326,7 @@ export default function BookInformation(props: BookInformationProps) {
                   <h2 className="font-bold text-lg mb-2">Price breakdown</h2>
                   <div className="flex justify-between">
                     <span>Book price</span>
-                    <span>R{props.price?.toFixed(2)}</span>
+                    <span>R{props.price}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Service fee (10%)</span>
