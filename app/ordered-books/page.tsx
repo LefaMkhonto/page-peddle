@@ -27,9 +27,6 @@ export default async function Page() {
   }
   const dbUser = userData.data;
 
-  console.log("Session in ordered-books page:", session);
-  console.log("DB User in ordered-books page:", dbUser);
-
   // If there's no session or no user, redirect to login
   if (!session || !session.user) {
     return redirect("/login");
