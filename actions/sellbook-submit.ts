@@ -3,12 +3,48 @@
 import * as z from "zod";
 import { uploadBookSchema } from "@/validation/uploadBooks";
 import { getStatus, getBook } from "@/data/book";
-import { getXataClient } from "@/src/xata";
-import { useState } from "react";
-import { XataFile } from "@xata.io/client";
+import { books, schools, users, bookSearch } from "@/src/drizzle/db/schema";
+import { eq, and } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { createClient } from "@supabase/supabase-js";
 
-const xata = getXataClient();
+// --------------------
+// Database Clients
+// --------------------
 
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
+
+// Supabase Storage client
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY!
+);
+
+// --------------------
+// Helper Functions
+// --------------------
+function decodeBase64Image(base64: string) {
+  const match = base64.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
+
+  if (!match) {
+    throw new Error("Invalid base64 image format");
+  }
+
+  const mimeType = match[1];
+  const data = match[2];
+
+  const buffer = Buffer.from(data, "base64");
+  const extension = mimeType.split("/")[1];
+
+  return { buffer, mimeType, extension };
+}
+
+// --------------------
+// Server Action
+// --------------------
 export const sellBookSubmit = async (
   submitValues: z.infer<typeof uploadBookSchema>,
   userId: string,
@@ -16,122 +52,150 @@ export const sellBookSubmit = async (
   croppedImage: string | null,
   conditions: { value: string; label: string }[]
 ) => {
-  let uploadBook = null;
-  let foundBook = null;
-  let databaseBook = null;
-
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-
-  const Isbn = submitValues.Isbn;
-  const School = submitValues.School;
-  const Price = submitValues.Price;
-  const Condition = submitValues.Condition;
+  const { Isbn, School, Price, Condition } = submitValues;
 
   try {
-    const user = await xata.db.nextauth_users.read(userId);
-    const databaseSearch = await xata.db.book_search
-      .filter({
-        isbn: parseFloat(Isbn),
-      })
-      .getFirst();
+    // --------------------
+    // User
+    // --------------------
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      return { error: "User not found" };
+    }
+
+    // --------------------
+    // Book Search Cache
+    // --------------------
+    const [databaseSearch] = await db
+      .select()
+      .from(bookSearch)
+      .where(eq(bookSearch.isbn, Number(Isbn)))
+      .limit(1);
+
+    // --------------------
+    // Normalized Book Shape
+    // --------------------
+    let normalizedBook: {
+      title: string;
+      authors: string[];
+      description: string | null;
+    };
 
     if (databaseSearch) {
-      uploadBook = databaseSearch;
-      databaseBook = true;
-      foundBook = databaseSearch;
+      normalizedBook = {
+        title: databaseSearch.title ?? "",
+        authors: databaseSearch.authors
+          ? databaseSearch.authors.split(",").map((a) => a.trim())
+          : [],
+        description: databaseSearch.description ?? null,
+      };
     } else {
-      try {
-        const status = await getStatus(Isbn);
-        const book = await getBook(Isbn);
-        if (!book || !book.items || book.items.length === 0) {
-          throw new Error("Book not found on Google API");
-        }
-        uploadBook = book;
-        foundBook = book;
-      } catch (error) {}
-    }
-    const uploadedBook = databaseSearch
-      ? await xata.db.Book.filter({
-          user_id: userId,
-          name: foundBook?.title,
-        }).getFirst()
-      : await xata.db.Book.filter({
-          user_id: userId,
-          name: foundBook.items[0].volumeInfo.title,
-        }).getFirst();
-
-    if (uploadedBook && user?.second_hand_seller === false) {
-      return { error: "You cannot upload a book you've already uploaded." };
-    } else {
-      if (!databaseSearch && uploadedImage === true) {
-        // const base64 = await convertBase64(file);
-        const base64 = croppedImage?.split(",")[1];
-
-        const school = await xata.db.Schools.filter({
-          value: School,
-        }).getFirst();
-
-        // Get the label for the selected condition value
-        const conditionLabel =
-          conditions.find((condition) => condition.value === Condition)
-            ?.label || Condition; // Default to the value if not found
-
-        const record = await xata.db.Book.create({
-          name: foundBook.items[0].volumeInfo.title,
-          isbn: parseFloat(Isbn),
-          school_id: school?.id,
-          price: parseFloat(Price),
-          sold: false,
-          user_id: userId,
-          picture: [XataFile.fromBase64(base64 as string)],
-          description: foundBook.items[0].searchInfo.textSnippet,
-          authors: foundBook.items[0].volumeInfo.authors,
-          condition: conditionLabel,
-        });
-        return { success: "Book uploaded successfully!" };
-      } else if (
-        databaseBook === true &&
-        databaseSearch &&
-        uploadedImage === true
-      ) {
-        // const base64 = await convertBase64(file);
-        const base64 = croppedImage?.split(",")[1];
-
-        const school = await xata.db.Schools.filter({
-          value: School,
-        }).getFirst();
-
-        // Get the label for the selected condition value
-        const conditionLabel =
-          conditions.find((condition) => condition.value === Condition)
-            ?.label || Condition; // Default to the value if not found
-
-        const record = await xata.db.Book.create({
-          name: foundBook.title,
-          isbn: parseFloat(Isbn),
-          school_id: school?.id,
-          price: parseFloat(Price),
-          sold: false,
-          user_id: userId,
-          picture: [XataFile.fromBase64(base64 as string)],
-          description: foundBook.description,
-          authors: foundBook.authors,
-          condition: conditionLabel,
-        });
-        return { success: "Book uploaded successfully!" };
-      } else if (!uploadBook && !databaseSearch) {
-        return { error: "error ISBN" };
-      } else if (uploadedImage != true) {
-        return { error: "error image" };
+      const status = await getStatus(Isbn);
+      if (status.status !== 200) {
+        return { error: "Invalid ISBN" };
       }
+
+      const book = await getBook(Isbn);
+      if (!book?.items?.length) {
+        return { error: "Invalid ISBN" };
+      }
+
+      const volume = book.items[0].volumeInfo;
+
+      normalizedBook = {
+        title: volume.title ?? "",
+        authors: volume.authors ?? [],
+        description: volume.description ?? null,
+      };
     }
+
+    // --------------------
+    // Duplicate Check
+    // --------------------
+    const [existingBook] = await db
+      .select()
+      .from(books)
+      .where(
+        and(eq(books.userId, userId), eq(books.name, normalizedBook.title))
+      )
+      .limit(1);
+
+    if (existingBook && user.secondHandSeller === false) {
+      return { error: "You cannot upload a book you've already uploaded." };
+    }
+
+    if (!uploadedImage || !croppedImage) {
+      return { error: "Image is required" };
+    }
+
+    console.log("croppedImage:", croppedImage.concat().slice(0, 30) + "...");
+
+    // --------------------
+    // School
+    // --------------------
+    const [school] = await db
+      .select()
+      .from(schools)
+      .where(eq(schools.value, School))
+      .limit(1);
+
+    const conditionLabel =
+      conditions.find((c) => c.value === Condition)?.label ?? Condition;
+
+    // --------------------
+    // Image Upload
+    // --------------------
+    let image;
+
+    try {
+      image = decodeBase64Image(croppedImage);
+    } catch (e) {
+      console.error(e);
+      return { error: "Invalid image data" };
+    }
+
+    const filePath = `public/pictures/${userId}/${crypto.randomUUID()}.${image.extension}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("pictures")
+      .upload(filePath, image.buffer, {
+        contentType: image.mimeType,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      console.error("Supabase upload error:", uploadError);
+      return { error: "Image upload failed" };
+    }
+
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from("pictures").getPublicUrl(filePath);
+
+    // --------------------
+    // Insert Book
+    // --------------------
+    await db.insert(books).values({
+      name: normalizedBook.title,
+      isbn: Number(Isbn),
+      schoolId: school?.id ?? null,
+      price: Price,
+      sold: false,
+      userId: userId,
+      pictureUrls: publicUrl,
+      description: normalizedBook.description,
+      authors: normalizedBook.authors,
+      condition: conditionLabel,
+    });
+
+    return { success: "Book uploaded successfully!" };
   } catch (error) {
-    const status = await getStatus(Isbn);
-    if (status.status != 200) {
-      return { error: "error ISBN" };
-    } else {
-      return { error: "error ISBN" };
-      // Need to add an icon that allows to see reason why betwen it not existing and or available on DB
-    }
+    console.error(error);
+    return { error: "Unexpected server error" };
   }
 };

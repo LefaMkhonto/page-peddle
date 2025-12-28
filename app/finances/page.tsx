@@ -51,7 +51,7 @@ export default async function Page() {
   try {
     clientInfo = (await getClientToken(dbUser?.tradesafe_token)) as ClientInfo;
   } catch (error) {
-    console.error("Error starting delivery:", error);
+    console.error("Error getting client info:", error);
     return { error: true };
   }
 

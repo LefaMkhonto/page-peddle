@@ -1,11 +1,8 @@
 "use server";
 
 import * as z from "zod";
-import { getXataClient } from "@/src/xata";
 import { updateBankDetailsSchema } from "@/validation/updateBankDetails";
 import { updateToken } from "@/src/graphql/mutations/update-client-token";
-
-const xata = getXataClient();
 
 export const updateBankDetails = async (
   values: z.infer<typeof updateBankDetailsSchema>,

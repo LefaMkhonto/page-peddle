@@ -30,10 +30,10 @@ export default function PopularBooks({ user }: popularBookProps) {
       const popularBooks = bookData.data;
 
       const enrichedRecords = await Promise.all(
-        (popularBooks.records || []).map(async (record: any) => {
-          if (record.school_id != null) {
+        (popularBooks || []).map(async (record: any) => {
+          if (record.schoolId != null) {
             const schoolRes = await fetch(
-              `/api/database/school/getSchoolById?schoolId=${record.school_id.id}`
+              `/api/database/school/getSchoolById?schoolId=${record.schoolId}`
             );
             const schoolData = await schoolRes.json();
 
@@ -92,9 +92,9 @@ export default function PopularBooks({ user }: popularBookProps) {
                 condition={book.condition}
                 school={book.schoolLabel}
                 price={book.price}
-                url={book.picture[0].url}
+                url={book.pictureUrls}
                 bookID={book.id}
-                userID={user}
+                userID={book.userId}
               />
             </motion.div>
           ))}

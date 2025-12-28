@@ -105,7 +105,11 @@ export default function FinanceDetails(props: FinanceDetailsProps) {
                 </div>
               ) : (
                 <div className="text-gray-500">
-                  You have not uploaded your account details
+                  You have not uploaded your account details.
+                  <div className="mt-2 text-sm text-red-600">
+                    You cannot withdraw funds until you upload your bank account
+                    details.
+                  </div>
                 </div>
               )}
             </div>

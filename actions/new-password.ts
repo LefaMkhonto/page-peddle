@@ -2,10 +2,17 @@
 
 import * as z from "zod";
 import bcrypt from "bcryptjs";
+import { eq } from "drizzle-orm";
+
 import { newPasswordSchema } from "@/validation/reset-password";
-import { getPasswordResetTokenByToken } from "@/data/password-reset-token";
-import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
+import { users } from "@/src/drizzle/db/schema";
+
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+
+// ✅ Client initialisation — matches your approved pattern
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle({ client });
 
 export const newPassword = async (
   values: z.infer<typeof newPasswordSchema>,
@@ -14,50 +21,44 @@ export const newPassword = async (
   if (!token) {
     return { error: "Missing token!" };
   }
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const validatedFields = newPasswordSchema.safeParse(values);
 
+  const validatedFields = newPasswordSchema.safeParse(values);
   if (!validatedFields.success) {
     return { error: "Invalid fields!" };
   }
 
   const { Password } = validatedFields.data;
 
-  const response = await fetch(
+  // 🔁 Token lookup (kept as-is per your current architecture)
+  const tokenRes = await fetch(
     `https://pagepeddle.co.za/api/database/tokens/getPasswordResetTokenByToken?token=${token}`
   );
-  const info = await response.json();
+  const tokenInfo = await tokenRes.json();
 
-  if (info.success != true) {
-    console.error("Error:", info.error);
-  }
-
-  const existingToken = info.data;
-
-  if (!existingToken) {
+  if (tokenInfo.success !== true) {
+    console.error("Error:", tokenInfo.error);
     return { error: "Invalid token!" };
   }
 
-  if (!existingToken.expires) {
-    return { error: "Token expiration date is missing!" };
+  const existingToken = tokenInfo.data;
+
+  if (!existingToken?.expires) {
+    return { error: "Invalid token!" };
   }
 
-  const hasExpired = new Date(existingToken.expires) < new Date();
-
-  if (hasExpired) {
+  if (new Date(existingToken.expires) < new Date()) {
     return { error: "Token has expired!" };
   }
 
-  const res = await fetch(
-    `https://pagepeddle.co.za/api/database/user/getUserByEmail?email=${existingToken.email.toLowerCase()}`
-  );
-  const data = await res.json();
+  const email = existingToken.email.toLowerCase();
 
-  if (data.success != true) {
-    console.error("Error:", data.error);
-  }
-
-  const existingUser = data.data;
+  // ✅ User lookup via Drizzle + schema
+  const existingUser = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1)
+    .then((res) => res[0]);
 
   if (!existingUser) {
     return { error: "Email does not exist" };
@@ -65,9 +66,11 @@ export const newPassword = async (
 
   const hashedPassword = await bcrypt.hash(Password, 10);
 
-  await xata.db.nextauth_users.update(existingUser.id, {
-    password: hashedPassword,
-  });
+  // ✅ Password update via Drizzle
+  await db
+    .update(users)
+    .set({ password: hashedPassword })
+    .where(eq(users.id, existingUser.id));
 
   return { success: "Password updated" };
 };

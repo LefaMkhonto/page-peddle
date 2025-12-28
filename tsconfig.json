@@ -28,6 +28,6 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "app/school.js"
-  ],
+, "scraper/webscrape-vanschaick.js", "data/migration.mjs"  ],
   "exclude": ["node_modules"]
 }

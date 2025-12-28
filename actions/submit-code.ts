@@ -1,9 +1,17 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
 import { getTransaction } from "@/src/graphql/queries/get-transaction";
 import { allocationAcceptDelivery } from "@/src/graphql/mutations/allocation-accept-delivery";
-const xata = getXataClient();
+import { users, books, orders } from "@/src/drizzle/db/schema";
+import { eq } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+
+// --------------------
+// Database Client
+// --------------------
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 export const submitCode = async (
   Code: string,
@@ -17,94 +25,90 @@ export const submitCode = async (
   userName: string | null | undefined,
   name: string | null | undefined
 ) => {
-  const order = await xata.db.orders
-    .filter({
-      book_id: postId,
-    })
-    .getFirst();
-
-  const seller = await xata.db.nextauth_users
-    .filter({
-      email: sellerEmail,
-    })
-    .getFirst();
-
-  if (order?.orderNumber === Code) {
-    if (postId != undefined) {
-      const update = await xata.db.Book.update(postId, {
-        delivered: true,
-      });
-      if (seller) {
-        const updateSales = await xata.db.nextauth_users.update(seller?.id, {
-          number_of_sales: seller?.number_of_sales + 1,
-        });
-      }
-    }
-    // confirm that transaction is completed here after checking the things have been sent
-    let TransactionResults;
-    try {
-      try {
-        if (!order?.tradesafe_transaction_token) {
-          throw new Error("transactionID is required and must be a string.");
-        }
-        TransactionResults = (await getTransaction({
-          id: order?.tradesafe_transaction_token,
-        })) as {
-          transaction: {
-            id: string;
-            parties: Array<any>;
-            title: string;
-            description: string;
-            allocations: Array<any>;
-          };
-        };
-      } catch (error) {
-        console.error("Error creating transaction:", error);
-        return { error: true };
-      }
-      await allocationAcceptDelivery({
-        id: TransactionResults?.transaction?.allocations[0].id,
-      });
-    } catch (error) {
-      console.error("Error starting delivery:", error);
-      return { error: true };
-    }
-
-    await fetch(`https://pagepeddle.co.za/api/emails/deliveredBook`, {
-      method: "POST",
-      body: JSON.stringify({
-        buyerName: userName,
-        orderNumber: order?.orderNumber,
-        imagesrc: imageSrc,
-        email: userEmail, // need to test this out when I get time.
-        Isbn: isbn,
-        school: school,
-        sellerName: sellerName,
-        title: name,
-        bookID: postId,
-      }),
-    });
-    await fetch(`https://pagepeddle.co.za/api/emails/soldBook`, {
-      method: "POST",
-      body: JSON.stringify({
-        buyerName: userName,
-        orderNumber: order?.orderNumber,
-        imagesrc: imageSrc,
-        email: sellerEmail, // need to test this out when I get time.
-        Isbn: isbn,
-        school: school,
-        sellerName: sellerName,
-        title: name,
-        bookID: postId,
-      }),
-    });
-
-    return {
-      success: true,
-    };
-  } else {
-    return {
-      error: true,
-    };
+  if (!postId || !sellerEmail || !userEmail) {
+    return { error: true, message: "Missing required data." };
   }
+
+  // Fetch order
+  const order = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.bookId, postId))
+    .limit(1)
+    .then((res) => res[0]);
+
+  if (!order || order.orderNumber !== Code) {
+    return { error: true, message: "Invalid order code." };
+  }
+
+  // Fetch seller
+  const seller = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, sellerEmail))
+    .limit(1)
+    .then((res) => res[0]);
+  // Mark book as delivered
+  await db.update(books).set({ delivered: true }).where(eq(books.id, postId));
+
+  // Increment seller sales count
+  if (seller) {
+    await db
+      .update(users)
+      .set({ number_of_sales: (seller.number_of_sales || 0) + 1 })
+      .where(eq(users.id, seller.id));
+  }
+
+  // Handle TradeSafe transaction
+  if (!order.tradesafeTransactionToken) {
+    return { error: true, message: "Transaction token missing." };
+  }
+
+  let transactionResults;
+  try {
+    transactionResults = (await getTransaction({
+      id: order.tradesafeTransactionToken,
+    })) as {
+      transaction: {
+        id: string;
+        allocations: Array<{ id: string }>;
+      };
+    };
+
+    if (!transactionResults?.transaction?.allocations?.length) {
+      throw new Error("No allocations found.");
+    }
+
+    await allocationAcceptDelivery({
+      id: transactionResults.transaction.allocations[0].id,
+    });
+  } catch (error) {
+    console.error("Error confirming TradeSafe transaction:", error);
+    return { error: true, message: "Transaction failed." };
+  }
+
+  // Send emails
+  const emailPayload = {
+    buyerName: userName,
+    orderNumber: order.orderNumber,
+    imagesrc: imageSrc,
+    Isbn: isbn,
+    school: school,
+    sellerName: sellerName,
+    title: name,
+    bookID: postId,
+  };
+
+  await Promise.all([
+    fetch(`https://pagepeddle.co.za/api/emails/deliveredBook`, {
+      method: "POST",
+      body: JSON.stringify({ ...emailPayload, email: userEmail }),
+    }),
+    fetch(`https://pagepeddle.co.za/api/emails/soldBook`, {
+      method: "POST",
+      body: JSON.stringify({ ...emailPayload, email: sellerEmail }),
+    }),
+  ]);
+
+  return { success: true };
 };

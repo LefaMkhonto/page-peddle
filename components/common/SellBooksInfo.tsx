@@ -17,7 +17,7 @@ function createCard(record: any) {
       title={record.name}
       condition={record.condition}
       school={record.school}
-      url={record.picture[0].url}
+      url={record.pictureUrls}
     />
   );
 }

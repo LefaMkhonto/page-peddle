@@ -98,12 +98,12 @@ export default function Body({ conversationID, email }: Props) {
             },
             index: number
           ) => {
-            const currentDate = formatDate(message.xata.createdAt);
+            const currentDate = formatDate(message.createdAt);
             const showDateSeparator = currentDate !== lastDate;
             const lastByUser =
               index > 0 &&
-              messagesWithUsers[index - 1]?.message.senderId.id ===
-                message.senderId.id;
+              messagesWithUsers[index - 1]?.message.senderId ===
+                message.senderId;
 
             const messageBlock = (
               <Message
@@ -111,9 +111,9 @@ export default function Body({ conversationID, email }: Props) {
                 fromCurrentUser={isCurrentUser}
                 lastByUser={lastByUser}
                 content={message.content}
-                createdAt={message.xata.createdAt}
+                createdAt={message.createdAt}
                 type={message.type}
-                url={message.image?.url}
+                url={message.imageUrl}
               />
             );
 

@@ -62,7 +62,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
     notFound();
   }
 
-  const imageSrc = record?.picture && record.picture[0]?.url;
+  const imageSrc = record?.pictureUrls && record.pictureUrls;
 
   const orderRes = await fetch(
     `${baseUrl}/api/database/orders/getOrderByBookId?bookId=${record?.id}`

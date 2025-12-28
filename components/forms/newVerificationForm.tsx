@@ -23,6 +23,7 @@ export default function NewVerificationForm() {
 
     if (!token) {
       setError("Missing Token!");
+      return;
     }
 
     newVerification(token)

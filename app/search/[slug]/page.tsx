@@ -83,7 +83,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   }
   const seller = sellerData.data;
 
-  const imageSrc = record?.picture && record.picture[0]?.url;
+  const imageSrc = record?.pictureUrls && record.pictureUrls;
 
   return (
     <div className="flex flex-col justify-center min-h-screen items-center bg-white">

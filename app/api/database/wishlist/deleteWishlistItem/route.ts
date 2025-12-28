@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
+import { wishlist } from "@/src/drizzle/db/schema";
+import { eq, and } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
 
-const xata = getXataClient();
+// --------------------
+// Database Client
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 export async function GET(request: Request) {
   try {
@@ -15,7 +24,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const remove = await xata.db.wishlist.delete(wishlistId);
+    const remove = await db.delete(wishlist).where(eq(wishlist.id, wishlistId));
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

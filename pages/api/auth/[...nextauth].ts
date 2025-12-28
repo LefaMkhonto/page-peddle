@@ -2,14 +2,25 @@ import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { XataAdapter } from "@next-auth/xata-adapter";
+import { DrizzleAdapter } from "@auth/drizzle-adapter";
+import { db } from "../../../src/drizzle/db/schema";
 import { NextAuthOptions, User, getServerSession } from "next-auth";
-// When you ran `xata init` it created a `src/xata.ts` that exports the client
-import { XataClient, getXataClient } from "../../../src/xata";
-const client = new XataClient();
-const xata = getXataClient();
+
+import { users } from "@/src/drizzle/db/schema";
+import { eq, and } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+
+// --------------------
+// Database Client
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db1 = drizzle(client);
 
 export default NextAuth({
-  adapter: XataAdapter(client),
+  adapter: DrizzleAdapter(db),
   secret: process.env.NEXTAUTH_SECRET,
   providers: [
     CredentialsProvider({
@@ -26,11 +37,12 @@ export default NextAuth({
         if (!credentials || !credentials.email || !credentials.password)
           return null;
 
-        const dbUser = await xata.db.nextauth_users
-          .filter({
-            email: credentials.email,
-          })
-          .getFirst();
+        const dbUser = await db1
+          .select()
+          .from(users)
+          .where(eq(users.email, credentials.email))
+          .limit(1)
+          .then((res) => res[0]);
 
         //encrypt passswords here for production
         if (dbUser && dbUser.password === credentials.password) {

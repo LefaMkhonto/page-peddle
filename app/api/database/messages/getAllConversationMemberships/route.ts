@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
+import { conversationMembers } from "@/src/drizzle/db/schema";
+import { eq, and } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
 
-const xata = getXataClient();
+// --------------------
+// Database Client
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 export async function GET(request: Request) {
   try {
@@ -15,11 +24,10 @@ export async function GET(request: Request) {
       );
     }
 
-    const allConversationMemberships = await xata.db.conversationMembers
-      .filter({
-        conversationId: conversationId,
-      })
-      .getAll();
+    const allConversationMemberships = await db
+      .select()
+      .from(conversationMembers)
+      .where(eq(conversationMembers.conversationId, conversationId));
 
     return NextResponse.json({
       success: true,

@@ -85,7 +85,7 @@ const ConversationPage = async ({
 
   const otherMembership = allConversationMemberships.filter(
     (membership: { memberId: { id: any } }) =>
-      membership?.memberId?.id !== dbUser?.id
+      membership?.memberId !== dbUser?.id
   )[0];
 
   if (!otherMembership || !otherMembership.memberId?.id) {

@@ -1,59 +1,78 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { eq } from "drizzle-orm";
 
-export const newVerification = async (token: any) => {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const response = await fetch(
-    `https://pagepeddle.co.za/api/database/tokens/getVerificationTokenByToken?token=${token}`
-  );
-  const info = await response.json();
+import { users, verificationTokens } from "@/src/drizzle/db/schema";
 
-  if (info.success != true) {
-    console.error("Error:", info.error);
-  }
+// --------------------
+// Database Client
+// --------------------
 
-  const existingToken = info.data;
+// Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle({ client });
+
+export const newVerification = async (token: string) => {
+  // --------------------
+  // Fetch verification token
+  // --------------------
+
+  const [existingToken] = await db
+    .select()
+    .from(verificationTokens)
+    .where(eq(verificationTokens.token, token))
+    .limit(1);
 
   if (!existingToken) {
     return { error: "Token does not exist!" };
-  } else {
-    if (existingToken.expires) {
-      const hasExpired = new Date(existingToken.expires) < new Date();
-      if (hasExpired) {
-        return { error: "Token has expired" };
-      }
-    } else {
-      return { error: "Token expiry date is invalid" };
-    }
   }
 
-  const res = await fetch(
-    `https://pagepeddle.co.za/api/database/user/getUserByEmail?email=${existingToken.identifier.toLowerCase()}`
-  );
-  const data = await res.json();
-
-  if (data.success != true) {
-    console.error("Error:", data.error);
+  if (!existingToken.expires) {
+    return { error: "Token expiry date is invalid" };
   }
 
-  const existingUser = data.data;
+  if (new Date(existingToken.expires) < new Date()) {
+    return { error: "Token has expired" };
+  }
+
+  const email = existingToken.identifier.toLowerCase();
+
+  // --------------------
+  // Find user
+  // --------------------
+
+  const existingUser = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1)
+    .then((res) => res[0]);
 
   if (!existingUser) {
     return { error: "Email does not exist" };
   }
 
-  const updatedUser = await xata.db.nextauth_users.update(existingUser.id, {
-    emailVerified: new Date(),
-    email: existingToken.identifier?.toLowerCase(),
-  });
+  // --------------------
+  // Verify user
+  // --------------------
 
-  if (updatedUser) {
-    return { success: "Email verified" };
-  }
+  await db
+    .update(users)
+    .set({
+      emailVerified: new Date().toISOString(), // ✅ FIX
+      email,
+    })
+    .where(eq(users.id, existingUser.id));
 
-  await xata.db.nextauth_verificationTokens.delete(existingToken.id);
+  // --------------------
+  // Delete verification token
+  // --------------------
+
+  await db
+    .delete(verificationTokens)
+    .where(eq(verificationTokens.id, existingToken.id));
 
   return { success: "Email verified" };
 };

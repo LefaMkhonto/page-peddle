@@ -1,20 +1,38 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
 import gen from "@codedipper/random-code";
 import { getTransaction } from "@/src/graphql/queries/get-transaction";
 import { allocationStartDelivery } from "@/src/graphql/mutations/allocation-start-delivery";
 
-const xata = getXataClient();
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-export const createOrder = async (transactionID: string | null | undefined) => {
-  // get transaction details from tradesafe
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { eq, and } from "drizzle-orm";
 
-  const existingOrder = await xata.db.orders
-    .filter({
-      tradesafe_transaction_token: transactionID,
-    })
-    .getFirst();
+import {
+  orders,
+  users,
+  books,
+  schools,
+  wishlist,
+  friends,
+  conversations,
+  messages,
+  conversationMembers,
+} from "@/src/drizzle/db/schema";
+
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle({ client });
+
+const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+
+export const createOrder = async (transactionID: string | null | undefined) => {
+  // check for existing order (by tradesafe token)
+  const existingOrderRows = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.tradesafeTransactionToken, transactionID ?? ""))
+    .limit(1);
+  const existingOrder = existingOrderRows[0];
   if (existingOrder) {
     return { error: "Order already exists for this transaction." };
   }
@@ -33,45 +51,52 @@ export const createOrder = async (transactionID: string | null | undefined) => {
         allocations: Array<any>;
       };
     };
-    console.log("Transaction details", TransactionResults);
   } catch (error) {
     console.error("Error creating transaction:", error);
     return { error: "Error getting the transaction details" };
   }
 
-  // get the buyer and seller ids from the transaction details
   const parties = TransactionResults?.transaction?.parties ?? [];
-  const buyer = parties.find((party: any) => party.role === "BUYER");
-  const seller = parties.find((party: any) => party.role === "SELLER");
+  const buyer = parties.find((p: any) => p.role === "BUYER");
+  const seller = parties.find((p: any) => p.role === "SELLER");
 
-  console.log("Buyer and Seller details", buyer, seller);
+  const buyerTransactionId = buyer?.details?.tokenId;
+  const sellerTransactionId = seller?.details?.tokenId;
 
-  const buyerTransactionId = buyer?.details.tokenId;
-  const sellerTransactionId = seller?.details.tokenId;
+  // find users by tradesafe token
+  const buyerRows = await db
+    .select()
+    .from(users)
+    .where(eq(users.tradesafeToken, buyerTransactionId ?? ""))
+    .limit(1);
+  const userRow = buyerRows[0];
 
-  console.log("Buyer and Seller IDs", buyerTransactionId, sellerTransactionId);
+  const sellerRows = await db
+    .select()
+    .from(users)
+    .where(eq(users.tradesafeToken, sellerTransactionId ?? ""))
+    .limit(1);
+  const sellerUserRow = sellerRows[0];
 
-  const user = await xata.db.nextauth_users
-    .filter({ tradesafe_token: buyerTransactionId })
-    .getFirst();
+  const userId = userRow?.id ?? null;
+  const sellerId = sellerUserRow?.id ?? null;
 
-  const sellerUser = await xata.db.nextauth_users
-    .filter({ tradesafe_token: sellerTransactionId })
-    .getFirst();
-
-  console.log("User details", user, sellerUser);
-
-  const userId = user?.id;
-  const sellerId = sellerUser?.id;
-
-  // get the book from the database
-  const book = await xata.db.Book.filter({
-    user_id: sellerId,
-    name: TransactionResults?.transaction?.title,
-    description: TransactionResults?.transaction?.description,
-  }).getFirst();
-
-  console.log("Book details", book);
+  // get the book belonging to the seller with matching title/description
+  const bookRows = await db
+    .select()
+    .from(books)
+    .where(
+      and(
+        eq(books.userId, sellerId ?? ""),
+        eq(books.name, TransactionResults?.transaction?.title ?? ""),
+        eq(
+          books.description,
+          TransactionResults?.transaction?.description ?? ""
+        )
+      )
+    )
+    .limit(1);
+  const book = bookRows[0];
 
   if (!book) {
     throw new Error(
@@ -79,202 +104,278 @@ export const createOrder = async (transactionID: string | null | undefined) => {
     );
   }
 
-  //generate a random order number
-  let date = new Date();
+  // generate order number & cancel date
+  const date = new Date();
   date.setDate(date.getDate() + 7);
-
   const OrderNumber = gen();
-  // ensure the user didnt order their own book
-  const books = await xata.db.Book.filter({
-    user_id: userId,
-    id: book.id,
-  }).getMany();
 
-  if (books.length != 0) {
+  // ensure buyer did not order their own book
+  const buyerBookRows = await db
+    .select()
+    .from(books)
+    .where(and(eq(books.userId, userId ?? ""), eq(books.id, book.id)));
+  if (buyerBookRows.length !== 0) {
     return { submittedBooks: true };
-  } else {
-    const bookPrice = book ? book.price : 0;
-    const imageSrc = book?.picture && book.picture[0]?.url;
+  }
 
-    // get user and seller details
-    const user = userId && (await xata.db.nextauth_users.read(userId));
-    const seller = sellerId && (await xata.db.nextauth_users.read(sellerId));
-    const total = TransactionResults?.transaction?.allocations[0].value;
-    const agentFee = total && bookPrice ? total - bookPrice : 0;
+  const bookPrice = (book as any).price ?? 0;
+  const pictureField = (book as any).pictureUrls;
+  let imageSrc: string | null = null;
+  if (Array.isArray(pictureField)) {
+    imageSrc = pictureField[0] ?? null;
+  } else if (typeof pictureField === "string") {
+    // try simple split fallback (could be CSV or single url)
+    imageSrc = pictureField.includes(",")
+      ? pictureField.split(",")[0]
+      : pictureField;
+  }
 
-    if (!user || !seller || agentFee < 0) {
-      throw new Error("User or seller not found, or invalid agent fee.");
-    }
-
-    // get the school from the database
-    const schoolId = book?.school_id?.id;
-    const schoolData = schoolId ? await xata.db.Schools.read(schoolId) : null;
-
-    // create the order in the database
-    const createOrder = xata.db.orders.create({
-      user_id: userId,
-      book_id: book.id,
-      orderNumber: OrderNumber,
-      cancelDate: date,
-      tradesafe_transaction_token: transactionID,
-    });
-
-    // start the delivery for the allocation in tradesafe
-    let allocationStartDeliveryResult;
-    try {
-      allocationStartDeliveryResult = await allocationStartDelivery({
-        id: TransactionResults?.transaction?.allocations[0].id,
-      });
-      console.log("Delivery started:", allocationStartDeliveryResult);
-    } catch (error) {
-      console.error("Error starting delivery:", error);
-      return { error: "Error starting the delivery of the transaction" };
-    }
-    // send out emails to the buyer and seller
-    await fetch(`https://pagepeddle.co.za/api/emails/orderBook`, {
-      method: "POST",
-      body: JSON.stringify({
-        buyerName: user.name,
-        orderNumber: OrderNumber,
-        imagesrc: imageSrc,
-        email: user.email,
-        Isbn: book.isbn,
-        school: schoolData?.label,
-        sellerName: seller.name,
-        sellerEmail: seller.email,
-        title: book.name,
-        bookID: book.id,
-      }),
-    });
-    await fetch(`https://pagepeddle.co.za/api/emails/orderedBook`, {
-      method: "POST",
-      body: JSON.stringify({
-        buyerName: user.name, //use name of the seller
-        buyerEmail: user.email, //use email of the seller
-        imagesrc: imageSrc,
-        email: seller.email,
-        Isbn: book.isbn,
-        school: schoolData?.label,
-        merchantName: seller.name,
-        title: book.name,
-        bookID: book.id,
-      }),
-    });
-
-    const update = xata.db.Book.update(book.id, {
-      sold: true,
-    });
-
-    const wishlistItems = await xata.db.wishlist
-      .filter({
-        book: book.id,
-      })
-      .getMany();
-
-    const wishlistIDs = wishlistItems.map(
-      (wishlist: { id: string }) => wishlist.id
-    );
-    await xata.db.wishlist.delete(wishlistIDs);
-
-    //create conversation and send message to the seller
-    const friend1 = await xata.db.friends
-      .filter({
-        user1: userId,
-        user2: sellerId,
-      })
-      .getFirst();
-
-    const friend2 = await xata.db.friends
-      .filter({
-        user1: sellerId,
-        user2: userId,
-      })
-      .getFirst();
-    let conversationId: string | null = null;
-    if (friend1 && friend1.conversationId) {
-      conversationId = friend1.conversationId.id;
-    } else if (friend2 && friend2.conversationId) {
-      conversationId = friend2.conversationId.id;
-    } else {
-      conversationId = null;
-    }
-
-    const existingConversation = conversationId
-      ? await xata.db.conversations.read(conversationId)
+  // read full user and seller rows by id
+  const userFullRow =
+    userId !== null
+      ? (await db.select().from(users).where(eq(users.id, userId)).limit(1))[0]
+      : null;
+  const sellerFullRow =
+    sellerId !== null
+      ? (
+          await db.select().from(users).where(eq(users.id, sellerId)).limit(1)
+        )[0]
       : null;
 
-    if (!existingConversation) {
-      const conversationId = await xata.db.conversations.create({});
+  const total = TransactionResults?.transaction?.allocations?.[0]?.value ?? 0;
+  const agentFee = total && bookPrice ? total - bookPrice : 0;
 
-      await xata.db.friends.create({
-        user1: userId,
-        user2: sellerId,
-        conversationId: conversationId.id,
-      });
+  if (!userFullRow || !sellerFullRow || agentFee < 0) {
+    throw new Error("User or seller not found, or invalid agent fee.");
+  }
 
-      await xata.db.conversationMembers.create({
-        memberId: userId,
-        conversationId: conversationId.id,
-      });
-      await xata.db.conversationMembers.create({
-        memberId: sellerId,
-        conversationId: conversationId.id,
-      });
+  // get school if exists
+  const schoolId = (book as any).schoolId ?? null;
+  const schoolData =
+    schoolId !== null
+      ? (
+          await db
+            .select()
+            .from(schools)
+            .where(eq(schools.id, schoolId))
+            .limit(1)
+        )[0]
+      : null;
 
-      const messages = await xata.db.messages.create({
+  // create the order
+  const createdOrder = await db
+    .insert(orders)
+    .values({
+      userId: userId,
+      bookId: book.id,
+      orderNumber: OrderNumber,
+      cancelDate: date,
+      tradesafeTransactionToken: transactionID ?? "",
+    })
+    .returning()
+    .execute();
+
+  // start delivery for the allocation
+  try {
+    await allocationStartDelivery({
+      id: TransactionResults?.transaction?.allocations?.[0]?.id,
+    });
+  } catch (error) {
+    console.error("Error starting delivery:", error);
+    return { error: "Error starting the delivery of the transaction" };
+  }
+
+  // send emails (unchanged)
+  await fetch(`https://pagepeddle.co.za/api/emails/orderBook`, {
+    method: "POST",
+    body: JSON.stringify({
+      buyerName: userFullRow.name,
+      orderNumber: OrderNumber,
+      imagesrc: imageSrc,
+      email: userFullRow.email,
+      Isbn: (book as any).isbn,
+      school: schoolData?.label,
+      sellerName: sellerFullRow.name,
+      sellerEmail: sellerFullRow.email,
+      title: book.name,
+      bookID: book.id,
+    }),
+  });
+
+  await fetch(`https://pagepeddle.co.za/api/emails/orderedBook`, {
+    method: "POST",
+    body: JSON.stringify({
+      buyerName: userFullRow.name,
+      buyerEmail: userFullRow.email,
+      imagesrc: imageSrc,
+      email: sellerFullRow.email,
+      Isbn: (book as any).isbn,
+      school: schoolData?.label,
+      merchantName: sellerFullRow.name,
+      title: book.name,
+      bookID: book.id,
+    }),
+  });
+
+  // mark book sold
+  await db
+    .update(books)
+    .set({ sold: true })
+    .where(eq(books.id, book.id))
+    .execute();
+
+  // remove wishlist items for this book
+  const wishlistItems = await db
+    .select()
+    .from(wishlist)
+    .where(eq(wishlist.bookId, book.id));
+  const wishlistIDs = wishlistItems.map((w: any) => w.id);
+  if (wishlistIDs.length > 0) {
+    await Promise.all(
+      wishlistIDs.map((id: string) =>
+        db.delete(wishlist).where(eq(wishlist.id, id)).execute()
+      )
+    );
+  }
+
+  // create conversation / friend relations / initial message
+  const friend1Rows = await db
+    .select()
+    .from(friends)
+    .where(
+      and(
+        eq(friends.user1Id, userId ?? ""),
+        eq(friends.user2Id, sellerId ?? "")
+      )
+    )
+    .limit(1);
+  const friend1 = friend1Rows[0];
+
+  const friend2Rows = await db
+    .select()
+    .from(friends)
+    .where(
+      and(
+        eq(friends.user1Id, sellerId ?? ""),
+        eq(friends.user2Id, userId ?? "")
+      )
+    )
+    .limit(1);
+  const friend2 = friend2Rows[0];
+
+  let conversationId: string | null = null;
+  if (friend1 && (friend1 as any).conversationId) {
+    conversationId = (friend1 as any).conversationId;
+  } else if (friend2 && (friend2 as any).conversationId) {
+    conversationId = (friend2 as any).conversationId;
+  } else {
+    conversationId = null;
+  }
+
+  const existingConversation =
+    conversationId !== null
+      ? (
+          await db
+            .select()
+            .from(conversations)
+            .where(eq(conversations.id, conversationId))
+            .limit(1)
+        )[0]
+      : null;
+
+  const initialMessage = "Hey I have just ordered your book";
+
+  if (!existingConversation) {
+    const createdConversation = await db
+      .insert(conversations)
+      .values({})
+      .returning()
+      .execute();
+
+    const convId = (createdConversation?.[0] ?? createdConversation[0])?.id;
+
+    await db
+      .insert(friends)
+      .values({
+        user1Id: userId,
+        user2Id: sellerId,
+        conversationId: convId,
+      })
+      .execute();
+
+    await db
+      .insert(conversationMembers)
+      .values({ memberId: userId, conversationId: convId })
+      .execute();
+    await db
+      .insert(conversationMembers)
+      .values({ memberId: sellerId, conversationId: convId })
+      .execute();
+
+    const createdMessage = await db
+      .insert(messages)
+      .values({
         type: "text",
-        content: ["Hey I have just ordered your book"], // add title of book here
-        image: null,
+        content: initialMessage,
+        imageUrl: null,
         senderId: userId,
-        conversationId: conversationId.id,
-      });
+        conversationId: convId,
+      })
+      .returning()
+      .execute();
 
-      await xata.db.conversations.update(conversationId.id, {
-        lastMessageId: messages.id,
-        bookId: book.id,
-      });
-      await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: seller.email,
-          firstName: seller.name,
-          senderFirstName: user.name,
-          message: "Hey I have just ordered your book",
-          type: "text",
-        }),
-      });
-    } else if (existingConversation) {
-      const messages = await xata.db.messages.create({
+    const messageId = (createdMessage?.[0] ?? createdMessage[0])?.id;
+
+    await db
+      .update(conversations)
+      .set({ lastMessageId: messageId, bookId: book.id })
+      .where(eq(conversations.id, convId))
+      .execute();
+
+    await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: sellerFullRow.email,
+        firstName: sellerFullRow.name,
+        senderFirstName: userFullRow.name,
+        message: initialMessage,
         type: "text",
-        content: ["Hey I have just ordered your book"], // add title of book here
-        image: null,
+      }),
+    });
+  } else {
+    const createdMessage = await db
+      .insert(messages)
+      .values({
+        type: "text",
+        content: initialMessage,
+        imageUrl: null,
         senderId: userId,
         conversationId: existingConversation.id,
-      });
+      })
+      .returning()
+      .execute();
 
-      await xata.db.conversations.update(existingConversation.id, {
-        lastMessageId: messages.id,
-        bookId: book.id,
-      });
+    const messageId = (createdMessage?.[0] ?? createdMessage[0])?.id;
 
-      await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: seller.email,
-          firstName: seller.name,
-          senderFirstName: user.name,
-          message: "Hey I have just ordered your book",
-          type: "text",
-        }),
-      });
-    }
-    // Create the transaction for the tradesafe application upon the completion of the transaction.
+    await db
+      .update(conversations)
+      .set({ lastMessageId: messageId, bookId: book.id })
+      .where(eq(conversations.id, existingConversation.id))
+      .execute();
 
-    return {
-      success: true,
-      // returns the payment link to get the client side and the person can pay
-    };
+    await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: sellerFullRow.email,
+        firstName: sellerFullRow.name,
+        senderFirstName: userFullRow.name,
+        message: initialMessage,
+        type: "text",
+      }),
+    });
   }
+
+  return { success: true };
 };
