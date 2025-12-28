@@ -63,7 +63,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
     notFound();
   }
 
-  const schoolid = record?.school_id;
+  const schoolid = record?.schoolId;
   const schoolRes = await fetch(
     `${baseUrl}/api/database/school/getSchoolById?schoolId=${schoolid}`
   );

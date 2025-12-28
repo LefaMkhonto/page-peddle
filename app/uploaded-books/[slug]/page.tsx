@@ -73,7 +73,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   }
   const order = orderData.data;
 
-  const userid = order?.user_id.id;
+  const userid = order?.userId;
 
   const buyerRes = await fetch(
     `${baseUrl}/api/database/user/getUserById?userId=${userid}`
@@ -84,7 +84,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   }
   const buyer = buyerData.data;
 
-  const schoolid = record?.school_id;
+  const schoolid = record?.schoolId;
   const schoolRes = await fetch(
     `${baseUrl}/api/database/school/getSchoolById?schoolId=${schoolid}`
   );
