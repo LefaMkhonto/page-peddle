@@ -17,13 +17,13 @@ function createCard(record: any) {
       title={record.name}
       condition={record.condition}
       school={record.school}
-      url={record.picture[0].url}
+      url={record.pictureUrls}
     />
   );
 }
 
 interface BoughtBooksInfoProps {
-  email: string | null | undefined;
+  userID: string | null | undefined;
 }
 
 export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
@@ -37,17 +37,8 @@ export default function BoughtBooksInfo(props: BoughtBooksInfoProps) {
 
   async function fetchData() {
     try {
-      const userRes = await fetch(
-        `/api/database/user/getUserByEmail?email=${props.email}`
-      );
-      const userData = await userRes.json();
-      if (userData.success != true) {
-        console.error("Error:", userData.error);
-      }
-      const dbUser = userData.data;
-
       const orderRes = await fetch(
-        `/api/database/orders/getOrdersByUserId?userId=${dbUser?.id}`
+        `/api/database/orders/getOrdersByUserId?userId=${props.userID}`
       );
       const orderData = await orderRes.json();
       if (orderData.success != true) {

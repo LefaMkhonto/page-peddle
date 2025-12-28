@@ -4,11 +4,22 @@ import * as z from "zod";
 import bcrypt from "bcryptjs";
 import { signinSchema } from "@/validation/signin";
 import { generateVerificationToken } from "@/lib/tokens";
-import { getXataClient } from "@/src/xata";
 import { createToken } from "@/src/graphql/mutations/create-client-token";
-const xata = getXataClient();
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+import { users, verificationTokens } from "@/src/drizzle/db/schema";
+import { eq } from "drizzle-orm";
+
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+
+// --------------------
+// Database Client
+// --------------------
+
+// Supabase transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
+
 export const signin = async (values: z.infer<typeof signinSchema>) => {
   const validatedFields = signinSchema.safeParse(values);
 
@@ -17,55 +28,68 @@ export const signin = async (values: z.infer<typeof signinSchema>) => {
   }
 
   const { Email, Password, Name, Surname } = validatedFields.data;
+
+  // --------------------
+  // Check existing user
+  // --------------------
+  const [existingUser] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, Email.toLowerCase()));
+
+  if (existingUser) {
+    return { error: "Email already in use!" };
+  }
+
+  // --------------------
+  // Hash password
+  // --------------------
   const hashedPassword = await bcrypt.hash(Password, 10);
 
-  const existingUsers = await xata.db.nextauth_users
-    .filter({
-      email: Email.toLowerCase(),
-    })
-    .getFirst();
+  // --------------------
+  // Create TradeSafe token
+  // --------------------
+  const createdToken = (await createToken({
+    givenName: Name,
+    familyName: Surname,
+    email: Email.toLowerCase(),
+  })) as { tokenCreate: { id: string } };
 
-  if (existingUsers) {
-    return { error: "Email already in use!" };
-  } else {
-    // create trade safe token for the user to login
-    const createdToken = (await createToken({
-      givenName: Name,
-      familyName: Surname,
-      email: Email.toLowerCase(),
-    })) as { tokenCreate: { id: string } };
+  const tradeSafeToken = createdToken.tokenCreate.id;
 
-    const tradesafeToken = createdToken.tokenCreate.id;
-
-    const createUser = await xata.db.nextauth_users.create({
+  // --------------------
+  // Create user
+  // --------------------
+  const [createdUser] = await db
+    .insert(users)
+    .values({
       email: Email.toLowerCase(),
       password: hashedPassword,
       name: Name,
       surname: Surname,
-      first_time: true,
-      tradesafe_token: tradesafeToken,
-    });
+      firstTime: true,
+      tradesafeToken: tradeSafeToken,
+    })
+    .returning();
 
-    const response = await fetch(
-      `https://pagepeddle.co.za/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`
-    );
-    const info = await response.json();
+  // --------------------
+  // Generate verification token
+  // --------------------
+  const verificationToken = await generateVerificationToken(
+    Email.toLowerCase()
+  );
 
-    if (info.success != true) {
-      console.error("Error:", info.error);
-    }
+  // --------------------
+  // Send verification email
+  // --------------------
+  await fetch(`https://pagepeddle.co.za/api/emails/sendVerificationEmail`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      token: verificationToken.token,
+      email: Email.toLowerCase(),
+    }),
+  });
 
-    const verificationToken = info.data.token;
-
-    await fetch(`https://pagepeddle.co.za/api/emails/sendVerificationEmail`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        token: verificationToken,
-        email: Email.toLowerCase(),
-      }),
-    });
-
-    return { success: "Confirmation email sent" };
-  }
+  return { success: "Confirmation email sent" };
 };

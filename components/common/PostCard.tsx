@@ -59,7 +59,7 @@ export function PostCard(props: PostCardProps) {
     }
     const wishlist = wishlistEntryData.data;
 
-    if (wishlist != null && props.userID != null) {
+    if (wishlist != undefined && props.userID != null) {
       setFill(false);
       const removeRes = await fetch(
         `/api/database/wishlist/deleteWishlistItem?wishlistId=${wishlist.id}`
@@ -69,7 +69,7 @@ export function PostCard(props: PostCardProps) {
         console.error("Error:", removeData.error);
       }
       const remove = removeData.success;
-    } else if (wishlist === null && props.userID != null) {
+    } else if (wishlist === undefined && props.userID != null) {
       setFill(true);
       const createWishlistItemRes = await fetch(
         `/api/database/wishlist/createWishlistItem?bookId=${props.bookID}&wishlister=${props.userID}`
@@ -83,6 +83,7 @@ export function PostCard(props: PostCardProps) {
       router.push("/login");
     }
   }
+
   return (
     <div className="flex flex-col p-4 ring-1 ring-black max-w-[300px] rounded-md gap-y-2">
       <div className=" flex flex-col justify-items-center items-center">
@@ -116,7 +117,7 @@ export function PostCard(props: PostCardProps) {
         className="bg-green-600 hover:bg-green-400 justify-items-start"
         onClick={handleClick}
       >
-        <p className="text-base font-black">R{props.price}.00</p>
+        <p className="text-base font-black">R{props.price}</p>
       </Button>
     </div>
   );

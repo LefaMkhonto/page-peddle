@@ -14,7 +14,6 @@ const query = gql`
 
 export async function getOrganisationTokens() {
   const client = await getTradeSafeClient();
-  console.log("TradeSafe Client initialized for getClientTokens", client);
   const data = await client.request(query);
   return data;
 }

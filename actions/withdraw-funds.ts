@@ -1,9 +1,6 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
 import { tokenAccountWithdraw } from "@/src/graphql/mutations/token-account-withdraw";
-
-const xata = getXataClient();
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const withdrawFunds = async (id: string, balance: number | null) => {

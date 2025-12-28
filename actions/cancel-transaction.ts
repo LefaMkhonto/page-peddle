@@ -1,10 +1,11 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
-import { useRouter } from "next/navigation";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { eq } from "drizzle-orm";
+import { orders, books } from "@/src/drizzle/db/schema"; // adjust path / names to match your schema.ts exports
 import { cancelTransaction } from "@/src/graphql/mutations/cancel-or-refund-transaction";
-const xata = getXataClient();
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+import postgres from "postgres";
+
 export const cancelTransactionBook = async (
   orderNumber: string | null | undefined,
   sellerEmail: string | null | undefined,
@@ -18,17 +19,25 @@ export const cancelTransactionBook = async (
   school: string | null | undefined,
   name: string | null | undefined
 ) => {
-  const order = orderId ? await xata.db.orders.read(orderId) : null;
-  let cancelTransactionResult;
+  // Disable prepare because Supabase uses transaction pooling
+  const client = postgres(process.env.DATABASE_URL!, {
+    prepare: false,
+  });
+
+  const db = drizzle({ client });
+
+  const order = orderId
+    ? ((await db.select().from(orders).where(eq(orders.id, orderId))).at(0) ??
+      null)
+    : null;
+
   try {
-    cancelTransactionResult = (await cancelTransaction({
-      id: order?.tradesafe_transaction_token,
+    await cancelTransaction({
+      id: order?.tradesafeTransactionToken,
       comment: "Order canceled by buyer",
-    })) as {
-      cancelTransaction: { id: string };
-    };
+    });
   } catch (error) {
-    console.error("Error creating transaction:", error);
+    console.error("Error canceling transaction:", error);
     return { error: true };
   }
 
@@ -57,13 +66,15 @@ export const cancelTransactionBook = async (
     }),
   });
 
-  if (postId != undefined) {
-    const update = await xata.db.Book.update(postId, {
-      sold: false,
-    });
+  if (postId) {
+    await db
+      .update(books)
+      .set({ sold: false })
+      .where(eq((books as any).id, postId)); // cast if necessary to satisfy TS depending on your schema typings
   }
-  if (orderId != undefined) {
-    const deleteOrder = await xata.db.orders.delete(orderId);
+
+  if (orderId) {
+    await db.delete(orders).where(eq(orders.id, orderId));
   }
 
   return {

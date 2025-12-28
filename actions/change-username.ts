@@ -1,21 +1,28 @@
 "use server";
 
-import * as z from "zod";
-import { loginSchema } from "@/validation/login";
-import { generateVerificationToken } from "@/lib/tokens";
-import { getXataClient } from "@/src/xata";
-import bcrypt from "bcryptjs";
-import { changeUserNameSchema } from "@/validation/changeUsername";
-const xata = getXataClient();
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { eq } from "drizzle-orm";
+import { users } from "@/src/drizzle/db/schema";
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle({ client });
 
 export const changeUserName = async (
   Name: string,
   Surname: string,
   id: string
 ) => {
-  const update = await xata.db.nextauth_users.update(id, {
-    name: Name,
-    surname: Surname,
-  });
-  return { success: true };
+  try {
+    await db
+      .update(users)
+      .set({ name: Name, surname: Surname })
+      .where(eq(users.id, id))
+      .execute();
+
+    return { success: true };
+  } catch (error) {
+    return { error: true };
+  }
 };

@@ -1,16 +1,19 @@
 "use server";
 
 import * as z from "zod";
-import bcrypt from "bcryptjs";
-import { signinSchema } from "@/validation/signin";
-import { generateVerificationToken } from "@/lib/tokens";
-import { getXataClient } from "@/src/xata";
-import { createToken } from "@/src/graphql/mutations/create-client-token";
 import { bookNotFoundSchema } from "@/validation/bookNotFound";
-const xata = getXataClient();
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 
-const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-export const bookNotFound = async (
+import { bookNotFound } from "@/src/drizzle/db/schema";
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, {
+  prepare: false,
+});
+
+const db = drizzle({ client });
+export const bookNotFoundHere = async (
   values: z.infer<typeof bookNotFoundSchema>,
   userEmail: string
 ) => {
@@ -23,11 +26,15 @@ export const bookNotFound = async (
   const { Isbn, Title } = validatedFields.data;
 
   try {
-    const uploadBook = await xata.db.book_not_found.create({
-      isbn: Number(Isbn),
-      title: Title,
-      userEmail: userEmail,
-    });
+    await db
+      .insert(bookNotFound)
+      .values({
+        isbn: Number(Isbn),
+        title: Title,
+        userEmail: userEmail,
+      })
+      .execute();
+
     await fetch("https://pagepeddle.co.za/api/emails/bookNotFound", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -38,6 +45,7 @@ export const bookNotFound = async (
         email: "notifications@pagepeddle.co.za",
       }),
     });
+
     return { success: true };
   } catch (error) {
     return { error: true };

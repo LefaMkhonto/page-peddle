@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
+import { orders, books } from "@/src/drizzle/db/schema";
+import { eq } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
 
-const xata = getXataClient();
+// --------------------
+// Database Client
+// --------------------
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 export async function GET(request: Request) {
   try {
@@ -15,25 +22,34 @@ export async function GET(request: Request) {
       );
     }
 
-    const data = await xata.db.orders // gets the books the user bought or ordered
-      .filter({
-        user_id: userId,
-      })
-      .getMany();
+    // --------------------
+    // 1. Get all orders for the user
+    // --------------------
+    const userOrders = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.userId, userId));
 
-    const books = await Promise.all(
-      data.map(async (order) => {
-        const book = order.book_id
-          ? await xata.db.Book.read(order.book_id.id)
-          : null;
-        return {
-          ...book,
-        };
-      })
-    );
-    const validBooks = books.filter((book) => book !== null);
+    // --------------------
+    // 2. Fetch the books sequentially to avoid overloading
+    // --------------------
+    const userBooks = [];
+    for (const order of userOrders) {
+      if (order.bookId) {
+        const book = await db
+          .select()
+          .from(books)
+          .where(eq(books.id, order.bookId))
+          .limit(1)
+          .then((res) => res[0]);
 
-    return NextResponse.json({ success: true, data: validBooks });
+        if (book) {
+          userBooks.push(book);
+        }
+      }
+    }
+
+    return NextResponse.json({ success: true, data: userBooks });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },

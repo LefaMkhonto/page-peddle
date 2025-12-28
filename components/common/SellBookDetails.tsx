@@ -168,6 +168,8 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
         changePrice(values.Price, props.postId).then(async (data) => {
           if (data.success === true) {
             window.location.reload();
+          } else {
+            console.error("Error changing price");
           }
         });
       });

@@ -1,9 +1,22 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
+import {
+  conversationMembers,
+  conversations,
+  messages,
+  users,
+} from "@/src/drizzle/db/schema";
+import { eq } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
 
-const xata = getXataClient();
+// --------------------
+// Database Client
+// --------------------
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
-const getMessageContent = (type: string, content: string) => {
+// Helper function for message content
+const getMessageContent = (type: string | null, content: string | null) => {
   switch (type) {
     case "text":
       return content;
@@ -24,95 +37,98 @@ export async function GET(request: Request) {
       );
     }
 
-    const conversationMembers = await xata.db.conversationMembers
-      .filter({
-        memberId: memberId,
-      })
-      .getAll();
+    // --------------------
+    // 1. Get all memberships for the member
+    // --------------------
+    const memberships = await db
+      .select()
+      .from(conversationMembers)
+      .where(eq(conversationMembers.memberId, memberId));
 
-    const conversations = await Promise.all(
-      conversationMembers?.map(async (membership: any) => {
-        const conversation = await xata.db.conversations.read(
-          membership.conversationId?.id
-        );
+    const conversationsWithDetails = [];
 
-        if (!conversation) {
-          console.error("conversation could not be found");
-        }
+    // --------------------
+    // 2. Loop through memberships sequentially
+    // --------------------
+    for (const membership of memberships) {
+      const conversationId = membership.conversationId;
+      if (!conversationId) continue;
 
-        return conversation;
-      })
-    );
+      // Fetch conversation
+      const conversation = await db
+        .select()
+        .from(conversations)
+        .where(eq(conversations.id, conversationId))
+        .limit(1)
+        .then((res) => res[0]);
 
-    const conversationWithDetails = await Promise.all(
-      conversations?.map(async (conversation: any, index: any) => {
-        const allConversationMemberships = await xata.db.conversationMembers
-          .filter({
-            conversationId: conversation?.id,
-          })
-          .getAll();
+      if (!conversation) continue;
 
-        const otherMembership = allConversationMemberships.filter(
-          (membership) => membership?.memberId?.id !== memberId
-        )[0];
+      // Get all members of the conversation
+      const allMemberships = await db
+        .select()
+        .from(conversationMembers)
+        .where(eq(conversationMembers.conversationId, conversationId));
 
-        if (!otherMembership || !otherMembership.memberId?.id) {
-          console.error("Other membership or member ID not found.");
-          return null;
-        }
+      // Find the other member
+      const otherMembership = allMemberships.find(
+        (m) => m.memberId !== memberId && m.memberId !== null
+      );
+      let otherMember = null;
+      if (otherMembership?.memberId) {
+        // Fetch the other member's user details only if not null
+        otherMember = await db
+          .select()
+          .from(users)
+          .where(eq(users.id, otherMembership.memberId))
+          .limit(1)
+          .then((res) => res[0]);
+      }
 
-        // Ensure the ID is valid before making the read call
-        const otherMember = await xata.db.nextauth_users.read(
-          otherMembership.memberId.id
-        );
+      // Fetch last message
+      let lastMessageContent = null;
+      let lastMessageSender = null;
 
-        if (!conversation?.lastMessageId?.id) {
-          console.error("No lastMessageId found in the conversation");
-          return null; // Handle missing lastMessageId
-        }
+      if (conversation.lastMessageId) {
+        const lastMessage = await db
+          .select()
+          .from(messages)
+          .where(eq(messages.id, conversation.lastMessageId))
+          .limit(1)
+          .then((res) => res[0]);
 
-        const lastMessageId = conversation.lastMessageId.id;
-
-        // Ensure lastMessageId is a string
-        if (typeof lastMessageId !== "string") {
-          console.error("Invalid lastMessageId");
-          return null;
-        }
-
-        const message = await xata.db.messages.read(lastMessageId);
-        if (!message || message === undefined) {
-          console.error("Message could not be found");
-          return null; // Handle missing message
-        }
-
-        // Ensure lastMessageId is a string
-        if (typeof message?.senderId?.id !== "string") {
-          console.error("Invalid lastMessageId");
-          return null;
-        }
-
-        const sender = await xata.db.nextauth_users.read(message?.senderId?.id);
-        if (message.type != undefined) {
-          const content = getMessageContent(
-            message.type,
-            message.content as unknown as string
+        if (lastMessage) {
+          lastMessageContent = getMessageContent(
+            lastMessage.type,
+            lastMessage.content
           );
-        }
 
-        return {
-          ...conversation,
-          otherMember: otherMember,
-          lastMessageContent: message.content,
-          lastMessageSender: sender?.name,
-        };
-      })
-    );
+          if (lastMessage.senderId) {
+            const sender = await db
+              .select()
+              .from(users)
+              .where(eq(users.id, lastMessage.senderId))
+              .limit(1)
+              .then((res) => res[0]);
+            lastMessageSender = sender?.name || null;
+          }
+        }
+      }
+
+      conversationsWithDetails.push({
+        ...conversation,
+        otherMember,
+        lastMessageContent,
+        lastMessageSender,
+      });
+    }
 
     return NextResponse.json({
       success: true,
-      data: { conversationMembers, conversations, conversationWithDetails },
+      data: conversationsWithDetails,
     });
   } catch (error: any) {
+    console.error("Error fetching conversations:", error.message);
     return NextResponse.json(
       { success: false, error: error.message },
       { status: 500 }

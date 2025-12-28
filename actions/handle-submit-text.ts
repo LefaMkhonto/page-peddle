@@ -1,13 +1,21 @@
 "use server";
 
 import * as z from "zod";
-import { uploadBookSchema } from "@/validation/uploadBooks";
-import { getStatus, getBook } from "@/data/book";
-import { getXataClient } from "@/src/xata";
-import { useState } from "react";
-import { XataFile } from "@xata.io/client";
 import { textMessageSchema } from "@/validation/chatInput";
-const xata = getXataClient();
+
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { eq } from "drizzle-orm";
+
+import { messages, conversations } from "@/src/drizzle/db/schema";
+
+// --------------------
+// Database Clients
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle({ client });
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://pagepeddle.co.za";
 
@@ -25,19 +33,48 @@ export const submitText = async (
     return { error: "Invalid fields!" };
   }
 
+  if (!senderId) {
+    return { error: "Sender not authenticated" };
+  }
+
   const { Content } = validatedFields.data;
 
   try {
-    const message = await xata.db.messages.create({
-      senderId: senderId,
-      conversationId: conversationId,
-      type: "text",
-      content: [Content],
-    });
+    // --------------------
+    // Create message
+    // --------------------
 
-    await xata.db.conversations.update(conversationId, {
-      lastMessageId: message.id,
-    });
+    const createdMessage = await db
+      .insert(messages)
+      .values({
+        senderId,
+        conversationId,
+        type: "text",
+        content: Content,
+        imageUrl: null,
+      })
+      .returning()
+      .execute();
+
+    const messageId = (createdMessage?.[0] ?? createdMessage[0])?.id ?? null;
+
+    if (!messageId) {
+      throw new Error("Failed to create message");
+    }
+
+    // --------------------
+    // Update conversation
+    // --------------------
+
+    await db
+      .update(conversations)
+      .set({ lastMessageId: messageId })
+      .where(eq(conversations.id, conversationId))
+      .execute();
+
+    // --------------------
+    // Send notification email
+    // --------------------
 
     const sendEmail = await fetch(
       `https://pagepeddle.co.za/api/emails/chatEmail`,
@@ -48,13 +85,13 @@ export const submitText = async (
           email: recieverEmail,
           firstName: recieverFirstName,
           senderFirstName: senderFirstName,
-          message: values.Content,
+          message: Content,
           type: "text",
         }),
       }
     );
 
-    // ✅ Safely parse JSON only if response has body
+    // Safely parse JSON only if response has body
     let messageData: any = {};
     try {
       messageData = await sendEmail.json();
@@ -63,11 +100,13 @@ export const submitText = async (
       return { error: "Invalid response from email API" };
     }
 
-    if (!messageData.success) throw new Error(messageData.error);
+    if (!messageData.success) {
+      throw new Error(messageData.error);
+    }
 
     return { success: true };
   } catch (error) {
-    console.error("error sending message", error);
+    console.error("Error sending text message:", error);
     return { error: "Error sending message" };
   }
 };

@@ -1,8 +1,17 @@
 "use server";
 
-import { getXataClient } from "@/src/xata";
 import { cancelTransaction } from "@/src/graphql/mutations/cancel-or-refund-transaction";
-const xata = getXataClient();
+import { books, orders } from "@/src/drizzle/db/schema";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, {
+  prepare: false,
+});
+
+const db = drizzle({ client });
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const cancelRemoveBook = async (
@@ -22,7 +31,7 @@ export const cancelRemoveBook = async (
 ) => {
   if (status === false && delivered === false) {
     if (postId != undefined) {
-      const remove = await xata.db.Book.delete(postId);
+      await db.delete(books).where(eq(books.id, postId));
     }
     await fetch(`https://pagepeddle.co.za/api/emails/removeBook`, {
       method: "POST",
@@ -36,11 +45,21 @@ export const cancelRemoveBook = async (
       }),
     });
   } else if (status === true && delivered === false) {
-    const order = orderId ? await xata.db.orders.read(orderId) : null;
+    const order =
+      orderId != null
+        ? ((
+            await db
+              .select()
+              .from(orders)
+              .where(eq(orders.id, orderId))
+              .limit(1)
+          )[0] ?? null)
+        : null;
+
     let cancelTransactionResult;
     try {
       cancelTransactionResult = (await cancelTransaction({
-        id: order?.tradesafe_transaction_token,
+        id: order?.tradesafeTransactionToken,
         comment: "Order canceled by seller",
       })) as {
         cancelTransaction: { id: string };
@@ -49,8 +68,8 @@ export const cancelRemoveBook = async (
       console.error("Error creating transaction:", error);
       return { error: true };
     }
+
     await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionBuyer`, {
-      //update to right email
       method: "POST",
       body: JSON.stringify({
         buyerName: userName,
@@ -64,7 +83,6 @@ export const cancelRemoveBook = async (
     });
 
     await fetch(`https://pagepeddle.co.za/api/emails/cancelTransactionSeller`, {
-      //update to right email
       method: "POST",
       body: JSON.stringify({
         sellerName: sellerName,
@@ -75,13 +93,12 @@ export const cancelRemoveBook = async (
         title: name,
       }),
     });
+
     if (postId != undefined) {
-      const update = await xata.db.Book.update(postId, {
-        sold: false,
-      });
+      await db.update(books).set({ sold: false }).where(eq(books.id, postId));
     }
     if (orderId != undefined) {
-      const deleteOrder = await xata.db.orders.delete(orderId);
+      await db.delete(orders).where(eq(orders.id, orderId));
     }
   }
   return {

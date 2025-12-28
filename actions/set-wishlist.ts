@@ -1,6 +1,17 @@
-import { getXataClient } from "@/src/xata";
-import { Filter } from "lucide-react";
-const xata = getXataClient();
+"use server";
+
+import { wishlist } from "@/src/drizzle/db/schema";
+import { eq, and } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+
+// --------------------
+// Database Client
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 export const setWishlist = async (
   wishlistId: string,
@@ -8,25 +19,37 @@ export const setWishlist = async (
   wishlister: string
 ) => {
   try {
-    const wishlist = await xata.db.wishlist
-      .filter({
-        book: bookId,
-        wishlister: wishlister,
-      })
-      .getFirst();
+    // --------------------
+    // Check existing wishlist entry
+    // --------------------
+    const [existingWishlist] = await db
+      .select()
+      .from(wishlist)
+      .where(
+        and(eq(wishlist.bookId, bookId), eq(wishlist.wishlisterId, wishlister))
+      )
+      .limit(1);
 
-    if (wishlist != null) {
-      const remove = await xata.db.wishlist.delete(wishlistId);
+    // --------------------
+    // Remove from wishlist
+    // --------------------
+    if (existingWishlist) {
+      await db.delete(wishlist).where(eq(wishlist.id, existingWishlist.id));
+
       return { fill: false };
-    } else {
-      const add = await xata.db.wishlist.create({
-        book: bookId,
-        wishlister: wishlister,
-      });
-      return { fill: true };
     }
+
+    // --------------------
+    // Add to wishlist
+    // --------------------
+    await db.insert(wishlist).values({
+      bookId,
+      wishlisterId: wishlister,
+    });
+
+    return { fill: true };
   } catch (error) {
-    console.error("Error deleting account:", error);
-    return { error: "An error occurred while deleting the account" };
+    console.error("Error toggling wishlist:", error);
+    return { error: "An error occurred while updating the wishlist" };
   }
 };

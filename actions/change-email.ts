@@ -3,8 +3,14 @@
 import * as z from "zod";
 import { changeEmailsSchema } from "@/validation/emailChange";
 import { generateVerificationToken } from "@/lib/tokens";
-import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { users } from "@/src/drizzle/db/schema";
+import { eq } from "drizzle-orm";
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle({ client });
 
 export const changeEmail = async (
   values: z.infer<typeof changeEmailsSchema>,
@@ -20,24 +26,33 @@ export const changeEmail = async (
 
   const { Email } = validatedFields.data;
 
-  const currentUser = await xata.db.nextauth_users
-    .filter({ email: currentUserEmail.toLowerCase() })
-    .getFirst();
+  // find current user
+  const currentRows = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, currentUserEmail.toLowerCase()))
+    .limit(1);
+  const currentUser = currentRows[0];
 
   if (currentUser && currentUser.id) {
-    const existingUser = await xata.db.nextauth_users
-      .filter({
-        email: Email.toLowerCase(),
-      })
-      .getFirst();
+    // check existing user with new email
+    const existingRows = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, Email.toLowerCase()))
+      .limit(1);
+    const existingUser = existingRows[0];
 
     if (existingUser) {
       return { error: "Email already in use!" };
     }
 
-    await xata.db.nextauth_users.update(currentUser.id, {
-      email: Email.toLowerCase(),
-    });
+    // update email
+    await db
+      .update(users)
+      .set({ email: Email.toLowerCase() })
+      .where(eq(users.id, currentUser.id))
+      .execute();
 
     const response = await fetch(
       `https://pagepeddle.co.za/api/database/tokens/generateVerificationToken?email=${Email.toLowerCase()}`

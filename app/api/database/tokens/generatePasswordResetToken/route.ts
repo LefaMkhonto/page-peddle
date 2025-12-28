@@ -1,10 +1,21 @@
 import { NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
-import { getXataClient } from "@/src/xata";
+import { passwordResetTokens } from "@/src/drizzle/db/schema";
+import { eq, and } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+
+// --------------------
+// Database Client
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 export async function GET(request: Request) {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const xata = getXataClient();
+
   try {
     const { searchParams } = new URL(request.url);
     const email = searchParams.get("email");
@@ -31,14 +42,19 @@ export async function GET(request: Request) {
     const existingToken = info.data;
 
     if (existingToken) {
-      await xata.db.PasswordResetToken.delete(existingToken.id);
+      await db
+        .delete(passwordResetTokens)
+        .where(eq(passwordResetTokens.id, existingToken.id));
     }
 
-    const resetToken = await xata.db.PasswordResetToken.create({
-      email: email,
-      token: token,
-      expires: expires,
-    });
+    const resetToken = await db
+      .insert(passwordResetTokens)
+      .values({
+        email: email,
+        token: token,
+        expires: expires.toISOString(),
+      })
+      .execute();
 
     return NextResponse.json({ success: true, data: resetToken });
   } catch (error: any) {

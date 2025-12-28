@@ -1,13 +1,27 @@
 "use server";
 
-import * as z from "zod";
-import { uploadBookSchema } from "@/validation/uploadBooks";
-import { getStatus, getBook } from "@/data/book";
-import { getXataClient } from "@/src/xata";
-import { useState } from "react";
-import { XataFile } from "@xata.io/client";
-import { imageMessageSchema, textMessageSchema } from "@/validation/chatInput";
-const xata = getXataClient();
+import { imageMessageSchema } from "@/validation/chatInput";
+
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { eq } from "drizzle-orm";
+
+import { messages, conversations } from "@/src/drizzle/db/schema";
+import { createClient } from "@supabase/supabase-js";
+
+// --------------------
+// Database Clients
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle({ client });
+
+// Supabase Storage client
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY!
+);
 
 export const submitImage = async (
   senderId: string | undefined,
@@ -15,29 +29,74 @@ export const submitImage = async (
   recieverEmail: string,
   recieverFirstName: string,
   senderFirstName: string,
-  picture: string
+  picture: string // base64
 ) => {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
   try {
-    const message = await xata.db.messages.create({
-      senderId: senderId,
-      conversationId: conversationId,
-      type: "image",
-      image: XataFile.fromBase64(picture),
-    });
+    if (!senderId) {
+      throw new Error("Sender ID is required");
+    }
 
-    await xata.db.conversations
-      .update(conversationId, {
-        lastMessageId: message.id,
-      })
-      //   .then(() => {
-      //     imageForm.reset();
-      //     setIsDialogOpen(false);
-      //   })
-      .catch((error) => {
-        console.error(error, "Unexpected error occured");
+    // --------------------
+    // Upload image to Supabase Storage
+    // --------------------
+
+    const buffer = Buffer.from(picture, "base64");
+    const fileName = `messages/${conversationId}/${Date.now()}.jpg`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("pictures")
+      .upload(fileName, buffer, {
+        contentType: "image/jpeg",
+        upsert: false,
       });
+
+    if (uploadError) {
+      console.error("Image upload failed:", uploadError);
+      return { error: "Failed to upload image" };
+    }
+
+    const { data } = supabase.storage.from("pictures").getPublicUrl(fileName);
+
+    const imageUrl = data.publicUrl;
+
+    // --------------------
+    // Create message
+    // --------------------
+
+    const createdMessage = await db
+      .insert(messages)
+      .values({
+        senderId,
+        conversationId,
+        type: "image",
+        content: null,
+        imageUrl,
+      })
+      .returning()
+      .execute();
+
+    const messageId = (createdMessage?.[0] ?? createdMessage[0])?.id ?? null;
+
+    if (!messageId) {
+      throw new Error("Failed to create message record");
+    }
+
+    // --------------------
+    // Update conversation
+    // --------------------
+
+    await db
+      .update(conversations)
+      .set({ lastMessageId: messageId })
+      .where(eq(conversations.id, conversationId))
+      .execute();
+
+    // --------------------
+    // Send notification email
+    // --------------------
+
     await fetch(`https://pagepeddle.co.za/api/emails/chatEmail`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -48,9 +107,10 @@ export const submitImage = async (
         type: "image",
       }),
     });
+
     return { success: true };
   } catch (error) {
-    console.error("error sending message", error);
-    return { error: "Error sending message" };
+    console.error("Error sending image message:", error);
+    return { error: "Error sending image message" };
   }
 };

@@ -1,20 +1,24 @@
 import { MetadataRoute } from "next";
-import { getXataClient } from "@/src/xata";
-const xata = getXataClient();
+import { books } from "@/src/drizzle/db/schema";
+import { eq, and } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+
+// --------------------
+// Database Client
+// --------------------
+
+// Disable prepare because Supabase uses transaction pooling
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 async function getRecords() {
-  const records = await xata.db.Book.select([
-    "name",
-    "isbn",
-    "price",
-    "sold",
-    "delivered",
-    "date",
-    "description",
-    "condition",
-    "authors",
-  ]).getAll();
-  return records;
+  const bookRecords = await db
+    .select()
+    .from(books)
+    .where(eq(books.sold, false));
+
+  return bookRecords;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -24,25 +28,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Generate sitemap entries
   const wishlistEntries = posts.map((post) => ({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/wishlist/${post.id}`,
-    lastModified: post.xata.updatedAt,
+    lastModified: post.createdAt,
     // changeFrequency: "weekly",
     priority: 0.6,
   }));
   const sellingBooksEntries = posts.map((post) => ({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/uploaded-books/${post.id}`,
-    lastModified: post.xata.updatedAt,
+    lastModified: post.createdAt,
     // changeFrequency: "weekly",
     priority: 0.6,
   }));
   const searchBooksEntries = posts.map((post) => ({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/search/${post.id}`,
-    lastModified: post.xata.updatedAt,
+    lastModified: post.createdAt,
     // changeFrequency: "weekly",
     priority: 0.6,
   }));
   const boughtBooksEntries = posts.map((post) => ({
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/ordered-books/${post.id}`,
-    lastModified: post.xata.updatedAt,
+    lastModified: post.createdAt,
     // changeFrequency: "weekly",
     priority: 0.6,
   }));

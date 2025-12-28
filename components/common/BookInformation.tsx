@@ -55,7 +55,10 @@ export default function BookInformation(props: BookInformationProps) {
   const [conversationID, setConversationID] = useState<string | null>(null);
   const [fill, setFill] = useState(false);
 
-  const total = props.price ? Math.ceil(props.price * 1.1) : null;
+  const transactionFee = 11.5;
+  const total = props.price
+    ? Math.ceil(props.price * 1.1 + transactionFee)
+    : null;
 
   const serviceFee = props.price ? Math.ceil(props.price * 0.1) : null;
 
@@ -67,6 +70,7 @@ export default function BookInformation(props: BookInformationProps) {
     if (wishlistEntryData.success != true) {
       console.error("Error:", wishlistEntryData.error);
     }
+
     const wishlistEntry = wishlistEntryData.data;
 
     if (props.userID != null) {
@@ -327,6 +331,10 @@ export default function BookInformation(props: BookInformationProps) {
                   <div className="flex justify-between">
                     <span>Service fee (10%)</span>
                     <span>R{serviceFee}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Transaction fee (R10 + VAT)</span>
+                    <span>R{transactionFee}</span>
                   </div>
                   <Separator className="my-2" />
                   <div className="flex justify-between font-bold">

@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
-import { getXataClient } from "@/src/xata";
+import { orders, books, schools } from "@/src/drizzle/db/schema";
+import { eq } from "drizzle-orm";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
 
-const xata = getXataClient();
+// --------------------
+// Database Client
+// --------------------
+const client = postgres(process.env.DATABASE_URL!, { prepare: false });
+const db = drizzle(client);
 
 export async function GET(request: Request) {
   try {
@@ -15,7 +22,12 @@ export async function GET(request: Request) {
       );
     }
 
-    const school = await xata.db.Schools.filter({ value: School }).getFirst();
+    const school = await db
+      .select()
+      .from(schools)
+      .where(eq(schools.value, School))
+      .limit(1)
+      .then((res) => res[0]);
 
     return NextResponse.json({ success: true, data: school });
   } catch (error: any) {
