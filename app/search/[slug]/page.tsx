@@ -73,7 +73,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   }
   const school = schoolData.data;
 
-  const userid = record.user_id.id;
+  const userid = record.userId;
   const sellerRes = await fetch(
     `${baseUrl}/api/database/user/getUserById?userId=${userid}`
   );
