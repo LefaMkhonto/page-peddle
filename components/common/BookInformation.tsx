@@ -58,7 +58,7 @@ export default function BookInformation(props: BookInformationProps) {
   const transactionFee = 11.5;
 
   const serviceFee = props.price
-    ? Number((props.price * 0.1).toFixed(2))
+    ? Number(Number(props.price * 0.1).toFixed(2))
     : null;
 
   if (serviceFee == null) {
@@ -66,7 +66,7 @@ export default function BookInformation(props: BookInformationProps) {
   }
 
   const total = props.price
-    ? Number((props.price + serviceFee + transactionFee).toFixed(2))
+    ? Number((Number(props.price) + serviceFee + transactionFee).toFixed(2))
     : null;
 
   const initialConditions = useCallback(async () => {
