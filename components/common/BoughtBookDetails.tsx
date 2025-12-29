@@ -57,6 +57,20 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
     "If you cancel your order, the book you ordered will be returned on the market."
   );
 
+  const transactionFee = 11.5;
+
+  const serviceFee = props.price
+    ? Number((props.price * 0.1).toFixed(2))
+    : null;
+
+  if (serviceFee == null) {
+    throw new Error("Price is null");
+  }
+
+  const total = props.price
+    ? Number((props.price + serviceFee + transactionFee).toFixed(2))
+    : null;
+
   useEffect(() => {
     async function fetchData() {
       try {
@@ -189,7 +203,34 @@ export default function BoughtBookDetails(props: BoughtBookDetailsProps) {
               </Popover>
             </div>
             <Separator className="my-3 bg-black" />
-            <p className="font-bold text-lg mb-2">R{props.price}.00</p>
+            <p className="font-bold text-lg mb-2">R{total}</p>
+            <Popover>
+              <PopoverTrigger className="underline font-black">
+                Price breakdown
+              </PopoverTrigger>
+              <PopoverContent className="ring-1 ring-black w-64">
+                <div className="space-y-2">
+                  <h2 className="font-bold text-lg mb-2">Price breakdown</h2>
+                  <div className="flex justify-between">
+                    <span>Book price</span>
+                    <span>R{props.price}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Service fee (10%)</span>
+                    <span>R{serviceFee}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Transaction fee (R10 + VAT)</span>
+                    <span>R{transactionFee}</span>
+                  </div>
+                  <Separator className="my-2" />
+                  <div className="flex justify-between font-bold">
+                    <span>Total</span>
+                    <span>R{total}</span>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
             {status === true && delivered === false && (
               <Button
                 className="bg-red-600 hover:bg-red-400 justify-items-start"

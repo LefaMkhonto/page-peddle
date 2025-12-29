@@ -275,7 +275,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
               </Popover>
             </div>
             <Separator className="my-3 bg-black" />
-            <p className="font-bold text-lg mb-2">R{props.price}.00</p>
+            <p className="font-bold text-lg mb-2">R{props.price}</p>
             <Popover>
               <PopoverTrigger asChild>
                 {status === true && delivered === false && (

@@ -56,11 +56,18 @@ export default function BookInformation(props: BookInformationProps) {
   const [fill, setFill] = useState(false);
 
   const transactionFee = 11.5;
-  const total = props.price
-    ? Math.ceil(props.price * 1.1 + transactionFee)
+
+  const serviceFee = props.price
+    ? Number((props.price * 0.1).toFixed(2))
     : null;
 
-  const serviceFee = props.price ? Math.ceil(props.price * 0.1) : null;
+  if (serviceFee == null) {
+    throw new Error("Price is null");
+  }
+
+  const total = props.price
+    ? Number((props.price + serviceFee + transactionFee).toFixed(2))
+    : null;
 
   const initialConditions = useCallback(async () => {
     const wishlistEntryRes = await fetch(
