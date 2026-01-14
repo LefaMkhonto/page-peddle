@@ -25,7 +25,18 @@ export async function GET(request: Request) {
     }
 
     const order = await db
-      .select()
+      .select({
+        id: newBookOrders.id,
+        recieved: newBookOrders.recieved,
+        delivery: newBookOrders.delivery,
+        newBookIds: newBookOrders.newBookIds,
+        street: newBookOrders.street,
+        city: newBookOrders.city,
+        town: newBookOrders.town,
+        province: newBookOrders.province,
+        postalCode: newBookOrders.postalCode,
+        deliveryLink: newBookOrders.deliveryLink,
+      })
       .from(newBookOrders)
       .where(eq(newBookOrders.id, orderId))
       .limit(1)

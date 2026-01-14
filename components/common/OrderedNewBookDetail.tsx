@@ -34,6 +34,12 @@ interface OrderData {
   delivery: boolean;
   books: OrderBook[];
   newBookIds: string[];
+  street?: string;
+  city?: string;
+  town?: string;
+  province?: string;
+  postalCode?: string;
+  deliveryLink?: string;
 }
 
 export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
@@ -48,7 +54,7 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
     "Are you sure you want to cancel your order"
   );
   const [description, setDescription] = useState(
-    "If you cancel your order, the book you ordered will be returned on the market."
+    "If you cancel your order, the book you ordered will be returned on the market and you will be refunded."
   );
 
   useEffect(() => {
@@ -208,6 +214,33 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
             );
           })}
         </div>
+
+        {/* Delivery Address */}
+        <div className="ring-1 ring-black rounded-lg p-4 my-4">
+          <h2 className="font-bold text-lg mb-4">Delivery Address</h2>
+          <div className="space-y-2">
+            {orderData.street && <p>{orderData.street}</p>}
+            {orderData.city && <p>{orderData.city}</p>}
+            {orderData.town && <p>{orderData.town}</p>}
+            {orderData.province && <p>{orderData.province}</p>}
+            {orderData.postalCode && <p>Postal Code: {orderData.postalCode}</p>}
+          </div>
+        </div>
+
+        {/* Track Order */}
+        {orderData.deliveryLink && (
+          <div className="my-4">
+            <a
+              href={orderData.deliveryLink}
+              // target="_blank"
+              // rel="noopener noreferrer"
+            >
+              <Button className="bg-blue-600 hover:bg-blue-500 w-full">
+                <p className="text-base font-black">Track Order</p>
+              </Button>
+            </a>
+          </div>
+        )}
 
         {/* Price Breakdown */}
         <div className="ring-1 ring-black rounded-lg p-4 my-4">
