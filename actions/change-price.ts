@@ -14,7 +14,7 @@ export const changePrice = async (Price: string, postId: string) => {
     await db
       .update(books)
       .set({ price: parseFloat(Price).toString() })
-      .where(eq(books.id, "48286b63-d664-4da6-87c0-0e98b8863ce1"))
+      .where(eq(books.id, postId))
       .execute();
 
     return { success: true };

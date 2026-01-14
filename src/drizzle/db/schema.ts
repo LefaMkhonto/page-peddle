@@ -14,6 +14,7 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 
 import type { AdapterAccountType } from "@auth/core/adapters";
+import { number } from "zod";
 
 const connectionString = "postgres://postgres:postgres@localhost:5432/drizzle";
 const pool = postgres(connectionString, { max: 1 });
@@ -50,6 +51,7 @@ export const users = pgTable(
     password: text(),
     number_of_sales: integer("number_of_sales").default(0).notNull(),
     firstTime: boolean("first_time").default(false),
+    admin: boolean("admin").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),
@@ -200,6 +202,22 @@ export const books = pgTable("books", {
   }),
 });
 
+export const newBooks = pgTable("new_books", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  isbn: bigint("isbn", { mode: "number" }).unique().notNull(),
+  price: numeric("price", { precision: 10, scale: 2 }).notNull(),
+  description: text("description"),
+  authors: text("authors").array(),
+  pictureUrls: text("picture_urls"),
+  stock: integer("stock").notNull().default(0),
+  publisher: text("publisher"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+  orders: integer("orders").default(0).notNull(),
+});
+
 export const orders = pgTable("orders", {
   id: uuid("id").defaultRandom().primaryKey(),
   orderNumber: text("orderNumber").unique().notNull(),
@@ -215,6 +233,47 @@ export const orders = pgTable("orders", {
     onDelete: "cascade",
     onUpdate: "cascade",
   }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+});
+
+export const newBookOrders = pgTable("new_book_orders", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tradesafeTransactionToken: text("tradesafe_transaction_token"),
+  deliveryLink: text("delivery_link"),
+  recieved: boolean("recieved").default(false).notNull(),
+  delivery: boolean("delivery").default(false).notNull(),
+  newBookIds: text("new_book_ids").array(),
+  street: text("street"),
+  city: text("city"),
+  town: text("town"),
+  province: text("province"),
+  postalCode: text("postal_code"),
+  userId: uuid("user_id").references(() => users.id, {
+    onDelete: "cascade",
+    onUpdate: "cascade",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+});
+
+export const newBookCart = pgTable("new_book_cart", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  newBookId: uuid("new_book_id").references(() => newBooks.id, {
+    onDelete: "cascade",
+    onUpdate: "cascade",
+  }),
+  userId: uuid("user_id").references(() => users.id, {
+    onDelete: "cascade",
+    onUpdate: "cascade",
+  }),
+  street: text("street"),
+  city: text("city"),
+  town: text("town"),
+  province: text("province"),
+  postalCode: text("postal_code"),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
     .defaultNow()
     .notNull(),

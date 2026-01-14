@@ -66,10 +66,7 @@ export async function GET(request: Request) {
     const rows = await db
       .select()
       .from(books)
-      .where(and(...filters))
-      .orderBy(orderBy)
-      .limit(PAGE_SIZE + 1); // fetch extra row to detect "more"
-
+      .where(and(...filters)); // fetch extra row to detect "more"
     // --------------------
     // Normalize order for previous page
     // --------------------

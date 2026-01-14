@@ -10,6 +10,7 @@ import Footer from "@/components/common/Footer";
 import { CustomCarousalHeading } from "@/components/custom/CustomHeadingCarousal";
 import { Metadata } from "next";
 import PopularBooks from "@/components/common/PopularBooks";
+import PopularNewBooks from "@/components/common/PopularNewBooks";
 import { motion } from "framer-motion";
 import React from "react";
 import MotionHome from "./MotionHome";
@@ -28,9 +29,9 @@ export default async function HomePage() {
 
   return (
     <div className="w-full max-w-[100vw] overflow-x-hidden">
-      <Navbar session={session} />
+      <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
       <MotionHome />
-      <PopularBooks user={dbUser?.id} />
+      <PopularBooks />
       <Footer />
     </div>
   );

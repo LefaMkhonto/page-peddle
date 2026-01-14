@@ -86,7 +86,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
 
   return (
     <div className="flex flex-col justify-center min-h-screen items-center bg-white">
-      <Navbar session={session} />
+      <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
       <div>
         <BookInformation
           userID={dbUser?.id}

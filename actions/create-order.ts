@@ -119,16 +119,7 @@ export const createOrder = async (transactionID: string | null | undefined) => {
   }
 
   const bookPrice = (book as any).price ?? 0;
-  const pictureField = (book as any).pictureUrls;
-  let imageSrc: string | null = null;
-  if (Array.isArray(pictureField)) {
-    imageSrc = pictureField[0] ?? null;
-  } else if (typeof pictureField === "string") {
-    // try simple split fallback (could be CSV or single url)
-    imageSrc = pictureField.includes(",")
-      ? pictureField.split(",")[0]
-      : pictureField;
-  }
+  const imageSrc = (book as any).pictureUrls;
 
   // read full user and seller rows by id
   const userFullRow =

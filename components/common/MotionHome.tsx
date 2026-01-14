@@ -8,8 +8,7 @@ import HowToSell from "@/components/common/HowToSell";
 import HowToBuy from "@/components/common/HowToBuy";
 import Footer from "@/components/common/Footer";
 import { CustomCarousalHeading } from "@/components/custom/CustomHeadingCarousal";
-import { Metadata } from "next";
-import PopularBooks from "@/components/common/PopularBooks";
+import PopularNewBooks from "@/components/common/PopularNewBooks";
 import { motion } from "framer-motion";
 import React from "react";
 
@@ -31,6 +30,9 @@ export default function MotionHome() {
         >
           <SellBooks />
         </motion.div>
+      </div>
+      <div className="w-full bg-white px-2 sm:px-4 ">
+        <PopularNewBooks />
       </div>
 
       <div className="flex items-center justify-center bg-black w-full px-2 sm:px-4">

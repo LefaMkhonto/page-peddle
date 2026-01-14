@@ -35,6 +35,16 @@ export default function CustomDropDown(props: any) {
             <DropdownMenuItem>Finances</DropdownMenuItem>
           </Link>
           {props.session && (
+            <Link href={"/ordered-new-books"}>
+              <DropdownMenuItem>New Textbook Orders</DropdownMenuItem>
+            </Link>
+          )}
+          {props.admin && (
+            <Link href={"/admin"}>
+              <DropdownMenuItem className="font-bold">Admin</DropdownMenuItem>
+            </Link>
+          )}
+          {props.session && (
             <Link href={"/account-details"}>
               <DropdownMenuItem className="font-bold">
                 Account Details
