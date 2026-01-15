@@ -39,7 +39,7 @@ export default async function Page() {
   }
   return (
     <div className="flex flex-col justify-center items-center bg-white">
-      <Navbar session={session} />
+      <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
       <div className="flex flex-col justify-center items-center gap-y-4 mt-6 md:mt-12 md:mb-4">
         <div className="flex items-center gap-4 max-w-[700px] w-full px-4">
           <Link href={"/"}>

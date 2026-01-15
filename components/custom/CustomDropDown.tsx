@@ -22,18 +22,33 @@ export default function CustomDropDown(props: any) {
           Menu
         </DropdownMenuTrigger>
         <DropdownMenuContent className="mr-3">
-          <Link href={"/ordered-books"}>
-            <DropdownMenuItem>Ordered Books</DropdownMenuItem>
-          </Link>
-          <Link href={"/uploaded-books"}>
-            <DropdownMenuItem>Uploaded Books</DropdownMenuItem>
-          </Link>
-          <Link href={"/wishlist"}>
-            <DropdownMenuItem>Wishlist</DropdownMenuItem>
-          </Link>
-          <Link href={"/finances"}>
-            <DropdownMenuItem>Finances</DropdownMenuItem>
-          </Link>
+          {props.session && (
+            <>
+              <Link href={"/ordered-books"}>
+                <DropdownMenuItem>Ordered Books</DropdownMenuItem>
+              </Link>
+              <Link href={"/uploaded-books"}>
+                <DropdownMenuItem>Uploaded Books</DropdownMenuItem>
+              </Link>
+              <Link href={"/wishlist"}>
+                <DropdownMenuItem>Wishlist</DropdownMenuItem>
+              </Link>
+              <Link href={"/finances"}>
+                <DropdownMenuItem>Finances</DropdownMenuItem>
+              </Link>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {props.session && (
+            <Link href={"/ordered-new-books"}>
+              <DropdownMenuItem>New Textbook Orders</DropdownMenuItem>
+            </Link>
+          )}
+          {props.admin && (
+            <Link href={"/admin"}>
+              <DropdownMenuItem className="font-bold">Admin</DropdownMenuItem>
+            </Link>
+          )}
           {props.session && (
             <Link href={"/account-details"}>
               <DropdownMenuItem className="font-bold">
