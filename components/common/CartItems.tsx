@@ -202,8 +202,17 @@ export default function CartBooks({ userId }: cartBookProps) {
     (sum, book) => sum + book.quantity,
     0
   );
-  const { deliveryFee } = calculateNewBookDeliveryFee(numberOfBooks);
+  const { deliveryFee: baseDeliveryFee } =
+    calculateNewBookDeliveryFee(numberOfBooks);
   const transactionFee = 11.5;
+
+  // Calculate payment processing fee (2.5% of preliminary total)
+  const preliminaryTotal = total + baseDeliveryFee + transactionFee;
+  const paymentProcessingFee = Number((preliminaryTotal * 0.025).toFixed(2));
+  const deliveryFee = Number(
+    (baseDeliveryFee + paymentProcessingFee).toFixed(2)
+  );
+
   const checkoutTotal = Number(
     (total + deliveryFee + transactionFee).toFixed(2)
   );

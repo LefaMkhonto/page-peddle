@@ -111,10 +111,20 @@ export const createNewBookOrder = async (
 
   // Calculate delivery fee based on total number of books
   const numberOfBooks = cartBooks.length;
-  const { deliveryFee, estimatedTotalWeightKg, deliveryPricingModel } =
-    calculateNewBookDeliveryFee(numberOfBooks);
+  const {
+    deliveryFee: baseDeliveryFee,
+    estimatedTotalWeightKg,
+    deliveryPricingModel,
+  } = calculateNewBookDeliveryFee(numberOfBooks);
 
+  // Calculate payment processing fee (2.5% of preliminary total)
   const transactionFee = 11.5;
+  const preliminaryTotal = subtotal + baseDeliveryFee + transactionFee;
+  const paymentProcessingFee = Number((preliminaryTotal * 0.025).toFixed(2));
+  const deliveryFee = Number(
+    (baseDeliveryFee + paymentProcessingFee).toFixed(2)
+  );
+
   const total = Number((subtotal + deliveryFee + transactionFee).toFixed(2));
 
   // Extract location from first cart item (all items should have the same location)

@@ -47,7 +47,7 @@ export const cancelTransactionNewBook = async (orderId: string | undefined) => {
     .from(newBooks)
     .where(inArray(newBooks.id, order?.newBookIds || []));
 
-  // Calculate fees
+  // Calculate fees (delivery fee already includes payment processing fee)
   const subtotal = books.reduce(
     (sum: number, book) =>
       sum + Number(book.price) * (groupedByBookId[book.id]?.quantity ?? 1),

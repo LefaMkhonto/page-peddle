@@ -88,7 +88,7 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
       return sum + parseFloat(book.price) * qty;
     }, 0) || 0;
 
-  const deliveryFee = orderData?.deliveryFee || 0;
+  const deliveryFee = Number(orderData?.deliveryFee || 0);
   const transactionFee = 11.5;
   const checkoutTotal = Number(
     (total + deliveryFee + transactionFee).toFixed(2)

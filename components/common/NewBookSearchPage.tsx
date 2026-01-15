@@ -126,7 +126,7 @@ export default function NewBookSearchPage(props: SearchPageProps) {
           </h1>
           {search && (
             <p className="mt-2 sm:mt-4 text-sm sm:text-base text-gray-600">
-              Results for "{search}"
+              Results for &quot;{search}&quot;
             </p>
           )}
         </motion.div>
