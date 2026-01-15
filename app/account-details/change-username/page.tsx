@@ -37,7 +37,7 @@ export default async function ResetPage() {
   }
   return (
     <div className="flex flex-col justify-center min-h-screen items-center bg-white">
-      <Navbar session={session} />
+      <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
       <div className="flex flex-col justify-center gap-y-5 mt-6 md:mt-12 mb-6 max-w-[700px]">
         <div className="flex items-center gap-4 max-w-[700px] w-full px-4  justify-between">
           <Link href={"/account-details"}>

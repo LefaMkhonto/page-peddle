@@ -4,9 +4,20 @@ import { authConfig } from "@/lib/auth";
 
 export default async function CookiePolicy() {
   const session = await getServerSession(authConfig);
+
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const userRes = await fetch(
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+  );
+  const userData = await userRes.json();
+  if (userData.success != true) {
+    console.error("Error:", userData.error);
+  }
+  const dbUser = userData.data;
+
   return (
     <div>
-      <Navbar session={session} />
+      <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
       <section className=" py-12 px-6 md:px-12 lg:px-24">
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-3xl font-bold  mb-4">About Us</h2>

@@ -1,15 +1,26 @@
-const { hostname } = require("os");
-
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
-
-module.exports = {
+const nextConfig = {
+  reactStrictMode: true,
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "us-east-1.storage.xata.sh" },
-      { protocol: "https", hostname: "us-east-1.xata.sh" },
-      { protocol: "https", hostname: "yawzyxemueicufgcvxan.supabase.co" },
+      {
+        protocol: "https",
+        hostname: "images.vanschaik.com",
+      },
+      {
+        protocol: "https",
+        hostname: "yawzyxemueicufgcvxan.supabase.co",
+      },
+      {
+        protocol: "https",
+        hostname: "us-east-1.storage.xata.sh",
+      },
+      {
+        protocol: "https",
+        hostname: "us-east-1.xata.sh",
+      },
     ],
   },
-  reactStrictMode: true,
 };
+
+module.exports = nextConfig;

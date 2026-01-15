@@ -3,9 +3,18 @@ import Image from "next/image";
 import { Button } from "../ui/button";
 
 interface NoResultsProps {
-  page: "search" | "wishlist" | "boughtBooks" | "soldBooks" | "chat";
+  page:
+    | "search"
+    | "wishlist"
+    | "boughtBooks"
+    | "soldBooks"
+    | "chat"
+    | "orderedNewBooks"
+    | "cartItems"
+    | "newBookSearch";
   isbn?: string | null;
   varsity?: string | null;
+  search?: string | null;
 }
 
 export default function NoResults(props: NoResultsProps) {
@@ -30,6 +39,12 @@ export default function NoResults(props: NoResultsProps) {
             <h1>Please try again</h1>
           </div>
         )}
+        {props.page === "newBookSearch" && (
+          <div>
+            <h1>No results found for &apos;{props.search}&apos;.</h1>
+            <h1>Please try again</h1>
+          </div>
+        )}
         {props.page === "wishlist" && (
           <div>
             <h1>You currently have no books on your wishlist.</h1>
@@ -40,6 +55,20 @@ export default function NoResults(props: NoResultsProps) {
           <div>
             <h1>You currently have not ordered any books</h1>
             <h1>Search for books to order off of other students</h1>
+          </div>
+        )}
+        {props.page === "orderedNewBooks" && (
+          <div>
+            <h1>You currently have not ordered any books</h1>
+            <h1>Search for books to order new books</h1>
+          </div>
+        )}
+        {props.page === "cartItems" && (
+          <div>
+            <h1>You currently have no items in your cart</h1>
+            <h1>
+              Search for new books to add to your cart so you can buy them
+            </h1>
           </div>
         )}
         {props.page === "soldBooks" && (

@@ -8,11 +8,7 @@ import React from "react";
 import { PostCard } from "./PostCard";
 import { useEffect, useState } from "react";
 
-interface popularBookProps {
-  user: string;
-}
-
-export default function PopularBooks({ user }: popularBookProps) {
+export default function PopularBooks() {
   const [popularBooks, setPopularBooks] = useState<any[]>([]);
 
   // Get popular books (you might want to adjust the sorting criteria based on your needs)
