@@ -59,6 +59,9 @@ export const newBookCheckout = async (
     const deliveryFee = Number(
       (baseDeliveryFee + paymentProcessingFee).toFixed(2)
     );
+    const checkoutTotal = Number(
+      (total + deliveryFee + transactionFee).toFixed(2)
+    );
 
     // Update cart items with location data
     await Promise.all(
@@ -112,10 +115,10 @@ export const newBookCheckout = async (
       transactionResult = (await createTransaction({
         title: "Order of new books",
         description: bookTitles || "No title available",
-        value: total,
+        value: checkoutTotal,
         buyerToken: (user as any).tradesafeToken,
-        sellerToken: "309Gk9fApEUGp0xi5x3ou",
-        agentToken: "309Gk9fApEUGp0xi5x3ou",
+        sellerToken: "309ldc1xB6wEME03eNKxT",
+        agentToken: "309ldc1xB6wEME03eNKxT",
         agentFee: deliveryFee, // Agent fee is used for delivery costs
       })) as { transactionCreate: { id: string } };
     } catch (error) {
