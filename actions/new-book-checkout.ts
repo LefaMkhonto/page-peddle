@@ -46,8 +46,19 @@ export const newBookCheckout = async (
 
     // Calculate delivery fee based on number of books
     const numberOfBooks = cartIds.length;
-    const { deliveryFee, estimatedTotalWeightKg, deliveryPricingModel } =
-      calculateNewBookDeliveryFee(numberOfBooks);
+    const {
+      deliveryFee: baseDeliveryFee,
+      estimatedTotalWeightKg,
+      deliveryPricingModel,
+    } = calculateNewBookDeliveryFee(numberOfBooks);
+
+    // Calculate payment processing fee (2.5% of preliminary total)
+    const transactionFee = 11.5;
+    const preliminaryTotal = total + baseDeliveryFee + transactionFee;
+    const paymentProcessingFee = Number((preliminaryTotal * 0.025).toFixed(2));
+    const deliveryFee = Number(
+      (baseDeliveryFee + paymentProcessingFee).toFixed(2)
+    );
 
     // Update cart items with location data
     await Promise.all(
