@@ -53,9 +53,9 @@ export const cancelTransactionNewBook = async (orderId: string | undefined) => {
       sum + Number(book.price) * (groupedByBookId[book.id]?.quantity ?? 1),
     0
   );
-  const serviceFee = Number((subtotal * 0.1).toFixed(2));
+  const deliveryFee = Number(order?.deliveryFee ?? 0);
   const transactionFee = 11.5;
-  const total = subtotal + serviceFee + transactionFee;
+  const total = subtotal + deliveryFee + transactionFee;
 
   try {
     await cancelTransaction({
@@ -82,7 +82,7 @@ export const cancelTransactionNewBook = async (orderId: string | undefined) => {
           quantity: groupedByBookId[book.id]?.quantity ?? 1,
         })),
         subtotal: subtotal,
-        serviceFee: serviceFee,
+        deliveryFee: deliveryFee,
         transactionFee: transactionFee,
         total: total,
         orderId: order?.id,

@@ -4,7 +4,7 @@ import { getTradeSafeAccessToken } from "./tradesafe-token"; // you handle auth 
 export async function getTradeSafeClient() {
   const token = await getTradeSafeAccessToken();
 
-  return new GraphQLClient("https://api.tradesafe.co.za/graphql", {
+  return new GraphQLClient("https://api-developer.tradesafe.dev/graphql", {
     headers: {
       Authorization: `Bearer ${token}`,
     },

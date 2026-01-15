@@ -40,6 +40,8 @@ interface OrderData {
   province?: string;
   postalCode?: string;
   deliveryLink?: string;
+  deliveryFee?: number;
+  estimatedTotalWeightKg?: number;
 }
 
 export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
@@ -76,8 +78,6 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
     fetchData();
   }, [props.orderId]);
 
-  const transactionFee = 11.5;
-
   const getQuantity = (bookId: string) => {
     return orderData?.newBookIds.filter((id) => id === bookId).length || 0;
   };
@@ -88,9 +88,10 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
       return sum + parseFloat(book.price) * qty;
     }, 0) || 0;
 
-  const serviceFee = total ? Number((total * 0.1).toFixed(2)) : 0;
+  const deliveryFee = orderData?.deliveryFee || 0;
+  const transactionFee = 11.5;
   const checkoutTotal = Number(
-    (total + serviceFee + transactionFee).toFixed(2)
+    (total + deliveryFee + transactionFee).toFixed(2)
   );
 
   const getStatusInfo = () => {
@@ -251,8 +252,8 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
               <span>R{total.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
-              <span>Service fee (10%)</span>
-              <span>R{serviceFee.toFixed(2)}</span>
+              <span>Delivery fee</span>
+              <span>R{deliveryFee.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
               <span>Transaction fee (R10 + VAT)</span>

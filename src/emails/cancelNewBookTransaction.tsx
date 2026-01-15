@@ -27,7 +27,7 @@ interface cancelNewBookTransactionProps {
   orderNumber: string;
   books: BookItem[];
   subtotal: number;
-  serviceFee: number;
+  deliveryFee: number;
   transactionFee: number;
   total: number;
 }
@@ -39,7 +39,7 @@ export const cancelNewBookTransactionEmail = ({
   orderNumber,
   books,
   subtotal,
-  serviceFee,
+  deliveryFee,
   transactionFee,
   total,
 }: cancelNewBookTransactionProps) => (
@@ -89,11 +89,11 @@ export const cancelNewBookTransactionEmail = ({
               <Text style={priceValue}>R{subtotal.toFixed(2)}</Text>
             </div>
             <div style={priceRow}>
-              <Text style={priceLabel}>Service Fee (10%)</Text>
-              <Text style={priceValue}>R{serviceFee.toFixed(2)}</Text>
+              <Text style={priceLabel}>Delivery Fee</Text>
+              <Text style={priceValue}>R{deliveryFee.toFixed(2)}</Text>
             </div>
             <div style={priceRow}>
-              <Text style={priceLabel}>Transaction Fee</Text>
+              <Text style={priceLabel}>Transaction Fee (R10 + VAT)</Text>
               <Text style={priceValue}>R{transactionFee.toFixed(2)}</Text>
             </div>
             <Hr style={hr} />
@@ -138,9 +138,9 @@ cancelNewBookTransactionEmail.PreviewProps = {
     },
   ],
   subtotal: 450.0,
-  serviceFee: 45.0,
-  transactionFee: 6.5,
-  total: 501.5,
+  deliveryFee: 120.0,
+  transactionFee: 11.5,
+  total: 581.5,
 } as cancelNewBookTransactionProps;
 
 export default cancelNewBookTransactionEmail;

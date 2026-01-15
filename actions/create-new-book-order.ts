@@ -3,6 +3,7 @@
 import gen from "@codedipper/random-code";
 import { getTransaction } from "@/src/graphql/queries/get-transaction";
 import { allocationStartDelivery } from "@/src/graphql/mutations/allocation-start-delivery";
+import { calculateNewBookDeliveryFee } from "@/lib/delivery-fee";
 
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -107,9 +108,14 @@ export const createNewBookOrder = async (
     const quantity = groupedByBookId[book.id]?.quantity ?? 1;
     return sum + Number(book.price) * quantity;
   }, 0);
-  const serviceFee = Number((subtotal * 0.1).toFixed(2));
+
+  // Calculate delivery fee based on total number of books
+  const numberOfBooks = cartBooks.length;
+  const { deliveryFee, estimatedTotalWeightKg, deliveryPricingModel } =
+    calculateNewBookDeliveryFee(numberOfBooks);
+
   const transactionFee = 11.5;
-  const total = subtotal + serviceFee + transactionFee;
+  const total = Number((subtotal + deliveryFee + transactionFee).toFixed(2));
 
   // Extract location from first cart item (all items should have the same location)
   const location = cartBooks[0];
@@ -123,7 +129,7 @@ export const createNewBookOrder = async (
   const createdOrder = await db
     .insert(newBookOrders)
     .values({
-      userId: userId,
+      userId: userId ?? undefined,
       newBookIds: bookIds,
       tradesafeTransactionToken: transactionID ?? "",
       street,
@@ -131,6 +137,9 @@ export const createNewBookOrder = async (
       town,
       province,
       postalCode,
+      deliveryFee: deliveryFee.toString(),
+      estimatedTotalWeightKg: estimatedTotalWeightKg.toString(),
+      deliveryPricingModel,
     })
     .returning()
     .execute();
@@ -158,7 +167,7 @@ export const createNewBookOrder = async (
         quantity: groupedByBookId[book.id]?.quantity ?? 1,
       })),
       subtotal: subtotal,
-      serviceFee: serviceFee,
+      deliveryFee: deliveryFee,
       transactionFee: transactionFee,
       total: total,
       orderId: createdOrder[0]?.id,

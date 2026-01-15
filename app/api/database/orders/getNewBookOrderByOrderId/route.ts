@@ -36,6 +36,9 @@ export async function GET(request: Request) {
         province: newBookOrders.province,
         postalCode: newBookOrders.postalCode,
         deliveryLink: newBookOrders.deliveryLink,
+        deliveryFee: newBookOrders.deliveryFee,
+        estimatedTotalWeightKg: newBookOrders.estimatedTotalWeightKg,
+        deliveryPricingModel: newBookOrders.deliveryPricingModel,
       })
       .from(newBookOrders)
       .where(eq(newBookOrders.id, orderId))

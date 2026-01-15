@@ -37,6 +37,7 @@ import {
   searchLocationSuggestions,
   LocationSuggestion,
 } from "@/validation/delivery-location";
+import { calculateNewBookDeliveryFee } from "@/lib/delivery-fee";
 import {
   Form,
   FormControl,
@@ -190,15 +191,22 @@ export default function CartBooks({ userId }: cartBookProps) {
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  const transactionFee = 11.5;
-
+  // Calculate books subtotal
   const total = groupedBooks.reduce(
     (sum, book) => sum + book.price * book.quantity,
     0
   );
 
-  const serviceFee = total ? Number(Number(total * 0.1).toFixed(2)) : 0;
-  const checkoutTotal = total + (serviceFee || 0) + transactionFee;
+  // Calculate delivery fee based on number of books
+  const numberOfBooks = groupedBooks.reduce(
+    (sum, book) => sum + book.quantity,
+    0
+  );
+  const { deliveryFee } = calculateNewBookDeliveryFee(numberOfBooks);
+  const transactionFee = 11.5;
+  const checkoutTotal = Number(
+    (total + deliveryFee + transactionFee).toFixed(2)
+  );
 
   const handleSelectSuggestion = (suggestion: LocationSuggestion) => {
     // Extract street with number if available
@@ -683,12 +691,12 @@ export default function CartBooks({ userId }: cartBookProps) {
                             Price breakdown
                           </h2>
                           <div className="flex justify-between">
-                            <span>Subtotal</span>
+                            <span>Books total</span>
                             <span>R{total.toFixed(2)}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span>Service fee (10%)</span>
-                            <span>R{serviceFee.toFixed(2)}</span>
+                            <span>Delivery fee</span>
+                            <span>R{deliveryFee.toFixed(2)}</span>
                           </div>
                           <div className="flex justify-between">
                             <span>Transaction fee (R10 + VAT)</span>
@@ -707,7 +715,7 @@ export default function CartBooks({ userId }: cartBookProps) {
                         Total:
                       </span>
                       <span className="text-2xl sm:text-3xl font-bold text-gray-900">
-                        R{total.toFixed(2)}
+                        R{checkoutTotal.toFixed(2)}
                       </span>
                     </div>
                   </div>

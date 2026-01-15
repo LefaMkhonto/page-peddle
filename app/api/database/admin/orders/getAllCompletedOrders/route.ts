@@ -35,7 +35,10 @@ export async function GET(request: Request) {
       );
 
     if (!orders) {
-      return { error: "User not found" };
+      return NextResponse.json(
+        { success: false, error: "User not found" },
+        { status: 400 }
+      );
     }
 
     if (!orders || orders.length === 0) {

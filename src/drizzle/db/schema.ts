@@ -250,6 +250,12 @@ export const newBookOrders = pgTable("new_book_orders", {
   town: text("town"),
   province: text("province"),
   postalCode: text("postal_code"),
+  deliveryFee: numeric("delivery_fee", { precision: 10, scale: 2 }),
+  estimatedTotalWeightKg: numeric("estimated_total_weight_kg", {
+    precision: 10,
+    scale: 2,
+  }),
+  deliveryPricingModel: text("delivery_pricing_model"),
   userId: uuid("user_id").references(() => users.id, {
     onDelete: "cascade",
     onUpdate: "cascade",

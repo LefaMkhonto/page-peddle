@@ -13,7 +13,7 @@ export default function Navbar(props: any) {
     if (props.userId) {
       fetchCartCount();
     }
-  }, [props.userId]);
+  });
 
   const fetchCartCount = async () => {
     try {

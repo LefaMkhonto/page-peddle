@@ -31,7 +31,7 @@ interface newBookOrderProps {
   orderNumber: string;
   books: BookItem[];
   subtotal: number;
-  serviceFee: number;
+  deliveryFee: number;
   transactionFee: number;
   total: number;
   orderId: string;
@@ -44,7 +44,7 @@ export const newBookOrderEmail = ({
   orderNumber,
   books,
   subtotal,
-  serviceFee,
+  deliveryFee,
   transactionFee,
   total,
   orderId,
@@ -95,8 +95,8 @@ export const newBookOrderEmail = ({
               <Text style={priceValue}>R{subtotal.toFixed(2)}</Text>
             </div>
             <div style={priceRow}>
-              <Text style={priceLabel}>Service Fee (10%)</Text>
-              <Text style={priceValue}>R{serviceFee.toFixed(2)}</Text>
+              <Text style={priceLabel}>Delivery Fee</Text>
+              <Text style={priceValue}>R{deliveryFee.toFixed(2)}</Text>
             </div>
             <div style={priceRow}>
               <Text style={priceLabel}>Transaction Fee</Text>
@@ -151,7 +151,7 @@ newBookOrderEmail.PreviewProps = {
     },
   ],
   subtotal: 800.0,
-  serviceFee: 80.0,
+  deliveryFee: 80.0,
   transactionFee: 11.5,
   total: 891.5,
   orderId: "ORD123456789",

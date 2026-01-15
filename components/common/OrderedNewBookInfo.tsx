@@ -17,7 +17,7 @@ export default function OrderedNewBooksInfo(props: BoughtBooksInfoProps) {
   useEffect(() => {
     if (!props.userID) return;
     fetchData();
-  }, [props.userID]);
+  });
 
   async function fetchData() {
     try {

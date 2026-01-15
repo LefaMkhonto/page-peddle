@@ -6,6 +6,7 @@ import { eq, and, inArray } from "drizzle-orm";
 import { books, users, newBooks, newBookCart } from "@/src/drizzle/db/schema";
 import { createTransaction } from "@/src/graphql/mutations/create-transaction";
 import { checkoutLink } from "@/src/graphql/mutations/create-checkout-link";
+import { calculateNewBookDeliveryFee } from "@/lib/delivery-fee";
 
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
@@ -43,7 +44,10 @@ export const newBookCheckout = async (
       throw new Error("Delivery location is required.");
     }
 
-    const agentFee = total * 0.1 + 11.5;
+    // Calculate delivery fee based on number of books
+    const numberOfBooks = cartIds.length;
+    const { deliveryFee, estimatedTotalWeightKg, deliveryPricingModel } =
+      calculateNewBookDeliveryFee(numberOfBooks);
 
     // Update cart items with location data
     await Promise.all(
@@ -101,7 +105,7 @@ export const newBookCheckout = async (
         buyerToken: (user as any).tradesafeToken,
         sellerToken: "309Gk9fApEUGp0xi5x3ou",
         agentToken: "309Gk9fApEUGp0xi5x3ou",
-        agentFee: agentFee,
+        agentFee: deliveryFee, // Agent fee is used for delivery costs
       })) as { transactionCreate: { id: string } };
     } catch (error) {
       console.error("Error creating transaction:", error);

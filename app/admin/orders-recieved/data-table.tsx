@@ -88,7 +88,7 @@ export function DataTable<TData, TValue>({
 
   useEffect(() => {
     fetchSelectedTables();
-  }, [rowSelection]);
+  });
 
   async function fetchSelectedTables() {
     try {
