@@ -24,7 +24,7 @@ export default function EmailFooter() {
             PagePeddle
           </Text>
           <Text className="mb-[0px] mt-[4px] text-[12px] leading-[24px] text-gray-500">
-            Copyright &copy; 2025 Menseo
+            Copyright &copy; 2026 PagePeddle
             <br />
             All Rights Reserved
           </Text>

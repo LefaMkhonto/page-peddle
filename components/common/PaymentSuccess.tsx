@@ -28,15 +28,20 @@ export default function PaymentSuccess() {
 
     createOrder(transactionId)
       .then((data) => {
-        if (data.error === "Error getting the transaction details") {
+        if (
+          "error" in data &&
+          data.error === "Error getting the transaction details"
+        ) {
           setError("error creating an order for your book");
           setSuccess(undefined);
         } else if (
+          "error" in data &&
           data.error === "Error starting the delivery of the transaction"
         ) {
           setError("error creating an order for your book");
           setSuccess(undefined);
         } else if (
+          "error" in data &&
           data.error === "Order already exists for this transaction."
         ) {
           setError("Order already exists for this transaction.");

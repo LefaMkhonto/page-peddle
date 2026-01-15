@@ -3,6 +3,7 @@
 import gen from "@codedipper/random-code";
 import { getTransaction } from "@/src/graphql/queries/get-transaction";
 import { allocationStartDelivery } from "@/src/graphql/mutations/allocation-start-delivery";
+import { createNewBookOrder } from "@/actions/create-new-book-order";
 
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -18,6 +19,9 @@ import {
   conversations,
   messages,
   conversationMembers,
+  newBookOrders,
+  newBookCart,
+  newBooks,
 } from "@/src/drizzle/db/schema";
 
 const client = postgres(process.env.DATABASE_URL!, { prepare: false });
@@ -33,6 +37,16 @@ export const createOrder = async (transactionID: string | null | undefined) => {
     .where(eq(orders.tradesafeTransactionToken, transactionID ?? ""))
     .limit(1);
   const existingOrder = existingOrderRows[0];
+  if (existingOrder) {
+    return { error: "Order already exists for this transaction." };
+  }
+  // check for existing order (by tradesafe token)
+  const existingNewBookOrderRows = await db
+    .select()
+    .from(newBookOrders)
+    .where(eq(newBookOrders.tradesafeTransactionToken, transactionID ?? ""))
+    .limit(1);
+  const existingNewBookOrder = existingNewBookOrderRows[0];
   if (existingOrder) {
     return { error: "Order already exists for this transaction." };
   }
@@ -54,6 +68,11 @@ export const createOrder = async (transactionID: string | null | undefined) => {
   } catch (error) {
     console.error("Error creating transaction:", error);
     return { error: "Error getting the transaction details" };
+  }
+
+  if (TransactionResults?.transaction?.title === "Order of new books") {
+    const newBookOrderResult = await createNewBookOrder(transactionID);
+    return newBookOrderResult;
   }
 
   const parties = TransactionResults?.transaction?.parties ?? [];

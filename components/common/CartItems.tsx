@@ -30,6 +30,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   deliveryLocationSchema,
@@ -73,6 +74,7 @@ interface GroupedBook {
 }
 
 export default function CartBooks({ userId }: cartBookProps) {
+  const router = useRouter();
   const [groupedBooks, setGroupedBooks] = useState<GroupedBook[]>([]);
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState("");
@@ -203,7 +205,9 @@ export default function CartBooks({ userId }: cartBookProps) {
     0
   );
   const { deliveryFee: baseDeliveryFee } =
-    calculateNewBookDeliveryFee(numberOfBooks);
+    numberOfBooks > 0
+      ? calculateNewBookDeliveryFee(numberOfBooks)
+      : { deliveryFee: 0 };
   const transactionFee = 11.5;
 
   // Calculate payment processing fee (2.5% of preliminary total)
@@ -318,9 +322,7 @@ export default function CartBooks({ userId }: cartBookProps) {
                 "You will be redirected to the payment page. Please complete the payment to finalize your order."
               );
               setLoading(false);
-              setTimeout(() => {
-                window.location.reload();
-              }, 2000);
+              router.push(data.checkoutLink);
             } else {
               setTitle("An error occurred while trying to submit your order");
               setDescription(
