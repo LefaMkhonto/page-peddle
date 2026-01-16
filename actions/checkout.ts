@@ -73,7 +73,7 @@ export const checkout = async (
         value: total, // Assuming price is passed in total
         buyerToken: (user as any).tradesafeToken,
         sellerToken: (seller as any).tradesafeToken,
-        agentToken: "309ldc1xB6wEME03eNKxT",
+        agentToken: "309Gk9fApEUGp0xi5x3ou",
         agentFee: agentFee,
       })) as { transactionCreate: { id: string } };
     } catch (error) {
