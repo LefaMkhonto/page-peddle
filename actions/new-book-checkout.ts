@@ -117,8 +117,8 @@ export const newBookCheckout = async (
         description: bookTitles || "No title available",
         value: checkoutTotal,
         buyerToken: (user as any).tradesafeToken,
-        sellerToken: "309ldc1xB6wEME03eNKxT",
-        agentToken: "309ldc1xB6wEME03eNKxT",
+        sellerToken: "309Gk9fApEUGp0xi5x3ou",
+        agentToken: "309Gk9fApEUGp0xi5x3ou",
         agentFee: deliveryFee, // Agent fee is used for delivery costs
       })) as { transactionCreate: { id: string } };
     } catch (error) {
