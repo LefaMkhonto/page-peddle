@@ -29,21 +29,20 @@ const Header = ({ name, bookID, sold, owner }: Props) => {
         </Avatar>
         <h2 className="font-semibold">{name}</h2>
       </div>
-      {sold === false && (
+      {sold === false && owner === false && (
         <div className="ml-auto">
           <Link href={`${baseUrl}/search/${bookID}`}>
             <Book color="#22c55e" />
           </Link>
         </div>
       )}
-      {sold === true ||
-        (sold === false && owner === true && (
-          <div className="object-right">
-            <Link href={`${baseUrl}/uploaded-books/${bookID}`}>
-              <Book color="#22c55e" />
-            </Link>
-          </div>
-        ))}
+      {sold === false && owner === true && (
+        <div className="object-right">
+          <Link href={`${baseUrl}/uploaded-books/${bookID}`}>
+            <Book color="#22c55e" />
+          </Link>
+        </div>
+      )}
       {sold === true && owner === false && (
         <div className="object-right">
           <Link href={`${baseUrl}/ordered-books/${bookID}`}>

@@ -23,6 +23,25 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY!
 );
 
+// --------------------
+// Helper Functions
+// --------------------
+function decodeBase64Image(base64: string) {
+  const match = base64.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
+
+  if (!match) {
+    throw new Error("Invalid base64 image format");
+  }
+
+  const mimeType = match[1];
+  const data = match[2];
+
+  const buffer = Buffer.from(data, "base64");
+  const extension = mimeType.split("/")[1];
+
+  return { buffer, mimeType, extension };
+}
+
 export const submitImage = async (
   senderId: string | undefined,
   conversationId: string,
@@ -42,13 +61,21 @@ export const submitImage = async (
     // Upload image to Supabase Storage
     // --------------------
 
-    const buffer = Buffer.from(picture, "base64");
-    const fileName = `messages/${conversationId}/${Date.now()}.jpg`;
+    let image;
+
+    try {
+      image = decodeBase64Image(picture);
+    } catch (e) {
+      console.error("Image decode error:", e);
+      return { error: "Invalid image data" };
+    }
+
+    const filePath = `public/pictures/messages/${conversationId}/${crypto.randomUUID()}.${image.extension}`;
 
     const { error: uploadError } = await supabase.storage
       .from("pictures")
-      .upload(fileName, buffer, {
-        contentType: "image/jpeg",
+      .upload(filePath, image.buffer, {
+        contentType: image.mimeType,
         upsert: false,
       });
 
@@ -57,9 +84,11 @@ export const submitImage = async (
       return { error: "Failed to upload image" };
     }
 
-    const { data } = supabase.storage.from("pictures").getPublicUrl(fileName);
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from("pictures").getPublicUrl(filePath);
 
-    const imageUrl = data.publicUrl;
+    const imageUrl = publicUrl;
 
     // --------------------
     // Create message

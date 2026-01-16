@@ -164,7 +164,7 @@ export const createNewBookOrder = async (
     return { error: "Error starting the delivery of the transaction" };
   }
 
-  await fetch(`${baseUrl}/api/emails/newBookOrder`, {
+  await fetch(`https://pagepeddle.co.za/api/emails/newBookOrder`, {
     method: "POST",
     body: JSON.stringify({
       buyerName: userRow?.name,

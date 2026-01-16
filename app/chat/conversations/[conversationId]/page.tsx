@@ -39,7 +39,7 @@ const ConversationPage = async ({
   }
   const conversation = conversationData.data;
 
-  const bookid = conversation?.bookId?.id;
+  const bookid = conversation?.bookId;
 
   const bookRes = await fetch(
     `${baseUrl}/api/database/book/getBookById?bookId=${bookid}`
@@ -51,7 +51,7 @@ const ConversationPage = async ({
   }
   const book = bookData.data;
 
-  const owner = book?.user_id?.id === dbUser?.id ? true : false;
+  const owner = book?.userId === dbUser?.id ? true : false;
 
   if (!conversation) {
     console.error("Conversation could not be found");
@@ -83,18 +83,17 @@ const ConversationPage = async ({
   }
   const allConversationMemberships = allConversationMembershipsData.data;
 
-  const otherMembership = allConversationMemberships.filter(
-    (membership: { memberId: { id: any } }) =>
-      membership?.memberId !== dbUser?.id
-  )[0];
+  const otherMembership = allConversationMemberships.find(
+    (membership: { memberId: string }) => membership?.memberId !== dbUser?.id
+  );
 
-  if (!otherMembership || !otherMembership.memberId?.id) {
+  if (!otherMembership?.memberId) {
     console.error("Other membership or member ID not found.");
     return null;
   }
 
   const otherMemberDetailsRes = await fetch(
-    `${baseUrl}/api/database/user/getUserById?userId=${otherMembership.memberId.id}`
+    `${baseUrl}/api/database/user/getUserById?userId=${otherMembership.memberId}`
   );
   const otherMemberDetailsData = await otherMemberDetailsRes.json();
   if (otherMemberDetailsData.success != true) {

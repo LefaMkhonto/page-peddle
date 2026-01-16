@@ -45,13 +45,13 @@ const ConversationLayout = async ({ children }: Props) => {
   return (
     <>
       <ItemList title="Conversations">
-        {conversations ? (
-          conversations.length === 0 ? (
+        {chatLayout ? (
+          chatLayout.length === 0 ? (
             <p className="w-full h-full flex items-center justify-center">
               No conversation found
             </p>
           ) : (
-            conversationWithDetails.map((conversations: any) => {
+            chatLayout.map((conversations: any) => {
               return (
                 <DMConversationItem
                   key={conversations?.id}

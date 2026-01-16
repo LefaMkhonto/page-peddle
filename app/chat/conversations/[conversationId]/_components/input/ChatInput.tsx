@@ -108,7 +108,7 @@ const ChatInput = ({
       imageForm.trigger("Image1");
 
       const base64File = await convertToBase64(file);
-      setPicture(base64File.split(",")[1]);
+      setPicture(base64File);
       setUploadedImage(true);
       setIsDialogOpen(true);
     } else {
@@ -149,7 +149,7 @@ const ChatInput = ({
     }
 
     const base64File = await convertToBase64(file);
-    const picture = base64File.split(",")[1];
+    const picture = base64File;
 
     startTransition(async () => {
       submitImage(
@@ -205,7 +205,7 @@ const ChatInput = ({
                         {Picture && (
                           <div className="w-full">
                             <Image
-                              src={`data:image/jpeg;base64,${Picture}`}
+                              src={Picture}
                               alt="Uploaded Preview"
                               className="rounded border p-2 justify-self-center items-center"
                               style={{ maxWidth: "100%", height: "auto" }}

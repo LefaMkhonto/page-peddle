@@ -22,8 +22,6 @@ export default function Navbar(props: any) {
       );
       const data = await response.json();
 
-      console.log(data.data);
-
       if (data.success && Array.isArray(data.data)) {
         setCartCount(data.data.length);
       }
