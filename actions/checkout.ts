@@ -3,7 +3,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { eq, and } from "drizzle-orm";
-import { books, users } from "@/src/drizzle/db/schema";
+import { books, users, orders } from "@/src/drizzle/db/schema";
 import { createTransaction } from "@/src/graphql/mutations/create-transaction";
 import { checkoutLink } from "@/src/graphql/mutations/create-checkout-link";
 
@@ -31,6 +31,14 @@ export const checkout = async (
 
     if (existingBooks.length !== 0) {
       return { submittedBooks: true };
+    }
+    // Check if the book has already been ordered
+    const existingOrders = bookID
+      ? await db.select().from(orders).where(eq(orders.bookId, bookID))
+      : [];
+
+    if (existingOrders.length !== 0) {
+      return { error: true };
     }
 
     // Read the book
@@ -65,7 +73,7 @@ export const checkout = async (
         value: total, // Assuming price is passed in total
         buyerToken: (user as any).tradesafeToken,
         sellerToken: (seller as any).tradesafeToken,
-        agentToken: "309Gk9fApEUGp0xi5x3ou",
+        agentToken: "309ldc1xB6wEME03eNKxT",
         agentFee: agentFee,
       })) as { transactionCreate: { id: string } };
     } catch (error) {

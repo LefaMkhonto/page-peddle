@@ -49,7 +49,7 @@ export default async function Page() {
 
   let clientInfo: ClientInfo | null = null;
   try {
-    clientInfo = (await getClientToken(dbUser?.tradesafe_token)) as ClientInfo;
+    clientInfo = (await getClientToken(dbUser?.tradesafeToken)) as ClientInfo;
   } catch (error) {
     console.error("Error getting client info:", error);
     return { error: true };
@@ -87,7 +87,7 @@ export default async function Page() {
             accountType={clientInfo?.token?.bankAccount?.accountType}
             bankName={clientInfo?.token?.bankAccount?.bankName}
             branchCode={clientInfo?.token?.bankAccount?.branchCode}
-            client_token={dbUser?.tradesafe_token}
+            client_token={dbUser?.tradesafeToken}
           />
         </div>
       </div>

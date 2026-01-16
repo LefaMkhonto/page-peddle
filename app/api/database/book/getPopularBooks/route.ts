@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc } from "drizzle-orm";
+import { desc, eq, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { books } from "@/src/drizzle/db/schema";
@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     const popularBooks = await db
       .select()
       .from(books)
+      .where(eq(books.sold, false))
       .orderBy(desc(books.createdAt))
       .limit(8);
 

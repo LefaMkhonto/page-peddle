@@ -67,7 +67,7 @@ export default async function Page() {
         </div>
         <div>
           <UpdateAccountDetailsForm
-            client_token={dbUser.tradesafe_token}
+            client_token={dbUser.tradesafeToken}
             name={dbUser.name}
             surname={dbUser.surname}
           />

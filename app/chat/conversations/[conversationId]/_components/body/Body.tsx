@@ -14,9 +14,12 @@ const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
 export default function Body({ conversationID, email }: Props) {
   const [messagesWithUsers, setMessagesWithUsers] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchMessages = useCallback(async () => {
     try {
+      console.log("Fetching messages for conversation:", conversationID);
+
       // Get current user
       const userRes = await fetch(
         `/api/database/user/getUserByEmail?email=${email}`
@@ -24,6 +27,7 @@ export default function Body({ conversationID, email }: Props) {
       const userData = await userRes.json();
       if (!userData.success) throw new Error(userData.error);
       const dbUser = userData.data;
+      console.log("Current user:", dbUser?.id);
 
       // Get conversation
       const conversationRes = await fetch(
@@ -32,6 +36,7 @@ export default function Body({ conversationID, email }: Props) {
       const conversationData = await conversationRes.json();
       if (!conversationData.success) throw new Error(conversationData.error);
       const conversation = conversationData.data;
+      console.log("Conversation found:", conversation?.id);
 
       // Get messages
       const messagesRes = await fetch(
@@ -40,12 +45,19 @@ export default function Body({ conversationID, email }: Props) {
       const messagesData = await messagesRes.json();
       if (!messagesData.success) throw new Error(messagesData.error);
       const messages = messagesData.data;
+      console.log("Messages fetched:", messages?.length);
 
       // Resolve users
       const resolved = await Promise.all(
         messages.map(async (message: any) => {
+          console.log(
+            "Message senderId:",
+            message.senderId,
+            "Type:",
+            typeof message.senderId
+          );
           const userRes = await fetch(
-            `/api/database/user/getUserById?userId=${message.senderId.id}`
+            `/api/database/user/getUserById?userId=${message.senderId}`
           );
           const userData = await userRes.json();
           if (!userData.success) throw new Error(userData.error);
@@ -59,15 +71,27 @@ export default function Body({ conversationID, email }: Props) {
         })
       );
 
-      setMessagesWithUsers(resolved.reverse()); // newest at bottom
+      // Sort messages by creation time (oldest first, newest at bottom)
+      const sorted = resolved.sort((a, b) => {
+        const dateA = new Date(a.message.createdAt).getTime();
+        const dateB = new Date(b.message.createdAt).getTime();
+        return dateA - dateB;
+      });
+
+      setMessagesWithUsers(sorted);
+      setIsLoading(false);
+      console.log("Messages loaded successfully:", sorted.length);
     } catch (error) {
       console.error("Error loading messages:", error);
+      setMessagesWithUsers([]); // Clear messages on error
+      setIsLoading(false);
     }
   }, [email, conversationID]);
 
   useEffect(() => {
     fetchMessages(); // Initial fetch
-    const interval = setInterval(fetchMessages, 500);
+    // Poll every 2 seconds instead of 500ms to reduce server load
+    const interval = setInterval(fetchMessages, 2000);
     return () => clearInterval(interval);
   }, [fetchMessages]);
 
@@ -79,12 +103,12 @@ export default function Body({ conversationID, email }: Props) {
 
   return (
     <>
-      {messagesWithUsers.length === 0 && (
+      {isLoading && messagesWithUsers.length === 0 && (
         <div className="flex justify-center items-center h-full">
           <BeatLoader />
         </div>
       )}
-      <div className="flex-1 w-full flex overflow-y-scroll flex-col-reverse gap-2 p-3 no-scrollbar">
+      <div className="flex-1 w-full flex overflow-y-scroll flex-col gap-2 p-3 no-scrollbar">
         {messagesWithUsers.map(
           (
             {
@@ -101,8 +125,8 @@ export default function Body({ conversationID, email }: Props) {
             const currentDate = formatDate(message.createdAt);
             const showDateSeparator = currentDate !== lastDate;
             const lastByUser =
-              index > 0 &&
-              messagesWithUsers[index - 1]?.message.senderId ===
+              index < messagesWithUsers.length - 1 &&
+              messagesWithUsers[index + 1]?.message.senderId ===
                 message.senderId;
 
             const messageBlock = (
