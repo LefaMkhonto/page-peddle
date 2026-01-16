@@ -13,7 +13,7 @@ type Props = {
   fromCurrentUser: boolean;
   lastByUser: boolean;
   content: string[];
-  createdAt: number;
+  createdAt: string | number;
   type: string;
   url: string;
 };
@@ -26,8 +26,8 @@ const Message = ({
   type,
   url,
 }: Props) => {
-  const formatTime = (timestamp: number) => {
-    return format(timestamp, "HH:mm");
+  const formatTime = (timestamp: string | number) => {
+    return format(new Date(timestamp), "HH:mm");
   };
   return (
     <div className={cn("flex items-end", { "justify-end": fromCurrentUser })}>

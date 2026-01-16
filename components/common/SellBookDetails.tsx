@@ -195,6 +195,7 @@ export default function SellBookDetails(props: SellBookDetailsProps) {
         if (data.success === true) {
           setLoading(false);
         } else if (data.error === true) {
+          setOpen(false);
           deliveryCodeForm.setError("Code", {
             type: "manual",
             message: "Incorrrect order number",
