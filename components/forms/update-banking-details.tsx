@@ -85,8 +85,8 @@ export default function UpdateAccountDetailsForm(
         if (banksData.success != true) {
           console.error("Error:", banksData.error);
         }
-        const banks = banksData.data;
-        setBanks(banks);
+        const bank = banksData.data;
+        setBanks(bank);
       } catch (error) {
         console.error("Error fetching records:", error);
       }
