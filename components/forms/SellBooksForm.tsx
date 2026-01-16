@@ -415,6 +415,7 @@ export default function SellBooksForm(props: SellBooksFormProps) {
                   <FormDescription>
                     Type in the amount you wish to charge for your book.
                   </FormDescription>
+                  <FormSuccess message="Please note our escrow account charges a R5.75 withdrawal fee when you withdraw your funds." />
                   <FormMessage />
                 </FormItem>
               )}
