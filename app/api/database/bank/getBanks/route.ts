@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { books } from "@/src/drizzle/db/schema";
+import { banks } from "@/src/drizzle/db/schema";
 import { eq, and } from "drizzle-orm";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -14,7 +14,7 @@ const db = drizzle(client);
 
 export async function GET(request: Request) {
   try {
-    const banksData = await db.select().from(books);
+    const banksData = await db.select().from(banks);
 
     return NextResponse.json({ success: true, data: banksData });
   } catch (error: any) {
