@@ -17,21 +17,21 @@ export default async function Page() {
   const session = await getServerSession(authConfig);
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const userRes = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`,
   );
   const userData = await userRes.json();
   if (userData.success != true) {
     console.error("Error:", userData.error);
   }
   const dbUser = userData.data;
-  if (dbUser != null)
-    return (
-      <div className="flex flex-col justify-center items-center bg-white w-full">
-        <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
-        <div className="my-6 md:my-12">
-          <NewBookSearchPage user={dbUser.id} />
-        </div>
-        <Footer />
+
+  return (
+    <div className="flex flex-col justify-center items-center bg-white w-full">
+      <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
+      <div className="my-6 md:my-12">
+        <NewBookSearchPage user={dbUser.id} />
       </div>
-    );
+      <Footer />
+    </div>
+  );
 }
