@@ -29,7 +29,7 @@ export default async function Page() {
     <div className="flex flex-col justify-center items-center bg-white w-full">
       <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
       <div className="my-6 md:my-12">
-        <NewBookSearchPage user={dbUser.id} />
+        <NewBookSearchPage user={dbUser?.id} />
       </div>
       <Footer />
     </div>
