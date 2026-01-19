@@ -19,7 +19,7 @@ import Link from "next/link";
 import NoResults from "./NoResults";
 
 interface SearchPageProps {
-  user: string;
+  user?: string;
 }
 
 type PageInfo = {
@@ -67,7 +67,7 @@ export default function SearchPage(props: SearchPageProps) {
 
     try {
       const schoolRes = await fetch(
-        `/api/database/school/getSchoolByValue?School=${School}`
+        `/api/database/school/getSchoolByValue?School=${School}`,
       );
       const schoolJson = await schoolRes.json();
 
@@ -77,7 +77,7 @@ export default function SearchPage(props: SearchPageProps) {
       setSchoolId(id);
 
       const res = await fetch(
-        `/api/database/book/getPagination?isbn=${Isbn}&schoolId=${id}`
+        `/api/database/book/getPagination?isbn=${Isbn}&schoolId=${id}`,
       );
       const json = await res.json();
 
@@ -87,7 +87,7 @@ export default function SearchPage(props: SearchPageProps) {
         json.data.map((r: any) => ({
           ...r,
           schoolLabel: schoolJson.data.label,
-        }))
+        })),
       );
       setPageInfo(json.pageInfo);
     } finally {
@@ -98,68 +98,6 @@ export default function SearchPage(props: SearchPageProps) {
   useEffect(() => {
     fetchFirstPage();
   }, [fetchFirstPage]);
-
-  // --------------------
-  // Next Page
-  // --------------------
-
-  // async function nextPage() {
-  //   if (!pageInfo?.hasMore || isNavigating || !schoolId) return;
-
-  //   setIsNavigating(true);
-
-  //   try {
-  //     const res = await fetch(
-  //       `/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${pageInfo.nextCursor}&direction=next`
-  //     );
-  //     const json = await res.json();
-
-  //     if (!json.success) return;
-
-  //     setRecords(
-  //       json.data.map((r: any) => ({
-  //         ...r,
-  //         schoolLabel: records[0]?.schoolLabel ?? "Unknown School",
-  //       }))
-  //     );
-  //     setPageInfo(json.pageInfo);
-  //   } finally {
-  //     setIsNavigating(false);
-  //   }
-  // }
-
-  // --------------------
-  // Previous Page
-  // --------------------
-
-  // async function previousPage() {
-  //   if (!pageInfo?.prevCursor || isNavigating || !schoolId) return;
-
-  //   setIsNavigating(true);
-
-  //   try {
-  //     const res = await fetch(
-  //       `/api/database/book/getPagination?isbn=${Isbn}&schoolId=${schoolId}&pageCursor=${pageInfo.prevCursor}&direction=previous`
-  //     );
-  //     const json = await res.json();
-
-  //     if (!json.success) return;
-
-  //     setRecords(
-  //       json.data.map((r: any) => ({
-  //         ...r,
-  //         schoolLabel: records[0]?.schoolLabel ?? "Unknown School",
-  //       }))
-  //     );
-  //     setPageInfo(json.pageInfo);
-  //   } finally {
-  //     setIsNavigating(false);
-  //   }
-  // }
-
-  // --------------------
-  // Render
-  // --------------------
 
   return (
     <div className="flex min-h-screen flex-col items-center">

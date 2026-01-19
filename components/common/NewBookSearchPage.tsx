@@ -20,7 +20,7 @@ import NoResults from "./NoResults";
 import { motion } from "framer-motion";
 
 interface SearchPageProps {
-  user: string;
+  user?: string;
 }
 
 type PageInfo = {
@@ -60,7 +60,7 @@ export default function NewBookSearchPage(props: SearchPageProps) {
       params.set("limit", String(limit));
 
       const searchRes = await fetch(
-        `/api/database/book/getNewBookSearchPage?${params.toString()}`
+        `/api/database/book/getNewBookSearchPage?${params.toString()}`,
       );
       const searchJson = await searchRes.json();
 
