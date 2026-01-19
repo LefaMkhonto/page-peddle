@@ -18,7 +18,7 @@ export default function Navbar(props: any) {
   const fetchCartCount = async () => {
     try {
       const response = await fetch(
-        `/api/database/cart/getAllCartBooksByUserId?userId=${props.userId}`
+        `/api/database/cart/getAllCartBooksByUserId?userId=${props.userId}`,
       );
       const data = await response.json();
 
@@ -45,14 +45,16 @@ export default function Navbar(props: any) {
           </Link>
         </span>
         <div className="flex flex-row align-middle justify-self-end mx-6 items-center space-x-6">
-          <Link href={"/cart"} className="relative">
-            <ShoppingCart color="#22c55e" />
-            {props.session && cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                {cartCount}
-              </span>
-            )}
-          </Link>
+          {props.session && (
+            <Link href="/cart" className="relative">
+              <ShoppingCart color="#22c55e" />
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+          )}
           {props.session && (
             <Link href={"/chat/conversations"}>
               <Mail color="#22c55e" />

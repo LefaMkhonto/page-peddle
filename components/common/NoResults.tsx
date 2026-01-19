@@ -40,9 +40,27 @@ export default function NoResults(props: NoResultsProps) {
           </div>
         )}
         {props.page === "newBookSearch" && (
-          <div>
+          <div className="text-center space-y-2">
             <h1>No results found for &apos;{props.search}&apos;.</h1>
             <h1>Please try again</h1>
+            <div className="mt-4 pt-4 border-t">
+              <p className="text-sm text-gray-600">
+                Can&apos;t find your book? If you have the correct ISBN or
+                title,
+              </p>
+              <p className="text-sm text-gray-600">
+                email us at{" "}
+                <a
+                  href="mailto:orders@pagepeddle.co.za"
+                  className="text-green-600 hover:text-green-700 underline font-semibold"
+                >
+                  orders@pagepeddle.co.za
+                </a>
+              </p>
+              <p className="text-sm text-gray-600">
+                and we&apos;ll try to find it through our supplier.
+              </p>
+            </div>
           </div>
         )}
         {props.page === "wishlist" && (

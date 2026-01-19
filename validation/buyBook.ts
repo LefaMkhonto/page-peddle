@@ -3,7 +3,9 @@ import { z } from "zod";
 export const buyBookSchema = z.object({
   Isbn: z
     .string()
-    .length(13, { message: "Must be of length 13" })
+    .refine((num) => num.length === 10 || num.length === 13, {
+      message: "Must be of length 10 or 13",
+    })
     .refine((num) => !isNaN(parseFloat(num)), {
       message: "A number is required",
     }),
