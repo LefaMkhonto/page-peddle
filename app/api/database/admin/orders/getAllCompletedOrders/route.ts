@@ -17,6 +17,7 @@ export async function GET(request: Request) {
     const orders = await db
       .select({
         userName: users.name,
+        userSurname: users.surname,
         userEmail: users.email,
         id: newBookOrders.id,
         newBookIds: newBookOrders.newBookIds,
@@ -31,13 +32,17 @@ export async function GET(request: Request) {
       .from(newBookOrders)
       .innerJoin(users, eq(users.id, newBookOrders.userId))
       .where(
-        and(eq(newBookOrders.delivery, true), eq(newBookOrders.recieved, true))
+        and(
+          eq(newBookOrders.delivery, true),
+          eq(newBookOrders.recieved, true),
+          eq(newBookOrders.cancelled, false),
+        ),
       );
 
     if (!orders) {
       return NextResponse.json(
         { success: false, error: "User not found" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -74,21 +79,21 @@ export async function GET(request: Request) {
               quantity: quantity,
               color: color,
             };
-          })
+          }),
         );
 
         return {
           ...order,
           booksOrdered: booksOrdered,
         };
-      })
+      }),
     );
 
     return NextResponse.json({ success: true, data: updatedOrders });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -7,7 +7,7 @@ import { authConfig } from "@/lib/auth";
 
 export default async function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center bg-white">
+    <main className="flex flex-col items-center bg-white w-full">
       <HomePage />
     </main>
   );

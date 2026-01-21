@@ -14,6 +14,7 @@ export type AwaitingDeliveryOrder = {
     color: string;
   }>;
   userName: string;
+  userSurname: string;
   userEmail: string;
   orderDate: string;
   street?: string;
@@ -90,6 +91,11 @@ export const awaitingDeliveryColumns: ColumnDef<AwaitingDeliveryOrder>[] = [
         </Button>
       );
     },
+    cell: ({ row }) => {
+      const name = row.original.userName || "";
+      const surname = row.original.userSurname || "";
+      return <div>{`${name} ${surname}`.trim()}</div>;
+    },
   },
   {
     accessorKey: "userEmail",
@@ -110,7 +116,12 @@ export const awaitingDeliveryColumns: ColumnDef<AwaitingDeliveryOrder>[] = [
     },
     cell: ({ row }) => {
       const date = new Date(row.getValue("orderDate"));
-      return <div>{date.toLocaleString()}</div>;
+      return (
+        <div className="text-sm space-y-1">
+          <p>{date.toLocaleDateString()}</p>
+          <p>{date.toLocaleTimeString()}</p>
+        </div>
+      );
     },
   },
   {

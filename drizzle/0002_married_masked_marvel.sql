@@ -1,0 +1,1 @@
+ALTER TABLE "new_book_orders" ADD COLUMN "cancelled" boolean DEFAULT false NOT NULL;

@@ -32,6 +32,7 @@ interface OrderData {
   id: string;
   recieved: boolean;
   delivery: boolean;
+  cancelled: boolean;
   books: OrderBook[];
   newBookIds: string[];
   street?: string;
@@ -53,17 +54,17 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
   const [orderData, setOrderData] = useState<OrderData | null>(null);
 
   const [title, setTitle] = useState(
-    "Are you sure you want to cancel your order"
+    "Are you sure you want to cancel your order",
   );
   const [description, setDescription] = useState(
-    "If you cancel your order, the book you ordered will be returned on the market and you will be refunded."
+    "If you cancel your order, the book you ordered will be returned on the market and you will be refunded.",
   );
 
   useEffect(() => {
     async function fetchData() {
       try {
         const orderRes = await fetch(
-          `/api/database/orders/getNewBookOrderByOrderId?orderId=${props.orderId}`
+          `/api/database/orders/getNewBookOrderByOrderId?orderId=${props.orderId}`,
         );
         const orderDataRes = await orderRes.json();
         if (orderDataRes.success) {
@@ -91,14 +92,17 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
   const deliveryFee = Number(orderData?.deliveryFee || 0);
   const transactionFee = 11.5;
   const checkoutTotal = Number(
-    (total + deliveryFee + transactionFee).toFixed(2)
+    (total + deliveryFee + transactionFee).toFixed(2),
   );
 
   const getStatusInfo = () => {
+    const isCancelled = orderData?.cancelled;
     const isEnroute = orderData?.recieved && orderData?.delivery;
     const isSoonDelivered = orderData?.recieved && !orderData?.delivery;
 
-    if (isEnroute) {
+    if (isCancelled) {
+      return { text: "Cancelled", color: "bg-red-100 text-red-800" };
+    } else if (isEnroute) {
       return { text: "Enroute", color: "bg-blue-100 text-blue-800" };
     } else if (isSoonDelivered) {
       return {
@@ -268,7 +272,7 @@ export default function OrderedNewBookDetails(props: OrderedNewBookProps) {
         </div>
 
         {/* Cancel Button */}
-        {!orderData.delivery && (
+        {!orderData.delivery && !orderData.cancelled && (
           <Button
             className="bg-red-600 hover:bg-red-400 w-full mt-4"
             onClick={handleClickCancel}

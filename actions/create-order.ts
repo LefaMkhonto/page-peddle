@@ -66,7 +66,7 @@ export const createOrder = async (transactionID: string | null | undefined) => {
       };
     };
   } catch (error) {
-    console.error("Error creating transaction:", error);
+    console.error("Error getting transaction:", error);
     return { error: "Error getting the transaction details" };
   }
 
@@ -110,16 +110,16 @@ export const createOrder = async (transactionID: string | null | undefined) => {
         eq(books.name, TransactionResults?.transaction?.title ?? ""),
         eq(
           books.description,
-          TransactionResults?.transaction?.description ?? ""
-        )
-      )
+          TransactionResults?.transaction?.description ?? "",
+        ),
+      ),
     )
     .limit(1);
   const book = bookRows[0];
 
   if (!book) {
     throw new Error(
-      "Book not found for the given seller and transaction details."
+      "Book not found for the given seller and transaction details.",
     );
   }
 
@@ -243,8 +243,8 @@ export const createOrder = async (transactionID: string | null | undefined) => {
   if (wishlistIDs.length > 0) {
     await Promise.all(
       wishlistIDs.map((id: string) =>
-        db.delete(wishlist).where(eq(wishlist.id, id)).execute()
-      )
+        db.delete(wishlist).where(eq(wishlist.id, id)).execute(),
+      ),
     );
   }
 
@@ -255,8 +255,8 @@ export const createOrder = async (transactionID: string | null | undefined) => {
     .where(
       and(
         eq(friends.user1Id, userId ?? ""),
-        eq(friends.user2Id, sellerId ?? "")
-      )
+        eq(friends.user2Id, sellerId ?? ""),
+      ),
     )
     .limit(1);
   const friend1 = friend1Rows[0];
@@ -267,8 +267,8 @@ export const createOrder = async (transactionID: string | null | undefined) => {
     .where(
       and(
         eq(friends.user1Id, sellerId ?? ""),
-        eq(friends.user2Id, userId ?? "")
-      )
+        eq(friends.user2Id, userId ?? ""),
+      ),
     )
     .limit(1);
   const friend2 = friend2Rows[0];
