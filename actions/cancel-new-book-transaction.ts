@@ -25,7 +25,7 @@ export const cancelTransactionNewBook = async (orderId: string | undefined) => {
 
   const userRow = order?.userId
     ? ((await db.select().from(users).where(eq(users.id, order.userId))).at(
-        0
+        0,
       ) ?? null)
     : null;
   // Group by newBookId and calculate quantities
@@ -39,7 +39,7 @@ export const cancelTransactionNewBook = async (orderId: string | undefined) => {
       acc[bookId].cartIds.push(item);
       return acc;
     },
-    {} as Record<string, { quantity: number; cartIds: string[] }>
+    {} as Record<string, { quantity: number; cartIds: string[] }>,
   );
 
   const books = await db
@@ -51,7 +51,7 @@ export const cancelTransactionNewBook = async (orderId: string | undefined) => {
   const subtotal = books.reduce(
     (sum: number, book) =>
       sum + Number(book.price) * (groupedByBookId[book.id]?.quantity ?? 1),
-    0
+    0,
   );
   const deliveryFee = Number(order?.deliveryFee ?? 0);
   const transactionFee = 11.5;
@@ -67,32 +67,32 @@ export const cancelTransactionNewBook = async (orderId: string | undefined) => {
     return { error: true };
   }
 
-  await fetch(
-    `https://pagepeddle.co.za/api/emails/cancelNewBookTransactionBuyer`,
-    {
-      method: "POST",
-      body: JSON.stringify({
-        buyerName: userRow?.name,
-        orderNumber: order?.id,
-        books: books.map((book) => ({
-          isbn: book.isbn,
-          title: book.name,
-          imageUrl: book.pictureUrls,
-          price: book.price,
-          quantity: groupedByBookId[book.id]?.quantity ?? 1,
-        })),
-        subtotal: subtotal,
-        deliveryFee: deliveryFee,
-        transactionFee: transactionFee,
-        total: total,
-        orderId: order?.id,
-        email: userRow?.email,
-      }),
-    }
-  );
+  await fetch(`https://pagepeddle.co.za/api/emails/cancelNewBookTransaction`, {
+    method: "POST",
+    body: JSON.stringify({
+      buyerName: userRow?.name,
+      orderNumber: order?.id,
+      books: books.map((book) => ({
+        isbn: book.isbn,
+        title: book.name,
+        imageUrl: book.pictureUrls,
+        price: book.price,
+        quantity: groupedByBookId[book.id]?.quantity ?? 1,
+      })),
+      subtotal: subtotal,
+      deliveryFee: deliveryFee,
+      transactionFee: transactionFee,
+      total: total,
+      orderId: order?.id,
+      email: userRow?.email,
+    }),
+  });
 
   if (orderId) {
-    await db.delete(newBookOrders).where(eq(newBookOrders.id, orderId));
+    await db
+      .update(newBookOrders)
+      .set({ cancelled: true })
+      .where(eq(newBookOrders.id, orderId));
   }
 
   return {

@@ -91,15 +91,15 @@ export const newBookOrderEmail = ({
 
           <Section style={priceBreakdown}>
             <div style={priceRow}>
-              <Text style={priceLabel}>Subtotal</Text>
+              <Text style={priceLabel}>Subtotal:</Text>
               <Text style={priceValue}>R{subtotal.toFixed(2)}</Text>
             </div>
             <div style={priceRow}>
-              <Text style={priceLabel}>Delivery Fee</Text>
+              <Text style={priceLabel}>Delivery Fee:</Text>
               <Text style={priceValue}>R{deliveryFee.toFixed(2)}</Text>
             </div>
             <div style={priceRow}>
-              <Text style={priceLabel}>Transaction Fee</Text>
+              <Text style={priceLabel}>Transaction Fee:</Text>
               <Text style={priceValue}>R{transactionFee.toFixed(2)}</Text>
             </div>
             <Hr style={hr} />
@@ -200,10 +200,11 @@ const booksContainer = {
 
 const bookItem = {
   display: "flex",
-  gap: "16px",
+  gap: "24px",
   marginBottom: "20px",
   borderBottom: "1px solid #e5e7eb",
   paddingBottom: "16px",
+  alignItems: "flex-start" as const,
 };
 
 const bookImage: React.CSSProperties = {
@@ -242,7 +243,8 @@ const priceBreakdown = {
 const priceRow = {
   display: "flex",
   justifyContent: "space-between",
-  marginBottom: "12px",
+  marginBottom: "16px",
+  paddingRight: "20px",
 };
 
 const priceLabel = {

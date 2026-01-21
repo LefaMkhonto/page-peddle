@@ -17,6 +17,7 @@ export async function GET(request: Request) {
     const orders = await db
       .select({
         userName: users.name,
+        userSurname: users.surname,
         userEmail: users.email,
         id: newBookOrders.id,
         newBookIds: newBookOrders.newBookIds,
@@ -32,8 +33,9 @@ export async function GET(request: Request) {
       .where(
         and(
           eq(newBookOrders.delivery, false),
-          eq(newBookOrders.recieved, false)
-        )
+          eq(newBookOrders.recieved, false),
+          eq(newBookOrders.cancelled, false),
+        ),
       );
 
     if (!orders || orders.length === 0) {
@@ -69,21 +71,21 @@ export async function GET(request: Request) {
               quantity: quantity,
               color: color,
             };
-          })
+          }),
         );
 
         return {
           ...order,
           booksOrdered: booksOrdered,
         };
-      })
+      }),
     );
 
     return NextResponse.json({ success: true, data: updatedOrders });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

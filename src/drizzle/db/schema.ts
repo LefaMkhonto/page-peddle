@@ -34,7 +34,7 @@ export const banks = pgTable(
   (table) => [
     unique("banks_value_key").on(table.value),
     unique("banks_label_key").on(table.label),
-  ]
+  ],
 );
 
 export const users = pgTable(
@@ -59,7 +59,7 @@ export const users = pgTable(
   (table) => [
     unique("user_email_unique").on(table.email),
     unique("user_tradesafe_token_key").on(table.tradesafeToken),
-  ]
+  ],
 );
 
 export const accounts = pgTable(
@@ -85,7 +85,7 @@ export const accounts = pgTable(
         columns: [account.provider, account.providerAccountId],
       }),
     },
-  ]
+  ],
 );
 
 export const session = pgTable("session", {
@@ -119,7 +119,7 @@ export const verificationTokens = pgTable(
         columns: [verificationToken.identifier, verificationToken.token],
       }),
     },
-  ]
+  ],
 );
 
 export const authenticators = pgTable(
@@ -145,7 +145,7 @@ export const authenticators = pgTable(
         columns: [authenticator.userId, authenticator.credentialID],
       }),
     },
-  ]
+  ],
 );
 
 // NOTE:
@@ -175,7 +175,7 @@ export const schools = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (t) => [unique().on(t.value)]
+  (t) => [unique().on(t.value)],
 );
 
 export const books = pgTable("books", {
@@ -244,6 +244,7 @@ export const newBookOrders = pgTable("new_book_orders", {
   deliveryLink: text("delivery_link"),
   recieved: boolean("recieved").default(false).notNull(),
   delivery: boolean("delivery").default(false).notNull(),
+  cancelled: boolean("cancelled").default(false).notNull(),
   newBookIds: text("new_book_ids").array(),
   street: text("street"),
   city: text("city"),
@@ -301,7 +302,7 @@ export const wishlist = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (t) => [unique().on(t.bookId, t.wishlisterId)]
+  (t) => [unique().on(t.bookId, t.wishlisterId)],
 );
 
 /* =========================
@@ -354,13 +355,13 @@ export const conversationMembers = pgTable(
       {
         onDelete: "cascade",
         onUpdate: "cascade",
-      }
+      },
     ),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),
   },
-  (t) => [unique().on(t.memberId, t.conversationId)]
+  (t) => [unique().on(t.memberId, t.conversationId)],
 );
 
 export const friends = pgTable(
@@ -383,7 +384,7 @@ export const friends = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (t) => [unique().on(t.user1Id, t.user2Id)]
+  (t) => [unique().on(t.user1Id, t.user2Id)],
 );
 
 /* =========================
@@ -448,5 +449,5 @@ export const passwordResetTokens = pgTable(
   (table) => [
     unique("password_reset_tokens_token_key").on(table.token),
     unique("password_reset_tokens_email_key").on(table.email),
-  ]
+  ],
 );

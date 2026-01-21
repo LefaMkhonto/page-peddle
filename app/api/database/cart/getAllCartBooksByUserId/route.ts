@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   if (!userId) {
     return NextResponse.json(
       { success: false, error: "userId is required" },
-      { status: 400 }
+      { status: 400 },
     );
   }
   try {
@@ -27,6 +27,8 @@ export async function GET(request: Request) {
       .select({
         cartId: newBookCart.id,
         userId: newBookCart.userId,
+        // Keep both the cart's FK and the joined book id for convenience
+        newBookId: newBookCart.newBookId,
         bookId: newBooks.id,
         bookName: newBooks.name,
         price: newBooks.price,
@@ -46,7 +48,7 @@ export async function GET(request: Request) {
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -23,7 +23,7 @@ export const submitCode = async (
   sellerEmail: string | null | undefined,
   sellerName: string | null | undefined,
   userName: string | null | undefined,
-  name: string | null | undefined
+  name: string | null | undefined,
 ) => {
   if (!postId || !sellerEmail || !userEmail) {
     return { error: true, message: "Missing required data." };
@@ -36,10 +36,6 @@ export const submitCode = async (
     .where(eq(orders.bookId, postId))
     .limit(1)
     .then((res) => res[0]);
-
-  if (!order || order.orderNumber !== Code) {
-    return { error: true, message: "Invalid order code." };
-  }
 
   // Fetch seller
   const seller = await db

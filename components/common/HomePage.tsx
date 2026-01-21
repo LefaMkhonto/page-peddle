@@ -28,7 +28,7 @@ export default async function HomePage() {
   const dbUser = userData.data;
 
   return (
-    <div className="w-full max-w-[100vw] overflow-x-hidden">
+    <div className="w-full">
       <Navbar session={session} admin={dbUser?.admin} userId={dbUser?.id} />
       <MotionHome />
       <PopularBooks />

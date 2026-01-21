@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { newBookCheckout } from "@/actions/new-book-checkout";
 import { updateCartLocation } from "@/actions/update-cart-location";
+import { addToCart } from "@/actions/add-to-cart";
+import { removeFromCart } from "@/actions/remove-from-cart";
 import AlertDialogue from "@/components/common/AlertDialogue";
 import CustomAlertDialogNoButton from "@/components/custom/customAlertDialogNoButton";
 import NoResults from "./NoResults";
@@ -111,7 +113,7 @@ export default function CartBooks({ userId }: cartBookProps) {
   useEffect(() => {
     async function getBooks() {
       const userRes = await fetch(
-        `/api/database/cart/getAllCartBooksByUserId?userId=${userId}`
+        `/api/database/cart/getAllCartBooksByUserId?userId=${userId}`,
       );
       const bookData = await userRes.json();
 
@@ -164,7 +166,7 @@ export default function CartBooks({ userId }: cartBookProps) {
           acc[book.isbn].cartIds.push(book.cartId);
           return acc;
         },
-        {}
+        {},
       );
 
       setGroupedBooks(Object.values(grouped));
@@ -196,13 +198,13 @@ export default function CartBooks({ userId }: cartBookProps) {
   // Calculate books subtotal
   const total = groupedBooks.reduce(
     (sum, book) => sum + book.price * book.quantity,
-    0
+    0,
   );
 
   // Calculate delivery fee based on number of books
   const numberOfBooks = groupedBooks.reduce(
     (sum, book) => sum + book.quantity,
-    0
+    0,
   );
   const { deliveryFee: baseDeliveryFee } =
     numberOfBooks > 0
@@ -214,11 +216,11 @@ export default function CartBooks({ userId }: cartBookProps) {
   const preliminaryTotal = total + baseDeliveryFee + transactionFee;
   const paymentProcessingFee = Number((preliminaryTotal * 0.025).toFixed(2));
   const deliveryFee = Number(
-    (baseDeliveryFee + paymentProcessingFee).toFixed(2)
+    (baseDeliveryFee + paymentProcessingFee).toFixed(2),
   );
 
   const checkoutTotal = Number(
-    (total + deliveryFee + transactionFee).toFixed(2)
+    (total + deliveryFee + transactionFee).toFixed(2),
   );
 
   const handleSelectSuggestion = (suggestion: LocationSuggestion) => {
@@ -252,7 +254,7 @@ export default function CartBooks({ userId }: cartBookProps) {
   };
 
   async function onLocationSubmit(
-    values: z.infer<typeof deliveryLocationSchema>
+    values: z.infer<typeof deliveryLocationSchema>,
   ) {
     setLocationValidating(true);
     setLocationError(null);
@@ -264,7 +266,7 @@ export default function CartBooks({ userId }: cartBookProps) {
         values.city,
         values.postalCode,
         values.town,
-        values.province
+        values.province,
       );
 
       if (result.valid && result.data) {
@@ -280,7 +282,7 @@ export default function CartBooks({ userId }: cartBookProps) {
           values.city,
           values.postalCode,
           values.town,
-          values.province
+          values.province,
         );
 
         setTimeout(() => setLocationSuccess(false), 3000);
@@ -299,7 +301,7 @@ export default function CartBooks({ userId }: cartBookProps) {
     if (!cartLocation) {
       setTitle("Delivery location required");
       setDescription(
-        "Please provide a valid delivery location before proceeding to checkout."
+        "Please provide a valid delivery location before proceeding to checkout.",
       );
       setOpen(true);
       return;
@@ -309,7 +311,7 @@ export default function CartBooks({ userId }: cartBookProps) {
     setLoading(true);
 
     const cartIds = groupedBooks.flatMap((book) =>
-      book.cartIds.slice(0, book.quantity)
+      book.cartIds.slice(0, book.quantity),
     );
 
     if (userId != undefined) {
@@ -319,14 +321,14 @@ export default function CartBooks({ userId }: cartBookProps) {
             if (data.success === true) {
               setTitle("Redirecting to payment page...");
               setDescription(
-                "You will be redirected to the payment page. Please complete the payment to finalize your order."
+                "You will be redirected to the payment page. Please complete the payment to finalize your order.",
               );
               setLoading(false);
               router.push(data.checkoutLink);
             } else {
               setTitle("An error occurred while trying to submit your order");
               setDescription(
-                "Please try again later or contact support if the problem persists."
+                "Please try again later or contact support if the problem persists.",
               );
               setLoading(false);
             }
@@ -341,17 +343,78 @@ export default function CartBooks({ userId }: cartBookProps) {
     }
   }
 
-  const updateQuantity = (isbn: string, newQuantity: number) => {
-    if (newQuantity <= 0) {
-      setGroupedBooks(groupedBooks.filter((book) => book.isbn !== isbn));
-      return;
-    }
+  const updateQuantity = async (isbn: string, newQuantity: number) => {
+    const book = groupedBooks.find((b) => b.isbn === isbn);
+    if (!book) return;
 
-    setGroupedBooks(
-      groupedBooks.map((book) =>
-        book.isbn === isbn ? { ...book, quantity: newQuantity } : book
-      )
-    );
+    const currentQuantity = book.quantity;
+
+    if (newQuantity < currentQuantity) {
+      // Remove one item from cart
+      const cartIdToRemove = book.cartIds[book.cartIds.length - 1];
+      if (cartIdToRemove) {
+        const result = await removeFromCart(cartIdToRemove);
+        if (result.success) {
+          if (newQuantity <= 0) {
+            setGroupedBooks(groupedBooks.filter((b) => b.isbn !== isbn));
+          } else {
+            setGroupedBooks(
+              groupedBooks.map((b) =>
+                b.isbn === isbn
+                  ? {
+                      ...b,
+                      quantity: newQuantity,
+                      cartIds: b.cartIds.slice(0, -1),
+                    }
+                  : b,
+              ),
+            );
+          }
+        }
+      }
+    } else if (newQuantity > currentQuantity) {
+      // Add one item to cart - need to get the book ID first
+      const userRes = await fetch(
+        `/api/database/cart/getAllCartBooksByUserId?userId=${userId}`,
+      );
+      const bookData = await userRes.json();
+
+      if (bookData.success) {
+        const matchingBook = bookData.data.find((b: any) => b.isbn === isbn);
+        if (matchingBook && matchingBook.newBookId) {
+          const result = await addToCart(matchingBook.newBookId, userId);
+          if (result.success) {
+            // Refresh the cart to get the new cartId
+            const refreshRes = await fetch(
+              `/api/database/cart/getAllCartBooksByUserId?userId=${userId}`,
+            );
+            const refreshData = await refreshRes.json();
+
+            if (refreshData.success) {
+              const grouped = refreshData.data.reduce(
+                (acc: Record<string, GroupedBook>, book: any) => {
+                  if (!acc[book.isbn]) {
+                    acc[book.isbn] = {
+                      isbn: book.isbn,
+                      bookName: book.bookName,
+                      bookUrl: book.bookUrl,
+                      price: parseFloat(book.price),
+                      quantity: 0,
+                      cartIds: [],
+                    };
+                  }
+                  acc[book.isbn].quantity += 1;
+                  acc[book.isbn].cartIds.push(book.cartId);
+                  return acc;
+                },
+                {},
+              );
+              setGroupedBooks(Object.values(grouped));
+            }
+          }
+        }
+      }
+    }
   };
 
   return (
