@@ -30,7 +30,7 @@ const db = drizzle({ client });
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
 export const createNewBookOrder = async (
-  transactionID: string | null | undefined
+  transactionID: string | null | undefined,
 ) => {
   // check for existing order (by tradesafe token)
   const existingOrderRows = await db
@@ -58,7 +58,7 @@ export const createNewBookOrder = async (
       };
     };
   } catch (error) {
-    console.error("Error creating transaction:", error);
+    console.error("Error getting transaction on new book order:", error);
     return { error: "Error getting the transaction details" };
   }
 
@@ -122,7 +122,7 @@ export const createNewBookOrder = async (
   const preliminaryTotal = subtotal + baseDeliveryFee + transactionFee;
   const paymentProcessingFee = Number((preliminaryTotal * 0.025).toFixed(2));
   const deliveryFee = Number(
-    (baseDeliveryFee + paymentProcessingFee).toFixed(2)
+    (baseDeliveryFee + paymentProcessingFee).toFixed(2),
   );
 
   const total = Number((subtotal + deliveryFee + transactionFee).toFixed(2));

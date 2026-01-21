@@ -13,7 +13,7 @@ export const checkout = async (
   total: number | null,
   userID: string | null,
   sellerID: string | null | undefined,
-  bookID: string | undefined
+  bookID: string | undefined,
 ) => {
   // Initialize client each call (similar to change-username.ts)
   const client = postgres(process.env.DATABASE_URL!, { prepare: false });
@@ -73,7 +73,7 @@ export const checkout = async (
         value: total, // Assuming price is passed in total
         buyerToken: (user as any).tradesafeToken,
         sellerToken: (seller as any).tradesafeToken,
-        agentToken: "309Gk9fApEUGp0xi5x3ou",
+        agentToken: process.env.TRADESAFE_AGENT_TOKEN!,
         agentFee: agentFee,
       })) as { transactionCreate: { id: string } };
     } catch (error) {

@@ -54,7 +54,7 @@ export function DataTable<TData, TValue>({
   const [isPending, startTransition] = useTransition();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
+    [],
   );
   const [rowSelection, setRowSelection] = React.useState({});
   const [loading, setLoading] = useState(true);
@@ -155,14 +155,14 @@ export function DataTable<TData, TValue>({
       {table.getFilteredSelectedRowModel().rows.length > 0 && (
         <div className="flex space-x-2">
           <Button disabled={isPending} onClick={openDialog} variant="default">
-            Confirm sent for delivery
+            Confirm book is available
           </Button>
         </div>
       )}
 
       <CustomAlertDialog open={open} onClose={closeDialog} loading={loading}>
         <div className="p-4">
-          <h3 className="text-lg font-medium">Confirm sent for delivery</h3>
+          <h3 className="text-lg font-medium">Confirm books are available</h3>
           <div className="mt-4 flex justify-end space-x-2">
             <Button
               onClick={closeDialog}
@@ -195,7 +195,7 @@ export function DataTable<TData, TValue>({
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
-                            header.getContext()
+                            header.getContext(),
                           )}
                     </TableHead>
                   );
@@ -214,7 +214,7 @@ export function DataTable<TData, TValue>({
                     <TableCell key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
-                        cell.getContext()
+                        cell.getContext(),
                       )}
                     </TableCell>
                   ))}

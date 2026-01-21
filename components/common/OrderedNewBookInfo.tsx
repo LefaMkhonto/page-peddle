@@ -22,7 +22,7 @@ export default function OrderedNewBooksInfo(props: BoughtBooksInfoProps) {
   async function fetchData() {
     try {
       const orderRes = await fetch(
-        `/api/database/orders/getNewBooksOrdersByUserId?userId=${props.userID}`
+        `/api/database/orders/getNewBooksOrdersByUserId?userId=${props.userID}`,
       );
       const orderData = await orderRes.json();
       if (orderData.success != true) {
@@ -52,13 +52,17 @@ export default function OrderedNewBooksInfo(props: BoughtBooksInfoProps) {
         <div className="w-full bg-white p-4 sm:p-8">
           <div className="max-w-7xl mx-auto space-y-4">
             {records.map((order: any) => {
+              const isCancelled = order.cancelled;
               const isEnroute = order.recieved && order.delivery;
               const isSoonDelivered = order.recieved && !order.delivery;
 
               let statusText = "Receiving stock from supplier";
               let statusColor = "bg-yellow-100 text-yellow-800";
 
-              if (isEnroute) {
+              if (isCancelled) {
+                statusText = "Cancelled";
+                statusColor = "bg-red-100 text-red-800";
+              } else if (isEnroute) {
                 statusText = "Enroute";
                 statusColor = "bg-blue-100 text-blue-800";
               } else if (isSoonDelivered) {

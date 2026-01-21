@@ -22,7 +22,7 @@ export const newBookCheckout = async (
   total: number | null,
   userId: string | null,
   cartIds: string[] | null,
-  location: DeliveryLocation | null
+  location: DeliveryLocation | null,
 ) => {
   const client = postgres(process.env.DATABASE_URL!, { prepare: false });
   const db = drizzle({ client });
@@ -57,10 +57,10 @@ export const newBookCheckout = async (
     const preliminaryTotal = total + baseDeliveryFee + transactionFee;
     const paymentProcessingFee = Number((preliminaryTotal * 0.025).toFixed(2));
     const deliveryFee = Number(
-      (baseDeliveryFee + paymentProcessingFee).toFixed(2)
+      (baseDeliveryFee + paymentProcessingFee).toFixed(2),
     );
     const checkoutTotal = Number(
-      (total + deliveryFee + transactionFee).toFixed(2)
+      (total + deliveryFee + transactionFee).toFixed(2),
     );
 
     // Update cart items with location data
@@ -76,8 +76,8 @@ export const newBookCheckout = async (
             postalCode: location.postalCode,
           })
           .where(eq(newBookCart.id, cartId))
-          .execute()
-      )
+          .execute(),
+      ),
     );
 
     // Retrieve books from cart
@@ -117,8 +117,8 @@ export const newBookCheckout = async (
         description: bookTitles || "No title available",
         value: checkoutTotal,
         buyerToken: (user as any).tradesafeToken,
-        sellerToken: "309Gk9fApEUGp0xi5x3ou",
-        agentToken: "309Gk9fApEUGp0xi5x3ou",
+        sellerToken: process.env.TRADESAFE_AGENT_TOKEN!,
+        agentToken: process.env.TRADESAFE_AGENT_TOKEN!,
         agentFee: deliveryFee, // Agent fee is used for delivery costs
       })) as { transactionCreate: { id: string } };
     } catch (error) {
