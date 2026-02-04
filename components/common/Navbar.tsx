@@ -45,7 +45,7 @@ export default function Navbar(props: any) {
           </Link>
         </span>
         <div className="flex flex-row align-middle justify-self-end mx-6 items-center space-x-6">
-          {props.session && (
+          {/* {props.session && (
             <Link href="/cart" className="relative">
               <ShoppingCart color="#22c55e" />
               {cartCount > 0 && (
@@ -54,7 +54,7 @@ export default function Navbar(props: any) {
                 </span>
               )}
             </Link>
-          )}
+          )} */}
           {props.session && (
             <Link href={"/chat/conversations"}>
               <Mail color="#22c55e" />
