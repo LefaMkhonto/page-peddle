@@ -31,9 +31,9 @@ export default function MotionHome() {
           <SellBooks />
         </motion.div>
       </div>
-      <div className="w-full bg-white px-2 sm:px-4">
+      {/* <div className="w-full bg-white px-2 sm:px-4">
         <PopularNewBooks />
-      </div>
+      </div> */}
 
       <div className="flex items-center justify-center bg-black w-full px-2 sm:px-4">
         <WhyPPCarousel />

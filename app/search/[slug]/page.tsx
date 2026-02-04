@@ -12,7 +12,7 @@ import { Metadata } from "next";
 const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 const getRecord = cache(async (postId: string) => {
   const userRes = await fetch(
-    `${baseUrl}/api/database/book/getBookById?bookId=${postId}`
+    `${baseUrl}/api/database/book/getBookById?bookId=${postId}`,
   );
   const bookData = await userRes.json();
   if (bookData.success != true) {
@@ -39,7 +39,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const session = await getServerSession(authConfig);
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const userRes = await fetch(
-    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`
+    `${baseUrl}/api/database/user/getUserByEmail?email=${session?.user?.email}`,
   );
   const userData = await userRes.json();
   if (userData.success != true) {
@@ -65,7 +65,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
 
   const schoolid = record?.schoolId;
   const schoolRes = await fetch(
-    `${baseUrl}/api/database/school/getSchoolById?schoolId=${schoolid}`
+    `${baseUrl}/api/database/school/getSchoolById?schoolId=${schoolid}`,
   );
   const schoolData = await schoolRes.json();
   if (schoolData.success != true) {
@@ -75,7 +75,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
 
   const userid = record.userId;
   const sellerRes = await fetch(
-    `${baseUrl}/api/database/user/getUserById?userId=${userid}`
+    `${baseUrl}/api/database/user/getUserById?userId=${userid}`,
   );
   const sellerData = await sellerRes.json();
   if (sellerData.success != true) {
